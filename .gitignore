@@ -1,0 +1,8 @@
+.venv/
+.env
+backups/
+__pycache__/
+*.pyc
+.pytest_cache/
+.superpowers/
+.worktrees/
