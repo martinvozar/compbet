@@ -27,6 +27,21 @@ th, td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); 
 .timeline { display:flex; gap:1px; height:18px; margin:8px 0; }
 .timeline span { flex:1; background:var(--line); }
 .timeline span.ok { background:var(--ok); } .timeline span.error { background:var(--bad); }
+.banner { padding:10px 12px; border-radius:8px; margin:0 0 12px; font-weight:600; background:var(--line); }
+.banner.bad { background:var(--bad); color:#fff; }
+.verdict { border-radius:8px; padding:12px; margin:0 0 12px; background:var(--line); }
+.verdict.good { background:var(--ok); color:#fff; }
+.verdict.good .muted { color:#e6f4ea; }
+.verdict .big { font-size:1.6rem; font-weight:700; margin:4px 0; }
+.warn { border-left:4px solid #e8590c; }
+td.pick, th.pick { font-weight:700; }
+.btns { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.btn { display:inline-block; padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--accent); text-decoration:none; font:inherit; cursor:pointer; }
+.btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+.btn.danger { color:var(--bad); border-color:var(--bad); }
+.danger-zone { margin-top:40px; padding-top:12px; border-top:1px dashed var(--line); }
+form.filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px; }
+select, button, input { font:inherit; }
 </style>
 </head>
 <body>

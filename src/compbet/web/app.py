@@ -2,18 +2,31 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from compbet import fmt
 from compbet.config import Settings
 from compbet.db.session import make_engine, make_session_factory
-from compbet.web import queries
+from compbet.matching.matcher import reject_match
+from compbet.web import chart, queries
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+SPORTS = (("football", "futbal"), ("hockey", "hokej"), ("tennis", "tenis"))
+
+
+def safe_next(target: str | None, default: str = "/matching") -> str:
+    """Only same-site relative paths; anything else (open redirect) goes to `default`."""
+    if not target or not target.startswith("/") or target.startswith("//"):
+        return default
+    if any(c in target for c in "\\\r\n"):
+        return default
+    return target
 
 
 def create_app(
@@ -41,6 +54,15 @@ def create_app(
             status_code=exc.status_code,
         )
 
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        return templates.TemplateResponse(
+            request,
+            "error.html",
+            {"active": "", "status_code": 400, "message": "Neplatná požiadavka."},
+            status_code=400,
+        )
+
     @app.get("/", include_in_schema=False)
     def root():
         return RedirectResponse("/alerts", status_code=307)
@@ -59,6 +81,70 @@ def create_app(
             "status.html",
             {"active": "status", "collectors": collectors, "now": now, "refresh": 30},
         )
+
+    @app.get("/alerts")
+    def alerts(
+        request: Request,
+        sport: str | None = None,
+        league: str | None = None,
+        muted: str | None = None,
+    ):
+        show_muted = muted == "1"
+        with session_factory() as s:
+            rows = queries.alert_list(
+                s, sport=sport or None, league=league or None, show_muted=show_muted
+            )
+            leagues = queries.alert_leagues(s)
+        return templates.TemplateResponse(
+            request,
+            "alerts.html",
+            {
+                "active": "alerts",
+                "rows": rows,
+                "sports": SPORTS,
+                "leagues": leagues,
+                "sport": sport or "",
+                "league": league or "",
+                "show_muted": show_muted,
+                "refresh": 60,
+            },
+        )
+
+    @app.get("/a/{alert_id}")
+    def alert_detail(request: Request, alert_id: int):
+        now = clock()
+        with session_factory() as s:
+            detail = queries.alert_detail(s, alert_id, now, settings)
+        if detail is None:
+            raise HTTPException(404)
+        svg = chart.svg_lines(detail.history.series, detail.history.start, detail.history.end)
+        return templates.TemplateResponse(
+            request,
+            "alert_detail.html",
+            {"active": "alerts", "d": detail, "chart": Markup(svg), "now": now, "refresh": 15},
+        )
+
+    @app.get("/e/{be_id}/markets")
+    def markets(request: Request, be_id: int):
+        now = clock()
+        with session_factory() as s:
+            page = queries.markets_page(s, be_id, now, settings)
+        if page is None:
+            raise HTTPException(404)
+        return templates.TemplateResponse(
+            request,
+            "markets.html",
+            {"active": "alerts", "p": page, "now": now, "refresh": 15},
+        )
+
+    @app.post("/be/{be_id}/reject")
+    def reject(be_id: int, next: str | None = Form(None)):  # noqa: A002 - form field name
+        with session_factory() as s:
+            try:
+                reject_match(s, be_id)
+            except ValueError:
+                raise HTTPException(404) from None
+        return RedirectResponse(safe_next(next), status_code=303)
 
     return app
 

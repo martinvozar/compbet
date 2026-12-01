@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Trhy: {{ p.header.home }} – {{ p.header.away }}{% endblock %}
+{% block content %}
+<p class="muted">{{ p.header.sport }} · {{ p.header.league }} · {{ p.header.start|local_time }}</p>
+<h1>{{ p.header.home }} – {{ p.header.away }}</h1>
+<div class="btns">
+  {% if p.sk_url %}<a class="btn primary" href="{{ p.sk_url }}" target="_blank" rel="noopener">Otvoriť na {{ p.bookmaker }}</a>{% endif %}
+</div>
+{% if not p.paired %}
+<p class="muted">Zápas nie je spárovaný s Pinnacle.</p>
+{% else %}
+{% for v in p.views %}
+{{ m.unreliable(v) }}
+<section class="card">
+  <h2>{{ v.label }}</h2>
+  {{ m.market_table(v, p.bookmaker) }}
+</section>
+{% else %}
+<p class="muted">Žiadne spoločné trhy.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

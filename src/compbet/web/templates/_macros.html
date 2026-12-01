@@ -1,0 +1,18 @@
+{% macro odds(v) %}{% if v is none %}<span class="muted">kurz nedostupný</span>{% else %}{{ v|num(2) }}{% endif %}{% endmacro %}
+
+{% macro opt_num(v) %}{% if v is none %}–{% else %}{{ v|num(2) }}{% endif %}{% endmacro %}
+
+{% macro opt_pct(v, signed=false) %}{% if v is none %}–{% else %}{% if signed and v >= 0 %}+{% endif %}{{ v|pct }}{% endif %}{% endmacro %}
+
+{% macro market_table(v, bookmaker, pick=none) %}
+<div class="table-wrap"><table class="odds">
+  <tr><th></th>{% for r in v.rows %}<th class="{{ 'pick' if r.outcome == pick }}">{{ r.label }}</th>{% endfor %}<th>marža</th></tr>
+  <tr class="sk"><th>{{ bookmaker }}</th>{% for r in v.rows %}<td class="{{ 'pick' if r.outcome == pick }}">{{ odds(r.sk_odds) }}</td>{% endfor %}<td>{{ opt_pct(v.sk_margin) }}</td></tr>
+  <tr class="pin"><th>Pinnacle</th>{% for r in v.rows %}<td class="{{ 'pick' if r.outcome == pick }}">{{ odds(r.pin_odds) }}</td>{% endfor %}<td>{{ opt_pct(v.pin_margin) }}</td></tr>
+  <tr class="fair"><th>férový</th>{% for r in v.rows %}<td class="{{ 'pick' if r.outcome == pick }}">{{ opt_num(r.fair) }}</td>{% endfor %}<td></td></tr>
+  <tr class="edge"><th>výhoda</th>{% for r in v.rows %}<td class="{{ 'pick' if r.outcome == pick }}">{{ opt_pct(r.edge, true) }}</td>{% endfor %}<td></td></tr>
+</table></div>
+<p class="muted">Kurzy: {{ bookmaker }} videné pred {{ v.sk_seen_seconds }} s{% if v.pin_seen_seconds is not none %}, Pinnacle pred {{ v.pin_seen_seconds }} s{% endif %}.</p>
+{% endmacro %}
+
+{% macro unreliable(v) %}{% if v.unreliable %}<section class="card warn">⚠ Marža Pinnacle {{ v.pin_margin|pct }} – férový kurz je menej presný</section>{% endif %}{% endmacro %}

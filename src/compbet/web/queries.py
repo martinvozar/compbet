@@ -1,10 +1,26 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from compbet.db.models import Bookmaker, CollectorRun
+from compbet import fmt
+from compbet.config import Settings
+from compbet.db.models import (
+    PINNACLE,
+    Alert,
+    Bookmaker,
+    BookmakerEvent,
+    CollectorRun,
+    Event,
+    OddsChange,
+    Team,
+)
+from compbet.detector import PinnacleMove, sharp_move, sk_outcome, sk_unchanged_since
+from compbet.domain import MarketKey, MarketType, Outcome, Sport
+from compbet.fairodds import REQUIRED_OUTCOMES, edge, fair_odds, overround
+from compbet.storage import LatestValue, QuoteKey, latest_quotes
 
 BUCKET = timedelta(minutes=15)
 BUCKETS = 96
@@ -73,3 +89,434 @@ def collector_status(session: Session, now: datetime, stale_minutes: int) -> lis
             )
         )
     return result
+
+
+# --- alerts, alert detail, markets ---------------------------------------------
+
+PAIRED = ("auto", "manual")
+HISTORY = timedelta(hours=2)
+SPORT_LABELS = {Sport.FOOTBALL: "futbal", Sport.HOCKEY: "hokej", Sport.TENNIS: "tenis"}
+_MARKET_ORDER = {MarketType.ONE_X_TWO: 0, MarketType.MONEYLINE: 1, MarketType.TOTAL: 2}
+_ONE_X_TWO = {Outcome.HOME: "1", Outcome.DRAW: "X", Outcome.AWAY: "2"}
+
+
+def sport_label(sport: str) -> str:
+    try:
+        return SPORT_LABELS[Sport(sport)]
+    except ValueError:
+        return sport
+
+
+def market_label(market: MarketKey) -> str:
+    if market.type == MarketType.ONE_X_TWO:
+        return "1X2"
+    if market.type == MarketType.MONEYLINE:
+        return "Víťaz zápasu"
+    return f"Počet nad/pod {fmt.line(market.line)}"
+
+
+def outcome_label(market: MarketKey, outcome: Outcome, home: str, away: str) -> str:
+    if market.type == MarketType.ONE_X_TWO:
+        return _ONE_X_TWO[outcome]
+    if market.type == MarketType.MONEYLINE:
+        return home if outcome == Outcome.HOME else away
+    word = "nad" if outcome == Outcome.OVER else "pod"
+    return f"{word} {fmt.line(market.line)}"
+
+
+def _pinnacle_event(session: Session, event_id: int | None) -> BookmakerEvent | None:
+    """Same choice as the detector: newest last_seen_at, then id."""
+    if event_id is None:
+        return None
+    return session.scalar(
+        select(BookmakerEvent)
+        .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
+        .where(
+            Bookmaker.code == PINNACLE,
+            BookmakerEvent.event_id == event_id,
+            BookmakerEvent.match_status.in_(PAIRED),
+        )
+        .order_by(BookmakerEvent.last_seen_at.desc(), BookmakerEvent.id.desc())
+        .limit(1)
+    )
+
+
+@dataclass
+class EventHeader:
+    sport: str
+    league: str
+    start: datetime
+    home: str
+    away: str
+
+
+def _header(session: Session, sk_be: BookmakerEvent, event_id: int | None) -> EventHeader:
+    """Canonical event data; the bookmaker's raw names when the event is unknown."""
+    event = session.get(Event, event_id) if event_id is not None else None
+    if event is None:
+        return EventHeader(sport_label(sk_be.sport), sk_be.league_raw, sk_be.start_time,
+                           sk_be.home_raw, sk_be.away_raw)
+    home = session.get(Team, event.home_team_id).name
+    away = session.get(Team, event.away_team_id).name
+    return EventHeader(sport_label(event.sport), event.league, event.start_time, home, away)
+
+
+@dataclass
+class AlertRow:
+    id: int
+    created_at: datetime
+    sport: str
+    league: str
+    home: str
+    away: str
+    market: str
+    outcome: str
+    sk_odds: Decimal
+    fair_odds: Decimal
+    edge: float
+    status: str  # "odoslané" | "neodoslané" | "tiché"
+
+
+def alert_status(alert: Alert) -> str:
+    if alert.muted:
+        return "tiché"
+    return "odoslané" if alert.sent else "neodoslané"
+
+
+def alert_list(
+    session: Session,
+    *,
+    sport: str | None,
+    league: str | None,
+    show_muted: bool,
+    limit: int = 200,
+) -> list[AlertRow]:
+    stmt = select(Alert, Event).join(Event, Event.id == Alert.event_id)
+    if sport:
+        stmt = stmt.where(Event.sport == sport)
+    if league:
+        stmt = stmt.where(Event.league == league)
+    if not show_muted:
+        stmt = stmt.where(Alert.muted.is_(False))
+    rows = session.execute(
+        stmt.order_by(Alert.created_at.desc(), Alert.id.desc()).limit(limit)
+    ).all()
+    team_ids = {t for _a, e in rows for t in (e.home_team_id, e.away_team_id)}
+    teams = {t.id: t.name for t in session.scalars(select(Team).where(Team.id.in_(team_ids)))}
+    result = []
+    for a, e in rows:
+        home, away = teams[e.home_team_id], teams[e.away_team_id]
+        market = MarketKey(MarketType(a.market_type), a.line)
+        result.append(
+            AlertRow(
+                id=a.id,
+                created_at=a.created_at,
+                sport=sport_label(e.sport),
+                league=e.league,
+                home=home,
+                away=away,
+                market=market_label(market),
+                outcome=outcome_label(market, Outcome(a.outcome), home, away),
+                sk_odds=a.sk_odds,
+                fair_odds=a.fair_odds,
+                edge=a.edge,
+                status=alert_status(a),
+            )
+        )
+    return result
+
+
+def alert_leagues(session: Session) -> list[str]:
+    """Leagues that have at least one alert (for the list filter)."""
+    return list(
+        session.scalars(
+            select(Event.league)
+            .join(Alert, Alert.event_id == Event.id)
+            .distinct()
+            .order_by(Event.league)
+        )
+    )
+
+
+@dataclass
+class OutcomeRow:
+    outcome: Outcome
+    label: str
+    sk_odds: Decimal | None
+    pin_odds: Decimal | None
+    fair: Decimal | None
+    edge: float | None
+
+
+@dataclass
+class MarketView:
+    market: MarketKey
+    label: str
+    rows: list[OutcomeRow]
+    sk_margin: float | None
+    pin_margin: float | None
+    unreliable: bool
+    sk_seen_seconds: int  # since the bookmaker last listed the event
+    pin_seen_seconds: int | None
+
+    def row(self, outcome: Outcome) -> OutcomeRow | None:
+        return next((r for r in self.rows if r.outcome == outcome), None)
+
+
+def _odds(
+    quotes: dict[QuoteKey, LatestValue], market: MarketKey, outcome: Outcome
+) -> Decimal | None:
+    return quotes.get((market.type, market.line, outcome), (None, None))[0]
+
+
+def _margin(odds: list[Decimal | None]) -> float | None:
+    if any(v is None or v <= 1 for v in odds):
+        return None
+    return overround(odds)
+
+
+def _age(now: datetime, then: datetime) -> int:
+    return max(0, int((now - then).total_seconds()))
+
+
+def market_view(
+    session: Session,
+    sk_be: BookmakerEvent,
+    pin_be: BookmakerEvent | None,
+    market: MarketKey,
+    settings: Settings,
+    now: datetime,
+    *,
+    sk_quotes: dict[QuoteKey, LatestValue] | None = None,
+    pin_quotes: dict[QuoteKey, LatestValue] | None = None,
+) -> MarketView:
+    """Rows in canonical (Pinnacle) orientation; the SK side uses the swapped outcome.
+
+    Missing / NULL quotes are None; fair odds and edges need every Pinnacle outcome.
+    `sk_quotes` / `pin_quotes` let callers reuse `latest_quotes` across markets.
+    """
+    sk_q = latest_quotes(session, sk_be.id) if sk_quotes is None else sk_quotes
+    pin_q: dict[QuoteKey, LatestValue] = {}
+    if pin_be is not None:
+        pin_q = latest_quotes(session, pin_be.id) if pin_quotes is None else pin_quotes
+    header = _header(session, sk_be, pin_be.event_id if pin_be else sk_be.event_id)
+    swapped = sk_be.swapped and pin_be is not None
+    required = REQUIRED_OUTCOMES[market.type]
+    sk_odds = [_odds(sk_q, market, sk_outcome(o, swapped)) for o in required]
+    pin_odds = [_odds(pin_q, market, o) for o in required]
+    pin_margin = _margin(pin_odds)
+    fair: list[Decimal | None] = [None] * len(required)
+    if pin_margin is not None:
+        fair = list(fair_odds(pin_odds, settings.margin_method))
+    rows = [
+        OutcomeRow(
+            outcome=o,
+            label=outcome_label(market, o, header.home, header.away),
+            sk_odds=sk,
+            pin_odds=pin,
+            fair=f,
+            edge=edge(sk, f) if sk is not None and f is not None else None,
+        )
+        for o, sk, pin, f in zip(required, sk_odds, pin_odds, fair, strict=True)
+    ]
+    return MarketView(
+        market=market,
+        label=market_label(market),
+        rows=rows,
+        sk_margin=_margin(sk_odds),
+        pin_margin=pin_margin,
+        unreliable=pin_margin is not None and pin_margin > settings.max_overround,
+        sk_seen_seconds=_age(now, sk_be.last_seen_at),
+        pin_seen_seconds=None if pin_be is None else _age(now, pin_be.last_seen_at),
+    )
+
+
+@dataclass
+class ChartData:
+    start: datetime
+    end: datetime
+    series: dict[str, list[tuple[datetime, Decimal]]] = field(default_factory=dict)
+
+
+def _history(
+    session: Session,
+    be_id: int,
+    market: MarketKey,
+    outcome: Outcome,
+    start: datetime,
+    end: datetime,
+) -> list[tuple[datetime, Decimal]]:
+    """Odds of one outcome in [start, end]; the value in force at `start` is put at `start`.
+
+    NULL rows (outcome withdrawn) are skipped, so the chart holds the last known value.
+    """
+    key = (
+        OddsChange.bookmaker_event_id == be_id,
+        OddsChange.market_type == market.type.value,
+        OddsChange.line.is_(None) if market.line is None else OddsChange.line == market.line,
+        OddsChange.outcome == outcome.value,
+    )
+    before = session.scalar(
+        select(OddsChange)
+        .where(*key, OddsChange.observed_at < start)
+        .order_by(OddsChange.observed_at.desc(), OddsChange.id.desc())
+        .limit(1)
+    )
+    points = [(start, before.odds)] if before is not None and before.odds is not None else []
+    for oc in session.scalars(
+        select(OddsChange)
+        .where(*key, OddsChange.observed_at >= start, OddsChange.observed_at <= end)
+        .order_by(OddsChange.observed_at, OddsChange.id)
+    ):
+        if oc.odds is not None:
+            points.append((oc.observed_at, oc.odds))
+    return points
+
+
+@dataclass
+class AlertDetail:
+    alert_id: int
+    bookmaker_event_id: int
+    bookmaker: str
+    header: EventHeader
+    market_label: str
+    outcome: Outcome
+    outcome_label: str
+    alert_sk_odds: Decimal
+    alert_fair_odds: Decimal
+    alert_edge: float
+    created_at: datetime
+    minutes_ago: int
+    muted: bool
+    pairing_rejected: bool
+    started: bool
+    live: MarketView | None
+    live_edge: float | None
+    threshold: float
+    verdict: str  # "rejected" | "started" | "unavailable" | "good" | "gone"
+    sharp: PinnacleMove | None
+    sharp_minutes: int | None
+    sk_unchanged_minutes: int | None
+    history: ChartData
+    sk_url: str | None
+
+
+def alert_detail(
+    session: Session, alert_id: int, now: datetime, settings: Settings
+) -> AlertDetail | None:
+    alert = session.get(Alert, alert_id)
+    if alert is None:
+        return None
+    sk_be = session.get(BookmakerEvent, alert.bookmaker_event_id)
+    bookmaker = session.get(Bookmaker, sk_be.bookmaker_id).name
+    event = session.get(Event, alert.event_id)
+    market = MarketKey(MarketType(alert.market_type), alert.line)
+    outcome = Outcome(alert.outcome)
+    header = _header(session, sk_be, alert.event_id)
+    threshold = settings.threshold_for(Sport(event.sport))
+    rejected = sk_be.event_id != alert.event_id or sk_be.match_status not in PAIRED
+    started = event.start_time <= now
+    history = ChartData(start=now - HISTORY, end=now)
+
+    live = live_edge = sharp = sharp_minutes = sk_unchanged_minutes = None
+    if not rejected:  # never show live numbers of a pairing that no longer holds
+        pin_be = _pinnacle_event(session, alert.event_id)
+        sk_q = latest_quotes(session, sk_be.id)
+        live = market_view(session, sk_be, pin_be, market, settings, now, sk_quotes=sk_q)
+        row = live.row(outcome)
+        live_edge = row.edge if row is not None else None
+        sk_out = sk_outcome(outcome, sk_be.swapped)
+        history.series[bookmaker] = _history(session, sk_be.id, market, sk_out,
+                                             history.start, now)
+        if pin_be is not None:
+            history.series["Pinnacle"] = _history(session, pin_be.id, market, outcome,
+                                                  history.start, now)
+            sharp = sharp_move(session, pin_be.id, market, outcome, now, settings)
+            if sharp is not None and not sk_unchanged_since(
+                session, sk_be.id, market, sk_out, sharp.at
+            ):
+                sharp = None
+            if sharp is not None:
+                sharp_minutes = _age(now, sharp.at) // 60
+                last_sk = sk_q.get((market.type, market.line, sk_out))
+                if last_sk is not None:
+                    sk_unchanged_minutes = _age(now, last_sk[1]) // 60
+
+    if rejected:
+        verdict = "rejected"
+    elif started:
+        verdict = "started"
+    elif live_edge is None:
+        verdict = "unavailable"
+    elif live_edge >= threshold - 1e-9:  # same epsilon as the detector
+        verdict = "good"
+    else:
+        verdict = "gone"
+
+    return AlertDetail(
+        alert_id=alert.id,
+        bookmaker_event_id=sk_be.id,
+        bookmaker=bookmaker,
+        header=header,
+        market_label=market_label(market),
+        outcome=outcome,
+        outcome_label=outcome_label(market, outcome, header.home, header.away),
+        alert_sk_odds=alert.sk_odds,
+        alert_fair_odds=alert.fair_odds,
+        alert_edge=alert.edge,
+        created_at=alert.created_at,
+        minutes_ago=_age(now, alert.created_at) // 60,
+        muted=alert.muted,
+        pairing_rejected=rejected,
+        started=started,
+        live=live,
+        live_edge=live_edge,
+        threshold=threshold,
+        verdict=verdict,
+        sharp=sharp,
+        sharp_minutes=sharp_minutes,
+        sk_unchanged_minutes=sk_unchanged_minutes,
+        history=history,
+        sk_url=sk_be.url or None,
+    )
+
+
+@dataclass
+class MarketsPage:
+    bookmaker_event_id: int
+    bookmaker: str
+    header: EventHeader
+    paired: bool
+    views: list[MarketView]
+    sk_url: str | None
+
+
+def markets_page(
+    session: Session, be_id: int, now: datetime, settings: Settings
+) -> MarketsPage | None:
+    """All markets Pinnacle and the SK bookmaker share for one pairing."""
+    sk_be = session.get(BookmakerEvent, be_id)
+    if sk_be is None:
+        return None
+    bookmaker = session.get(Bookmaker, sk_be.bookmaker_id).name
+    paired = sk_be.match_status in PAIRED and sk_be.event_id is not None
+    pin_be = _pinnacle_event(session, sk_be.event_id) if paired else None
+    header = _header(session, sk_be, sk_be.event_id if paired else None)
+    views: list[MarketView] = []
+    if pin_be is not None:
+        sk_q = latest_quotes(session, sk_be.id)
+        pin_q = latest_quotes(session, pin_be.id)
+        shared = {(mt, ln) for mt, ln, _o in pin_q} & {(mt, ln) for mt, ln, _o in sk_q}
+        for mt, ln in sorted(shared, key=lambda m: (_MARKET_ORDER[m[0]], m[1] or 0)):
+            views.append(
+                market_view(session, sk_be, pin_be, MarketKey(mt, ln), settings, now,
+                            sk_quotes=sk_q, pin_quotes=pin_q)
+            )
+    return MarketsPage(
+        bookmaker_event_id=sk_be.id,
+        bookmaker=bookmaker,
+        header=header,
+        paired=pin_be is not None,
+        views=views,
+        sk_url=sk_be.url or None,
+    )
