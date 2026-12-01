@@ -211,3 +211,33 @@ async def test_unsent_alert_not_resent_when_edge_disappeared(session_factory, re
     assert route.call_count == 1
     with session_factory() as s:
         assert s.scalar(select(Alert)).sent is False
+
+
+def seed_muted(session_factory):
+    def ev3(ext, odds):
+        quotes = tuple(Quote(X12, o, D(str(v)))
+                       for o, v in zip((Outcome.HOME, Outcome.DRAW, Outcome.AWAY), odds))
+        return ScrapedEvent(ext, Sport.FOOTBALL, "L", "Slovan Bratislava", "Spartak Trnava",
+                            START, quotes, f"https://sk/{ext}")
+
+    with session_factory() as s:
+        persist_snapshot(s, PINNACLE, [ev3("p1", (1.149, 8.86, 12.41))],
+                         started_at=NOW - timedelta(seconds=10),
+                         finished_at=NOW - timedelta(seconds=10))
+        ensure_bookmaker(s, NIKE_SK, "Niké")
+        persist_snapshot(s, NIKE_SK, [ev3("n1", (1.10, 8.80, 18.00))],
+                         started_at=NOW - timedelta(seconds=5),
+                         finished_at=NOW - timedelta(seconds=5))
+
+
+async def test_muted_alert_not_sent(session_factory, respx_mock):
+    seed_muted(session_factory)
+    route = respx_mock.post(URL).respond(200, json={"ok": True})
+    async with httpx.AsyncClient() as client:
+        notifier = TelegramNotifier("TOK", "42", client)
+        assert await pipeline_once(session_factory, notifier, SETTINGS, NOW) == 0
+        assert await pipeline_once(session_factory, notifier, SETTINGS, NOW) == 0
+    assert route.call_count == 0
+    with session_factory() as s:
+        alert = s.scalar(select(Alert))
+        assert alert.muted is True and alert.sent is False
