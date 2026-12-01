@@ -118,3 +118,55 @@ def test_failed_run_recorded(session):
     r = session.scalars(select(CollectorRun)).one()
     assert r.ok is False
     assert r.error == "boom"
+
+
+def test_duplicate_quote_key_in_event_writes_once(session):
+    ev = make_event(home=None, draw=None, away=None)
+    q = Quote(X12, Outcome.HOME, Decimal("2.10"))
+    q2 = Quote(X12, Outcome.HOME, Decimal("2.20"))
+    ev = ScrapedEvent("e1", Sport.FOOTBALL, "L", "A", "B", ev.start_time, (q, q2), "u")
+    stats = run(session, [ev])
+    assert stats.odds_changes == 1
+    assert session.scalars(select(OddsChange)).one().odds == Decimal("2.20")
+
+
+def test_duplicate_external_id_in_snapshot(session):
+    stats = run(session, [make_event(), make_event()])
+    assert stats.events == 1
+    assert count(session, OddsChange) == 3
+    assert count(session, BookmakerEvent) == 1
+
+
+def test_failure_rolls_back_and_failed_run_recorded(session, monkeypatch):
+    import compbet.storage as storage
+
+    real = storage._row
+    calls = []
+
+    def boom(*a, **k):
+        calls.append(1)
+        if len(calls) == 2:
+            raise RuntimeError("fail")
+        return real(*a, **k)
+
+    monkeypatch.setattr(storage, "_row", boom)
+    try:
+        run(session, [make_event()])
+        raise AssertionError("expected failure")
+    except RuntimeError:
+        pass
+    record_failed_run(
+        session, "pinnacle", started_at=T0, finished_at=T0, error="fail"
+    )
+    assert count(session, OddsChange) == 0
+    assert session.scalars(select(CollectorRun)).one().ok is False
+
+
+def test_high_precision_odds_do_not_spam_rows(session):
+    run(session, [make_event(home="1.9090909")], 0)
+    stats = run(session, [make_event(home="1.9090909")], 5)
+    assert stats.odds_changes == 0
+    rows = session.scalars(
+        select(OddsChange).where(OddsChange.outcome == "home")
+    ).all()
+    assert len(rows) == 1 and rows[0].odds == Decimal("1.909")

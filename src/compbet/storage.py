@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -46,7 +46,7 @@ def latest_quotes(session: Session, bookmaker_event_id: int) -> dict[QuoteKey, L
     return _latest_rows(session, [bookmaker_event_id])[bookmaker_event_id]
 
 
-def persist_snapshot(
+def _persist(
     session: Session,
     bookmaker_code: str,
     events: list[ScrapedEvent],
@@ -54,6 +54,7 @@ def persist_snapshot(
     started_at: datetime,
     finished_at: datetime,
 ) -> PersistStats:
+    events = list({e.external_id: e for e in events}.values())  # last wins
     bm = ensure_bookmaker(session, bookmaker_code, bookmaker_code)
     existing = {
         be.external_id: be
@@ -99,13 +100,15 @@ def persist_snapshot(
     changes = 0
     for be, ev in pairs:
         current = latest[be.id]
-        seen: set[QuoteKey] = set()
-        for q in ev.quotes:
-            key = (q.market.type, q.market.line, q.outcome)
-            seen.add(key)
+        wanted: dict[QuoteKey, Decimal] = {}
+        for q in ev.quotes:  # last wins on duplicate keys
+            key = (q.market.type, _q(q.market.line, "0.01"), q.outcome)
+            wanted[key] = _q(q.odds, "0.001")
+        seen = set(wanted)
+        for key, odds in wanted.items():
             prev = current.get(key)
-            if prev is None or prev[0] is None or prev[0] != q.odds:
-                session.add(_row(be.id, key, q.odds, finished_at))
+            if prev is None or prev[0] is None or prev[0] != odds:
+                session.add(_row(be.id, key, odds, finished_at))
                 changes += 1
         for key, (value, _) in current.items():
             if key not in seen and value is not None:
@@ -123,6 +126,27 @@ def persist_snapshot(
     )
     session.commit()
     return PersistStats(events=len(events), new_events=new_events, odds_changes=changes)
+
+
+def _q(value: Decimal | None, exp: str) -> Decimal | None:
+    return None if value is None else value.quantize(Decimal(exp), rounding=ROUND_HALF_UP)
+
+
+def persist_snapshot(
+    session: Session,
+    bookmaker_code: str,
+    events: list[ScrapedEvent],
+    *,
+    started_at: datetime,
+    finished_at: datetime,
+) -> PersistStats:
+    try:
+        return _persist(
+            session, bookmaker_code, events, started_at=started_at, finished_at=finished_at
+        )
+    except BaseException:
+        session.rollback()
+        raise
 
 
 def _row(be_id: int, key: QuoteKey, odds: Decimal | None, at: datetime) -> OddsChange:
@@ -145,6 +169,7 @@ def record_failed_run(
     finished_at: datetime,
     error: str,
 ) -> None:
+    session.rollback()
     bm = ensure_bookmaker(session, bookmaker_code, bookmaker_code)
     session.add(
         CollectorRun(
