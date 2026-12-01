@@ -202,3 +202,67 @@ def test_confirm_integrity_error_409(client, session_factory, monkeypatch):
     monkeypatch.setattr(webapp, "confirm_match", boom)
     r = client.post(f"/be/{be_id}/confirm", data={"event_id": event_id})
     assert r.status_code == 409 and "Skúste to znova" in r.text
+
+
+def test_unmatched_tab_lists_candidates(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, status="unmatched")
+    body = client.get("/matching?view=unmatched").text
+    assert "Slovan Bratislava – Spartak Trnava" in body
+    assert "Potvrdiť" in body
+    assert 'name="mode" value="reject"' in body
+    assert f'action="/be/{be_id}/reject"' in body
+
+
+def test_unmatched_low_score_hidden(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Abc Def", away="Ghi Jkl", status="unmatched")
+    assert "Abc Def" not in client.get("/matching?view=unmatched").text
+
+
+def test_unmatched_sorted_by_best_score(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.", ext="n1", status="unmatched",
+                     start=START)
+        put(s, NIKE_SK, [ev("n2", ODDS, "Slovan Bratislava", "Spartak Trnava", Sport.FOOTBALL,
+                            START)], NOW)
+        be(s, "n2").match_status = "unmatched"
+        s.commit()
+    body = client.get("/matching?view=unmatched").text
+    assert "Slovan BA" in body
+    assert body.index("<b>Slovan Bratislava – Spartak Trnava</b>") < body.index("Slovan BA –")
+
+
+def test_unmatched_window(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.", ext="n1", status="unmatched",
+                     start=NOW - timedelta(hours=1))
+        put(s, NIKE_SK, [ev("n2", ODDS, "Slovan B.", "Spartak Tr.", Sport.FOOTBALL,
+                            NOW + timedelta(days=8))], NOW)
+        be(s, "n2").match_status = "unmatched"
+        s.commit()
+    body = client.get("/matching?view=unmatched").text
+    assert "Slovan BA" not in body and "Slovan B." not in body
+
+
+def test_unmatched_confirm_sets_manual(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, status="unmatched")
+        event_id = s.scalars(select(Event.id)).one()
+    r = client.post(f"/be/{be_id}/confirm",
+                    data={"event_id": event_id, "next": "/matching?view=unmatched"},
+                    follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/matching?view=unmatched"
+    with session_factory() as s:
+        assert s.get(BookmakerEvent, be_id).match_status == "manual"
+
+
+def test_pending_view_skips_unmatched_work(client, monkeypatch):
+    from compbet.web import pairings
+
+    def boom(*a, **k):
+        raise AssertionError("unmatched computed")
+
+    monkeypatch.setattr(pairings, "unmatched_pairings", boom)
+    assert client.get("/matching").status_code == 200
+    assert client.get("/matching?view=auto").status_code == 200

@@ -153,16 +153,21 @@ def create_app(
     @app.get("/matching")
     def matching(request: Request, view: str = "pending"):
         now = clock()
-        view = "auto" if view == "auto" else "pending"
+        view = view if view in ("pending", "auto", "unmatched") else "pending"
+        fetch = {
+            "pending": pairings.pending_pairings,
+            "auto": pairings.auto_pairings,
+            "unmatched": pairings.unmatched_pairings,
+        }[view]
         with session_factory() as s:
             n_pending, n_auto = pairings.counts(s, now)
-            fetch = pairings.auto_pairings if view == "auto" else pairings.pending_pairings
             rows = fetch(s, now)
+        n_unmatched = len(rows) if view == "unmatched" else None
         return templates.TemplateResponse(
             request,
             "matching.html",
             {"active": "matching", "view": view, "rows": rows, "n_pending": n_pending,
-             "n_auto": n_auto},
+             "n_auto": n_auto, "n_unmatched": n_unmatched},
         )
 
     @app.get("/stats")

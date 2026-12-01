@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -8,6 +8,8 @@ from compbet.db.models import PINNACLE, Bookmaker, BookmakerEvent, Event, Team
 from compbet.matching.matcher import candidates
 
 TOP_CANDIDATES = 3
+UNMATCHED_DAYS = 7
+UNMATCHED_MIN_SCORE = 40.0
 
 
 @dataclass
@@ -39,13 +41,15 @@ def _team_names(session: Session, events: list[Event]) -> dict[int, str]:
     return dict(session.execute(select(Team.id, Team.name).where(Team.id.in_(ids))).all())
 
 
-def _rows(session: Session, status: str, now: datetime, limit: int, order) -> list[tuple]:
+def _rows(session: Session, status: str, now: datetime, limit: int, order,
+          until: datetime | None = None) -> list[tuple]:
     return session.execute(
         select(BookmakerEvent, Bookmaker.name)
         .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
         .where(BookmakerEvent.match_status == status,
             BookmakerEvent.start_time >= now,
             Bookmaker.code != PINNACLE,  # Pinnacle's own rows are canonical, not pairings
+            *([BookmakerEvent.start_time <= until] if until is not None else []),
         )
         .order_by(*order)
         .limit(limit)
@@ -59,8 +63,7 @@ def _row(be: BookmakerEvent, bookmaker: str, cands: list[PairingCandidate]) -> P
     )
 
 
-def pending_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:
-    rows = _rows(session, "pending", now, limit, (BookmakerEvent.start_time, BookmakerEvent.id))
+def _with_candidates(session: Session, rows: list[tuple]) -> list[PairingRow]:
     found = {be.id: candidates(session, be.id, limit=TOP_CANDIDATES) for be, _ in rows}
     names = _team_names(session, [e for c in found.values() for e, _s, _w in c])
     return [
@@ -73,6 +76,24 @@ def pending_pairings(session: Session, now: datetime, limit: int = 300) -> list[
         ])
         for be, bm in rows
     ]
+
+
+def pending_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:
+    rows = _rows(session, "pending", now, limit, (BookmakerEvent.start_time, BookmakerEvent.id))
+    return _with_candidates(session, rows)
+
+
+def unmatched_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:
+    rows = _rows(
+        session, "unmatched", now, limit, (BookmakerEvent.start_time, BookmakerEvent.id),
+        until=now + timedelta(days=UNMATCHED_DAYS),
+    )
+    out = [
+        r for r in _with_candidates(session, rows)
+        if r.candidates and max(c.score for c in r.candidates) >= UNMATCHED_MIN_SCORE
+    ]
+    out.sort(key=lambda r: max(c.score for c in r.candidates), reverse=True)
+    return out
 
 
 def auto_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:

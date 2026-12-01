@@ -5,6 +5,7 @@
 <div class="btns">
   <a class="btn{{ ' primary' if view == 'pending' }}" href="/matching?view=pending">Čakajúce ({{ n_pending }})</a>
   <a class="btn{{ ' primary' if view == 'auto' }}" href="/matching?view=auto">Automatické ({{ n_auto }})</a>
+  <a class="btn{{ ' primary' if view == 'unmatched' }}" href="/matching?view=unmatched">Nespárované{% if n_unmatched is not none %} ({{ n_unmatched }}){% endif %}</a>
 </div>
 {% set next_url = '/matching?view=' ~ view %}
 {% for r in rows %}
@@ -18,7 +19,7 @@
       <td>{{ c.name }}{% if c.swapped %} <span class="muted">(otočené)</span>{% endif %}<br><span class="muted">{{ c.start|local_time }}</span></td>
       <td>{{ (c.score / 100)|pct }}</td>
       <td>
-        {% if view == 'pending' %}
+        {% if view in ('pending', 'unmatched') %}
         <form method="post" action="/be/{{ r.be_id }}/confirm">
           <input type="hidden" name="event_id" value="{{ c.event_id }}">
           {% if c.swapped %}<input type="hidden" name="swapped" value="1">{% endif %}
@@ -41,11 +42,11 @@
   {% endif %}
   <form method="post" action="/be/{{ r.be_id }}/reject">
     <input type="hidden" name="next" value="{{ next_url }}">
-    <input type="hidden" name="mode" value="{{ 'reject' if view == 'pending' else 'unpair' }}">
-    <button type="submit" class="btn danger">{{ 'Zamietnuť' if view == 'pending' else 'Zlé párovanie – zrušiť' }}</button>
+    <input type="hidden" name="mode" value="{{ 'reject' if view in ('pending', 'unmatched') else 'unpair' }}">
+    <button type="submit" class="btn danger">{{ 'Zamietnuť' if view in ('pending', 'unmatched') else 'Zlé párovanie – zrušiť' }}</button>
   </form>
 </div>
 {% else %}
-<p class="muted">{{ 'Žiadne čakajúce párovania.' if view == 'pending' else 'Žiadne automatické párovania.' }}</p>
+<p class="muted">{{ {'pending': 'Žiadne čakajúce párovania.', 'auto': 'Žiadne automatické párovania.', 'unmatched': 'Žiadne nespárované zápasy s kandidátom.'}[view] }}</p>
 {% endfor %}
 {% endblock %}

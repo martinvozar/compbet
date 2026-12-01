@@ -488,3 +488,19 @@ def test_youth_national_team_not_auto(session):
     n = be(session, "n1")
     assert n.match_status != "auto"
     assert n.match_confidence is None or n.match_confidence <= 0.75
+
+
+def test_reject_unpaired_row_keeps_aliases(session):
+    setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
+          [ev("n1", "Trnava", "Slovan Bratislava")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    confirm_match(session, n.id, n.event_id)
+    put(session, NIKE_SK, [ev("n2", "Trnava", "Xyz")], 20)
+    n2 = be(session, "n2")
+    n2.match_status = "unmatched"
+    n2.event_id = None
+    session.commit()
+    reject_match(session, n2.id)
+    assert be(session, "n2").match_status == "rejected"
+    assert {a.alias for a in session.scalars(select(TeamAlias))} == {"Trnava"}
