@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Stav zberu{% endblock %}
+{% block content %}
+<h1>Stav zberu</h1>
+<p class="muted">Obnovuje sa každých 30 s. Aktuálny čas: {{ now|local_time("%d.%m. %H:%M:%S") }}</p>
+{% for c in collectors %}
+<section class="card">
+  <h2>{{ c.name }}
+    {% if c.ok %}<span class="ok">v poriadku</span>{% else %}<span class="bad">nefunguje</span>{% endif %}
+  </h2>
+  <p>Posledný beh: {{ c.last_run_at|local_time("%d.%m. %H:%M:%S") }},
+     udalostí: {{ c.last_events }}.
+     Behov za 24 h: {{ c.runs_24h }}, chýb: {{ c.errors_24h }}.</p>
+  <div class="timeline" title="Posledných 24 hodín, 15-minútové úseky">
+    {% for t in c.timeline %}<span class="{{ t }}"></span>{% endfor %}
+  </div>
+  <p class="muted">Zelená = úspešný beh, červená = chyba, sivá = bez behu.</p>
+  <h2>Posledné chyby</h2>
+  {% if c.recent_errors %}
+  <div class="table-wrap"><table>
+    <tr><th>Čas</th><th>Chyba</th></tr>
+    {% for r in c.recent_errors %}
+    <tr><td>{{ r.started_at|local_time("%d.%m. %H:%M:%S") }}</td><td>{{ r.error }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">Žiadne chyby.</p>{% endif %}
+  <h2>Posledné behy</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Čas</th><th>Výsledok</th><th>Udalostí</th></tr>
+    {% for r in c.recent_runs %}
+    <tr><td>{{ r.started_at|local_time("%d.%m. %H:%M:%S") }}</td>
+        <td>{% if r.ok %}<span class="ok">OK</span>{% else %}<span class="bad">chyba</span>{% endif %}</td>
+        <td>{{ r.events_count }}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+{% else %}
+<p class="muted">Zatiaľ žiadne behy zberu.</p>
+{% endfor %}
+{% endblock %}

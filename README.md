@@ -14,6 +14,7 @@ a posiela upozornenia cez Telegram, keď slovenský bookmaker zaostáva za Pinna
    - Vlož `TELEGRAM_BOT_TOKEN` a `TELEGRAM_CHAT_ID` do `.env`.
    - Bez nich sa upozornenia ukladajú do databázy, ale neodosielajú sa.
 3. Voliteľne `EDGE_THRESHOLD` (predvolene `0.03` = 3 % výhoda) v `.env`.
+4. `MAX_OVERROUND_MOVE` (predvolene `0.12`) je tvrdý strop marže Pinnacle; `MAX_OVERROUND` (`0.07`) platí, pokiaľ sa Pinnacle prudko nepohybuje.
 
 `DATABASE_URL` v `.env` slúži pre lokálny beh (použi `127.0.0.1`, nie `localhost` - port
 databázy je publikovaný iba na IPv4 loopback a `localhost` sa na Windows rieši cez IPv6, čo spôsobí
@@ -32,6 +33,18 @@ docker compose start             # opätovné spustenie
 
 Nikdy nepoužívaj `docker compose down -v` - zmaže zozbierané dáta.
 Po zmene `.env` spusti `docker compose up -d` (alebo `docker compose restart app`).
+
+## Webový prehľad
+
+Služba `web` (bez JavaScriptu) beží na porte 8080 a spúšťa sa spolu s ostatnými (`docker compose up -d --build`).
+
+- Na PC otvor `http://localhost:8080`.
+- Z mobilu na domácej Wi-Fi otvor `http://<IP PC>:8080`. IP adresu PC zistíš príkazom `ipconfig`
+  (riadok "IPv4 Address").
+- Do `.env` daj `WEB_BASE_URL=http://<IP PC>:8080`, aby upozornenia v Telegrame obsahovali odkazy na detail.
+- Ak sa mobil nevie pripojiť, povoľ port 8080 vo Windows Firewalle (prichádzajúce pravidlo pre TCP 8080).
+- Ak sa IP adresa PC mení (DHCP), staré odkazy prestanú fungovať - rezervuj si IP adresu v routeri.
+- Web nemá prihlásenie: ktokoľvek na tvojej Wi-Fi ho vidí a môže meniť párovanie udalostí.
 
 ## CLI (ručné párovanie udalostí)
 
