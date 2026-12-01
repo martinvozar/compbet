@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from itertools import permutations
 
 from rapidfuzz import fuzz
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from compbet.db.models import (
@@ -28,6 +28,8 @@ CATEGORY_CAP = 75.0
 
 @dataclass
 class MatchStats:
+    """pending counts all pending rows after re-score, not only newly created ones."""
+
     auto: int = 0
     pending: int = 0
     unmatched: int = 0
@@ -249,18 +251,35 @@ def _drop(be: BookmakerEvent) -> None:
         be.swapped = False
 
 
+def _todo_query(bookmaker_id: int, now: datetime):
+    """Rows to (re)score: unmatched, plus matcher-made pending (event set).
+
+    Pending rows without an event are user "unpair" results and are left alone.
+    Rows are locked (PostgreSQL) so a concurrent manual confirm is never overwritten.
+    """
+    return (
+        select(BookmakerEvent)
+        .where(
+            BookmakerEvent.bookmaker_id == bookmaker_id,
+            or_(
+                BookmakerEvent.match_status == "unmatched",
+                and_(
+                    BookmakerEvent.match_status == "pending",
+                    BookmakerEvent.event_id.is_not(None),
+                ),
+            ),
+            BookmakerEvent.start_time > now,
+        )
+        .with_for_update(skip_locked=True)
+    )
+
+
 def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> MatchStats:
     stats = MatchStats()
     bm = session.scalar(select(Bookmaker).where(Bookmaker.code == bookmaker_code))
     if bm is None:
         return stats
-    todo = session.scalars(
-        select(BookmakerEvent).where(
-            BookmakerEvent.bookmaker_id == bm.id,
-            BookmakerEvent.match_status.in_(("unmatched", "pending")),
-            BookmakerEvent.start_time > now,
-        )
-    ).all()
+    todo = session.scalars(_todo_query(bm.id, now)).all()
     by_sport: dict[str, list[BookmakerEvent]] = {}
     for be in todo:
         by_sport.setdefault(be.sport, []).append(be)

@@ -5,6 +5,7 @@ from sqlalchemy import select
 from compbet.db.models import NIKE_SK, PINNACLE, BookmakerEvent, Event, Team, TeamAlias
 from compbet.domain import ScrapedEvent, Sport
 from compbet.matching.matcher import (
+    _todo_query,
     candidates,
     confirm_match,
     ensure_canonical_events,
@@ -297,6 +298,7 @@ def test_reject_back_to_pending_unpairs_and_rematches(session):
 H = Sport.HOCKEY
 
 
+# NB: "HC" is a stop token in normalize, so "HC X" scores 100 vs "X" but is not an exact name.
 def _learn_cerepovec(session):
     put(session, PINNACLE, [ev("p0", "Severstal Cherepovets", "Ak Bars Kazan", sport=H)])
     ensure_canonical_events(session)
@@ -431,3 +433,24 @@ def test_rejected_and_manual_untouched(session):
     n1, n2 = be(session, "n1"), be(session, "n2")
     assert n1.match_status == "rejected" and n1.event_id is None
     assert n2.match_status == "manual" and n2.event_id == manual_event
+
+
+def test_user_unpaired_pending_stays_untouched(session):
+    setup(session, [ev("p1", "Slovan Bratislava", "Spartak Trnava")],
+          [ev("n1", "Slovan Bratislava", "Spartak Trnava")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "auto"
+    reject_match(session, n.id, back_to_pending=True)
+    stats = match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "pending" and n.event_id is None
+    assert stats.auto == 0
+    assert candidates(session, n.id)[0][1] == 100.0
+
+
+def test_todo_query_locks_rows_on_postgres():
+    from sqlalchemy.dialects import postgresql
+
+    sql = str(_todo_query(1, NOW).compile(dialect=postgresql.dialect()))
+    assert "FOR UPDATE SKIP LOCKED" in sql
