@@ -193,3 +193,21 @@ def test_compute_delay_bounds():
     assert compute_delay(420, 60, Rng("hi")) == 480
     rng = random.Random(1)
     assert all(35 <= compute_delay(45, 10, rng) <= 55 for _ in range(200))
+
+
+async def test_unsent_alert_not_resent_when_edge_disappeared(session_factory, respx_mock):
+    seed(session_factory)
+    route = respx_mock.post(URL).respond(500)
+    async with httpx.AsyncClient() as client:
+        notifier = TelegramNotifier("TOK", "42", client)
+        assert await pipeline_once(session_factory, notifier, SETTINGS, NOW) == 0
+        route.respond(200, json={"ok": True})
+        later = NOW + timedelta(seconds=15)
+        with session_factory() as s:  # Niké odds dropped: the edge is gone
+            persist_snapshot(s, NIKE_SK, [event("n1", 2.20)],
+                             started_at=later - timedelta(seconds=2),
+                             finished_at=later - timedelta(seconds=2))
+        assert await pipeline_once(session_factory, notifier, SETTINGS, later) == 0
+    assert route.call_count == 1
+    with session_factory() as s:
+        assert s.scalar(select(Alert)).sent is False

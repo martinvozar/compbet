@@ -160,8 +160,14 @@ async def pipeline_once(
             )
             .order_by(Alert.id)
         ).all()
+        current = {
+            (e.bookmaker_event_id, e.market.type.value, e.market.line, e.outcome.value)
+            for e in edges
+        }
         for alert in pending:
             alert_id = alert.id
+            if (alert.bookmaker_event_id, alert.market_type, alert.line, alert.outcome) not in current:
+                continue  # edge no longer exists: do not send a stale alert
             edge = new_edges.get(alert_id) or _edge_from_alert(session, alert)
             if edge is None:
                 continue
