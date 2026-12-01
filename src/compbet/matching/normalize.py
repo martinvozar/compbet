@@ -27,8 +27,22 @@ def split_initials(name: str) -> tuple[list[str], list[str]]:
     return tokens, initials
 
 
+def _youth_number(tokens: list[str]) -> list[str]:
+    """Niké writes youth teams as "Lecce 20": a trailing standalone 15..23 means u<N>.
+
+    Zero-padded numbers ("Schalke 04") and other clubs numbers ("Hannover 96",
+    "Bohemians 1905") are left alone.
+    """
+    if len(tokens) > 1:
+        last = tokens[-1]
+        if len(last) == 2 and last.isdigit() and not last.startswith("0") and 15 <= int(last) <= 23:
+            return [*tokens[:-1], f"u{last}"]
+    return tokens
+
+
 def normalize_name(name: str) -> str:
     tokens, _ = split_initials(name)
+    tokens = _youth_number(tokens)
     kept = [t for t in tokens if t not in STOP_TOKENS]
     return " ".join(kept or tokens)
 
@@ -46,7 +60,7 @@ def is_category_word(w: str) -> bool:
 def category_tokens(name: str) -> frozenset[str]:
     """Women / reserve / youth markers; differing sets mean different teams."""
     found: set[str] = set()
-    for w in _words(_fold(name)):
+    for w in _youth_number(_words(_fold(name))):
         if w in _WOMEN:
             found.add("women")
         elif w in _RESERVE:

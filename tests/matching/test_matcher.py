@@ -267,3 +267,14 @@ def test_confirm_sport_mismatch_raises(session):
     n, p = be(session, "n1"), be(session, "p1")
     with pytest.raises(ValueError):
         confirm_match(session, n.id, p.event_id)
+
+
+def test_nike_youth_number_matches_pinnacle_u_category(session):
+    setup(session, [ev("p1", "Lecce U20", "Cremonese U19")],
+          [ev("n1", "Lecce 20", "Cremonese 19")])
+    assert match_unmatched(session, NIKE_SK, NOW).auto == 1
+
+
+def test_nike_youth_number_does_not_match_senior_team(session):
+    setup(session, [ev("p1", "Lecce", "Cremonese")], [ev("n1", "Lecce 20", "Cremonese 19")])
+    assert match_unmatched(session, NIKE_SK, NOW).auto == 0
