@@ -20,6 +20,8 @@ páry sa už nikdy neprepočítajú.
    nespárovaných aj čakajúce budúce zápasy (`pending`). Lepšie skóre → auto
    (zmizne zo zoznamu); kandidát sa aktualizuje; pod 70 → späť nespárované
    (`event_id` = None). `rejected`, `auto`, `manual` sa nemenia.
+   Čakajúce riadky odpárované používateľom (bez udalosti) sa neprepočítavajú –
+   čakajú na ručné potvrdenie.
 
 ## Zvážené a zamietnuté
 - Automaticky párovať, keď sedí jeden známy tím a čas (bez ohľadu na druhý

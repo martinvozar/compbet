@@ -255,7 +255,8 @@ def _todo_query(bookmaker_id: int, now: datetime):
     """Rows to (re)score: unmatched, plus matcher-made pending (event set).
 
     Pending rows without an event are user "unpair" results and are left alone.
-    Rows are locked (PostgreSQL) so a concurrent manual confirm is never overwritten.
+    Rows are locked (PostgreSQL); confirm_match/reject_match re-read the row with FOR UPDATE,
+    so a concurrent manual confirm or reject waits for the matcher and sees its final state.
     """
     return (
         select(BookmakerEvent)
@@ -303,7 +304,7 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
             if score >= AUTO_MIN and (second is None or score - second >= AUTO_MARGIN):
                 be.match_status = "auto"
                 stats.auto += 1
-            elif score >= PENDING_MIN:
+            else:
                 be.match_status = "pending"
                 stats.pending += 1
             be.event_id = best.event.id
@@ -328,7 +329,7 @@ def candidates(
 def confirm_match(
     session: Session, bookmaker_event_id: int, event_id: int, swapped: bool = False
 ) -> None:
-    be = session.get(BookmakerEvent, bookmaker_event_id)
+    be = session.get(BookmakerEvent, bookmaker_event_id, with_for_update=True)
     event = session.get(Event, event_id)
     if be is None or event is None:
         raise ValueError("unknown bookmaker event or event")
@@ -345,7 +346,7 @@ def confirm_match(
 def reject_match(
     session: Session, bookmaker_event_id: int, back_to_pending: bool = False
 ) -> None:
-    be = session.get(BookmakerEvent, bookmaker_event_id)
+    be = session.get(BookmakerEvent, bookmaker_event_id, with_for_update=True)
     if be is None:
         raise ValueError("unknown bookmaker event")
     for alias in session.scalars(

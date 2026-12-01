@@ -454,3 +454,21 @@ def test_todo_query_locks_rows_on_postgres():
 
     sql = str(_todo_query(1, NOW).compile(dialect=postgresql.dialect()))
     assert "FOR UPDATE SKIP LOCKED" in sql
+
+
+def test_confirm_and_reject_read_row_with_lock(session, monkeypatch):
+    setup(session, [ev("p1", "Slovan Bratislava", "Spartak Trnava")],
+          [ev("n1", "Slovan Bratislava", "Spartak Trnava")])
+    n, p = be(session, "n1"), be(session, "p1")
+    calls = []
+    orig = session.get
+
+    def spy(*a, **kw):
+        calls.append((a[0], kw.get("with_for_update")))
+        return orig(*a, **kw)
+
+    monkeypatch.setattr(session, "get", spy)
+    confirm_match(session, n.id, p.event_id)
+    reject_match(session, n.id)
+    assert (BookmakerEvent, True) in calls
+    assert [c for c in calls if c[0] is BookmakerEvent and c[1] is not True] == []
