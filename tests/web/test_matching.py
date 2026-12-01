@@ -4,7 +4,8 @@ from sqlalchemy import select
 
 from compbet.db.models import NIKE_SK, PINNACLE, BookmakerEvent, Event, ensure_bookmaker
 from compbet.domain import Sport
-from compbet.matching.matcher import ensure_canonical_events
+from compbet.matching.matcher import candidates, ensure_canonical_events
+from compbet.web.pairings import UNMATCHED_MIN_SCORE
 from tests.web.conftest import NOW
 from tests.web.test_alerts import X12, be, ev, put, q
 
@@ -216,8 +217,10 @@ def test_unmatched_tab_lists_candidates(client, session_factory):
 
 def test_unmatched_low_score_hidden(client, session_factory):
     with session_factory() as s:
-        seed_pending(s, home="Abc Def", away="Ghi Jkl", status="unmatched")
-    assert "Abc Def" not in client.get("/matching?view=unmatched").text
+        be_id = seed_pending(s, home="Slovan Bratislava", away="Ghi Jkl", status="unmatched")
+        found = candidates(s, be_id)
+        assert found and 0 < found[0][1] < UNMATCHED_MIN_SCORE
+    assert "Ghi Jkl" not in client.get("/matching?view=unmatched").text
 
 
 def test_unmatched_sorted_by_best_score(client, session_factory):
@@ -234,15 +237,28 @@ def test_unmatched_sorted_by_best_score(client, session_factory):
 
 
 def test_unmatched_window(client, session_factory):
+    near, far = NOW + timedelta(days=6), NOW + timedelta(days=8)
     with session_factory() as s:
-        seed_pending(s, home="Slovan BA", away="Spartak T.", ext="n1", status="unmatched",
-                     start=NOW - timedelta(hours=1))
-        put(s, NIKE_SK, [ev("n2", ODDS, "Slovan B.", "Spartak Tr.", Sport.FOOTBALL,
-                            NOW + timedelta(days=8))], NOW)
-        be(s, "n2").match_status = "unmatched"
+        put(s, PINNACLE, [
+            ev("pn", ODDS, "Nearteam One", "Nearteam Two", Sport.FOOTBALL, near),
+            ev("pf", ODDS, "Farteam One", "Farteam Two", Sport.FOOTBALL, far),
+        ], NOW)
+        ensure_canonical_events(s, now=NOW)
+        ensure_bookmaker(s, NIKE_SK, "Niké")
+        put(s, NIKE_SK, [
+            ev("nn", ODDS, "Nearteam One", "Nearteam Two", Sport.FOOTBALL, near),
+            ev("nf", ODDS, "Farteam One", "Farteam Two", Sport.FOOTBALL, far),
+        ], NOW)
+        for ext in ("nn", "nf"):
+            row = be(s, ext)
+            row.match_status = "unmatched"
+            row.event_id = None
         s.commit()
+        far_id = be(s, "nf").id
+        assert candidates(s, far_id)  # candidate exists, so only the window can hide it
     body = client.get("/matching?view=unmatched").text
-    assert "Slovan BA" not in body and "Slovan B." not in body
+    assert "Nearteam One" in body
+    assert "Farteam One" not in body
 
 
 def test_unmatched_confirm_sets_manual(client, session_factory):
