@@ -189,9 +189,12 @@ def alert_list(
     sport: str | None,
     league: str | None,
     show_muted: bool,
+    min_edge: float | None = None,
     limit: int = 200,
 ) -> list[AlertRow]:
     stmt = select(Alert, Event).join(Event, Event.id == Alert.event_id)
+    if min_edge is not None:
+        stmt = stmt.where(Alert.edge >= min_edge)
     if sport:
         stmt = stmt.where(Event.sport == sport)
     if league:

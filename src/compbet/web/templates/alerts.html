@@ -12,6 +12,10 @@
     <option value="">všetky ligy</option>
     {% for l in leagues %}<option value="{{ l }}"{% if l == league %} selected{% endif %}>{{ l }}</option>{% endfor %}
   </select>
+  <select name="edge">
+    <option value="">každá výhoda</option>
+    {% for e in edge_filters %}<option value="{{ e }}"{% if e == edge %} selected{% endif %}>výhoda ≥ {{ e }} %</option>{% endfor %}
+  </select>
   <label><input type="checkbox" name="muted" value="1"{% if show_muted %} checked{% endif %}> aj tiché</label>
   <button type="submit" class="btn">Filtrovať</button>
 </form>

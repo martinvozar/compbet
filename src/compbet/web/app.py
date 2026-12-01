@@ -20,6 +20,7 @@ from compbet.web import chart, pairings, queries, stats
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 SPORTS = (("football", "futbal"), ("hockey", "hokej"), ("tennis", "tenis"))
 PERIODS = ((7, "7 dní"), (30, "30 dní"), (0, "Všetko"))
+EDGE_FILTERS = ("5", "10", "20")  # minimum edge in % for the alert list
 
 
 def safe_next(target: str | None, default: str = "/matching") -> str:
@@ -90,11 +91,17 @@ def create_app(
         sport: str | None = None,
         league: str | None = None,
         muted: str | None = None,
+        edge: str | None = None,
     ):
         show_muted = muted == "1"
+        min_edge = edge if edge in EDGE_FILTERS else ""
         with session_factory() as s:
             rows = queries.alert_list(
-                s, sport=sport or None, league=league or None, show_muted=show_muted
+                s,
+                sport=sport or None,
+                league=league or None,
+                show_muted=show_muted,
+                min_edge=int(min_edge) / 100 if min_edge else None,
             )
             leagues = queries.alert_leagues(s)
         return templates.TemplateResponse(
@@ -108,6 +115,8 @@ def create_app(
                 "sport": sport or "",
                 "league": league or "",
                 "show_muted": show_muted,
+                "edge_filters": EDGE_FILTERS,
+                "edge": min_edge,
                 "refresh": 60,
             },
         )
