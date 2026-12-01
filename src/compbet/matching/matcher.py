@@ -349,14 +349,15 @@ def reject_match(
     be = session.get(BookmakerEvent, bookmaker_event_id, with_for_update=True)
     if be is None:
         raise ValueError("unknown bookmaker event")
-    for alias in session.scalars(
-        select(TeamAlias).where(
-            TeamAlias.bookmaker_id == be.bookmaker_id,
-            TeamAlias.sport == be.sport,
-            TeamAlias.alias.in_([be.home_raw, be.away_raw]),
-        )
-    ):
-        session.delete(alias)
+    if be.event_id is not None:  # only a paired row learned aliases from its pairing
+        for alias in session.scalars(
+            select(TeamAlias).where(
+                TeamAlias.bookmaker_id == be.bookmaker_id,
+                TeamAlias.sport == be.sport,
+                TeamAlias.alias.in_([be.home_raw, be.away_raw]),
+            )
+        ):
+            session.delete(alias)
     be.match_status = "pending" if back_to_pending else "rejected"
     be.event_id = None
     be.match_confidence = None

@@ -41,3 +41,35 @@ def test_trailing_youth_number(name, cat):
 )
 def test_club_numbers_not_youth(name):
     assert category_tokens(name) == frozenset()
+
+
+@pytest.mark.parametrize(
+    "slovak,english",
+    [
+        ("Slovinsko", "slovenia"),
+        ("Holandsko", "netherlands"),
+        ("Čierna Hora", "montenegro"),
+        ("Severné Macedónsko", "north macedonia"),
+        ("USA", "usa"),
+    ],
+)
+def test_country_translated(slovak, english):
+    assert normalize_name(slovak) == english
+    assert normalize_name(slovak) == normalize_name(english)
+
+
+def test_country_keeps_category():
+    assert normalize_name("Švédsko 19") == "sweden u19"
+
+
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("Slovan Bratislava", "slovan bratislava"),
+        ("Polonia Bytom", "polonia bytom"),
+        ("Real Madrid", "real madrid"),
+        ("Nemecko Hore", "nemecko hore"),
+    ],
+)
+def test_club_with_country_word_unchanged(name, expected):
+    assert normalize_name(name) == expected

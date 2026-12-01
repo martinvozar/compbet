@@ -1,12 +1,14 @@
 import re
 import unicodedata
 
+from compbet.matching.countries import COUNTRIES
+
 STOP_TOKENS = frozenset("fc fk sk hc hk mfk afc cf sc ac as".split())
 SYNONYMS = {"utd": "united"}
 _INITIALS = re.compile(r"^(?:[a-z]\.)+$")
 
 
-def _fold(name: str) -> str:
+def fold(name: str) -> str:
     decomposed = unicodedata.normalize("NFKD", name.lower())
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
@@ -19,7 +21,7 @@ def split_initials(name: str) -> tuple[list[str], list[str]]:
     """(name tokens without initials, initials) for 'Djokovic N.' style names."""
     tokens: list[str] = []
     initials: list[str] = []
-    for raw in _fold(name).split():
+    for raw in fold(name).split():
         if _INITIALS.match(raw):
             initials.extend(raw.replace(".", ""))
         else:
@@ -44,7 +46,12 @@ def normalize_name(name: str) -> str:
     tokens, _ = split_initials(name)
     tokens = _youth_number(tokens)
     kept = [t for t in tokens if t not in STOP_TOKENS]
-    return " ".join(kept or tokens)
+    kept = kept or tokens
+    core = [t for t in kept if not is_category_word(t)]
+    english = COUNTRIES.get(" ".join(core))
+    if english:  # whole core is a country: translate, keep category words after it
+        return " ".join([english, *(t for t in kept if is_category_word(t))])
+    return " ".join(kept)
 
 
 _WOMEN = {"w", "women", "zeny", "zien", "zena", "ladies"}
@@ -60,7 +67,7 @@ def is_category_word(w: str) -> bool:
 def category_tokens(name: str) -> frozenset[str]:
     """Women / reserve / youth markers; differing sets mean different teams."""
     found: set[str] = set()
-    for w in _youth_number(_words(_fold(name))):
+    for w in _youth_number(_words(fold(name))):
         if w in _WOMEN:
             found.add("women")
         elif w in _RESERVE:

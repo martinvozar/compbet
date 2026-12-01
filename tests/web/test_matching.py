@@ -4,7 +4,8 @@ from sqlalchemy import select
 
 from compbet.db.models import NIKE_SK, PINNACLE, BookmakerEvent, Event, ensure_bookmaker
 from compbet.domain import Sport
-from compbet.matching.matcher import ensure_canonical_events
+from compbet.matching.matcher import candidates, ensure_canonical_events
+from compbet.web.pairings import UNMATCHED_MIN_SCORE
 from tests.web.conftest import NOW
 from tests.web.test_alerts import X12, be, ev, put, q
 
@@ -36,6 +37,15 @@ def test_pending_lists_candidates(client, session_factory):
     assert f'name="event_id" value="{event_id}"' in body
     assert f'action="/be/{be_id}/reject"' in body
     assert "<script" not in body
+
+
+def test_pending_shows_candidate_league(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.")
+        league = s.scalars(select(Event.league)).one()
+    assert league
+    # the row header already shows the league once; the candidate line must add a second
+    assert client.get("/matching").text.count(f" · {league}") >= 2
 
 
 def test_confirm_sets_manual(client, session_factory):
@@ -202,3 +212,82 @@ def test_confirm_integrity_error_409(client, session_factory, monkeypatch):
     monkeypatch.setattr(webapp, "confirm_match", boom)
     r = client.post(f"/be/{be_id}/confirm", data={"event_id": event_id})
     assert r.status_code == 409 and "Skúste to znova" in r.text
+
+
+def test_unmatched_tab_lists_candidates(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, status="unmatched")
+    body = client.get("/matching?view=unmatched").text
+    assert "Slovan Bratislava – Spartak Trnava" in body
+    assert "Potvrdiť" in body
+    assert 'name="mode" value="reject"' in body
+    assert f'action="/be/{be_id}/reject"' in body
+
+
+def test_unmatched_low_score_hidden(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan Bratislava", away="Ghi Jkl", status="unmatched")
+        found = candidates(s, be_id)
+        assert found and 0 < found[0][1] < UNMATCHED_MIN_SCORE
+    assert "Ghi Jkl" not in client.get("/matching?view=unmatched").text
+
+
+def test_unmatched_sorted_by_best_score(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.", ext="n1", status="unmatched",
+                     start=START)
+        put(s, NIKE_SK, [ev("n2", ODDS, "Slovan Bratislava", "Spartak Trnava", Sport.FOOTBALL,
+                            START)], NOW)
+        be(s, "n2").match_status = "unmatched"
+        s.commit()
+    body = client.get("/matching?view=unmatched").text
+    assert "Slovan BA" in body
+    assert body.index("<b>Slovan Bratislava – Spartak Trnava</b>") < body.index("Slovan BA –")
+
+
+def test_unmatched_window(client, session_factory):
+    near, far = NOW + timedelta(days=6), NOW + timedelta(days=8)
+    with session_factory() as s:
+        put(s, PINNACLE, [
+            ev("pn", ODDS, "Nearteam One", "Nearteam Two", Sport.FOOTBALL, near),
+            ev("pf", ODDS, "Farteam One", "Farteam Two", Sport.FOOTBALL, far),
+        ], NOW)
+        ensure_canonical_events(s, now=NOW)
+        ensure_bookmaker(s, NIKE_SK, "Niké")
+        put(s, NIKE_SK, [
+            ev("nn", ODDS, "Nearteam One", "Nearteam Two", Sport.FOOTBALL, near),
+            ev("nf", ODDS, "Farteam One", "Farteam Two", Sport.FOOTBALL, far),
+        ], NOW)
+        for ext in ("nn", "nf"):
+            row = be(s, ext)
+            row.match_status = "unmatched"
+            row.event_id = None
+        s.commit()
+        far_id = be(s, "nf").id
+        assert candidates(s, far_id)  # candidate exists, so only the window can hide it
+    body = client.get("/matching?view=unmatched").text
+    assert "Nearteam One" in body
+    assert "Farteam One" not in body
+
+
+def test_unmatched_confirm_sets_manual(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, status="unmatched")
+        event_id = s.scalars(select(Event.id)).one()
+    r = client.post(f"/be/{be_id}/confirm",
+                    data={"event_id": event_id, "next": "/matching?view=unmatched"},
+                    follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/matching?view=unmatched"
+    with session_factory() as s:
+        assert s.get(BookmakerEvent, be_id).match_status == "manual"
+
+
+def test_pending_view_skips_unmatched_work(client, monkeypatch):
+    from compbet.web import pairings
+
+    def boom(*a, **k):
+        raise AssertionError("unmatched computed")
+
+    monkeypatch.setattr(pairings, "unmatched_pairings", boom)
+    assert client.get("/matching").status_code == 200
+    assert client.get("/matching?view=auto").status_code == 200
