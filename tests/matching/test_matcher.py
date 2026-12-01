@@ -5,6 +5,7 @@ from sqlalchemy import select
 from compbet.db.models import NIKE_SK, PINNACLE, BookmakerEvent, Event, Team, TeamAlias
 from compbet.domain import ScrapedEvent, Sport
 from compbet.matching.matcher import (
+    _todo_query,
     candidates,
     confirm_match,
     ensure_canonical_events,
@@ -88,8 +89,9 @@ def test_close_names_pending(session):
     assert (stats.auto, stats.pending) == (0, 1)
     n = be(session, "n1")
     assert n.match_status == "pending" and n.event_id == be(session, "p1").event_id
-    # pending is not retried
-    assert match_unmatched(session, NIKE_SK, NOW).pending == 0
+    # pending is re-scored each run and stays put while it is still the best candidate
+    assert match_unmatched(session, NIKE_SK, NOW).pending == 1
+    assert be(session, "n1").event_id == be(session, "p1").event_id
 
 
 def test_different_sport_never_matched(session):
@@ -291,3 +293,182 @@ def test_reject_back_to_pending_unpairs_and_rematches(session):
     assert n.match_status == "pending" and n.event_id is None
     assert n.match_confidence is None and n.swapped is False
     assert session.scalars(select(TeamAlias)).all() == []
+
+
+H = Sport.HOCKEY
+
+
+# NB: "HC" is a stop token in normalize, so "HC X" scores 100 vs "X" but is not an exact name.
+def _learn_cerepovec(session):
+    put(session, PINNACLE, [ev("p0", "Severstal Cherepovets", "Ak Bars Kazan", sport=H)])
+    ensure_canonical_events(session)
+    put(session, NIKE_SK, [ev("n0", "Čerepovec", "Ak Bars Kazan", sport=H)], 1)
+    n0 = be(session, "n0")
+    n0.match_status = "pending"
+    n0.event_id = be(session, "p0").event_id
+    session.commit()
+    confirm_match(session, n0.id, n0.event_id)
+
+
+def test_one_known_side_auto(session):
+    _learn_cerepovec(session)
+    week = START + timedelta(days=7)
+    put(session, PINNACLE, [ev("p1", "Severstal Cherepovets", "Metallurg Magnitogorsk",
+                               start=week, sport=H)], 2)
+    ensure_canonical_events(session)
+    put(session, NIKE_SK, [ev("n1", "Čerepovec", "HC Metallurg Magnitogorsk", start=week, sport=H)], 3)
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "auto" and n.event_id == be(session, "p1").event_id
+
+
+def test_one_known_side_other_fuzzy_pending(session):
+    _learn_cerepovec(session)
+    week = START + timedelta(days=7)
+    put(session, PINNACLE, [ev("p1", "Severstal Cherepovets", "Metallurg Magnitogorsk",
+                               start=week, sport=H)], 2)
+    ensure_canonical_events(session)
+    put(session, NIKE_SK, [ev("n1", "Čerepovec", "Metallurg Magnit.", start=week, sport=H)], 3)
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "pending" and 0.70 <= n.match_confidence < 0.90
+
+
+def test_known_side_category_still_capped(session):
+    _learn_cerepovec(session)
+    week = START + timedelta(days=7)
+    put(session, PINNACLE, [ev("p1", "Severstal Cherepovets", "Metallurg Magnitogorsk",
+                               start=week, sport=H)], 2)
+    ensure_canonical_events(session)
+    put(session, NIKE_SK, [ev("n1", "Čerepovec", "Metallurg Magnitogorsk W",
+                              start=week, sport=H)], 3)
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status != "auto" and (n.match_confidence or 0) <= 0.75
+    assert n.match_status == "pending"
+
+
+def test_alias_on_wrong_side_not_used(session):
+    _learn_cerepovec(session)
+    week = START + timedelta(days=7)
+    put(session, PINNACLE, [ev("p1", "Ak Bars Kazan", "Severstal Cherepovets",
+                               start=week, sport=H)], 2)
+    ensure_canonical_events(session)
+    put(session, NIKE_SK, [ev("n1", "Čerepovec", "Ak Bars Kazan", start=week, sport=H)], 3)
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status != "auto"
+
+
+def test_pending_rescored_to_auto_after_confirm(session):
+    put(session, PINNACLE, [
+        ev("p1", "Severstal Cherepovets", "Ak Bars Kazan", sport=H),
+        ev("p2", "Severstal Cherepovets", "Metallurg Magnitogorsk",
+           start=START + timedelta(hours=3), sport=H),
+    ])
+    ensure_canonical_events(session)
+    put(session, NIKE_SK, [
+        ev("n1", "Čerepovec", "Ak Bars Kazan", sport=H),
+        ev("n2", "Čerepovec", "HC Metallurg Magnitogorsk",
+           start=START + timedelta(hours=3), sport=H),
+    ], 1)
+    # pair both as pending (as a previous run with weaker rules would have done)
+    for n, p in (("n1", "p1"), ("n2", "p2")):
+        b = be(session, n)
+        b.match_status, b.event_id, b.match_confidence = "pending", be(session, p).event_id, 0.8
+    session.commit()
+    confirm_match(session, be(session, "n1").id, be(session, "n1").event_id)
+    stats = match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n2").match_status == "auto" and stats.auto == 1
+
+
+def _pending_row(session):
+    setup(session, [ev("p1", "Metallurg Magnitogorsk", "Ak Bars Kazan", sport=H)],
+          [ev("n1", "Metallurg Magnitogorsk W", "Ak Bars Kazan", sport=H)])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status == "pending"
+
+
+def test_pending_dropped_to_unmatched(session):
+    _pending_row(session)
+    put(session, PINNACLE, [ev("p1", "Metallurg Magnitogorsk", "Ak Bars Kazan",
+                               start=START + timedelta(hours=2), sport=H)], 5)
+    ensure_canonical_events(session)
+    stats = match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "unmatched" and n.event_id is None
+    assert n.match_confidence is None and n.swapped is False
+    assert stats.unmatched == 1
+
+
+def test_pending_candidate_updated(session):
+    _pending_row(session)
+    put(session, PINNACLE, [ev("p2", "Metallurg Magnitogorsk W", "Ak Bars Kazan", sport=H)], 5)
+    ensure_canonical_events(session)
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "auto" and n.event_id == be(session, "p2").event_id
+
+
+def test_past_pending_untouched(session):
+    _pending_row(session)
+    n = be(session, "n1")
+    old_event = n.event_id
+    n.start_time = NOW - timedelta(hours=1)
+    session.commit()
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "pending" and n.event_id == old_event
+
+
+def test_rejected_and_manual_untouched(session):
+    setup(session, [ev("p1", "Slovan Bratislava", "Spartak Trnava"),
+                    ev("p2", "Sparta Praha", "Slavia Praha")],
+          [ev("n1", "Slovan Bratislava", "Spartak Trnava"),
+           ev("n2", "Sparta Praha", "Slavia Praha")])
+    n1, n2 = be(session, "n1"), be(session, "n2")
+    reject_match(session, n1.id)
+    confirm_match(session, n2.id, be(session, "p2").event_id)
+    manual_event = n2.event_id
+    match_unmatched(session, NIKE_SK, NOW)
+    n1, n2 = be(session, "n1"), be(session, "n2")
+    assert n1.match_status == "rejected" and n1.event_id is None
+    assert n2.match_status == "manual" and n2.event_id == manual_event
+
+
+def test_user_unpaired_pending_stays_untouched(session):
+    setup(session, [ev("p1", "Slovan Bratislava", "Spartak Trnava")],
+          [ev("n1", "Slovan Bratislava", "Spartak Trnava")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "auto"
+    reject_match(session, n.id, back_to_pending=True)
+    stats = match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "pending" and n.event_id is None
+    assert stats.auto == 0
+    assert candidates(session, n.id)[0][1] == 100.0
+
+
+def test_todo_query_locks_rows_on_postgres():
+    from sqlalchemy.dialects import postgresql
+
+    sql = str(_todo_query(1, NOW).compile(dialect=postgresql.dialect()))
+    assert "FOR UPDATE SKIP LOCKED" in sql
+
+
+def test_confirm_and_reject_read_row_with_lock(session, monkeypatch):
+    setup(session, [ev("p1", "Slovan Bratislava", "Spartak Trnava")],
+          [ev("n1", "Slovan Bratislava", "Spartak Trnava")])
+    n, p = be(session, "n1"), be(session, "p1")
+    calls = []
+    orig = session.get
+
+    def spy(*a, **kw):
+        calls.append((a[0], kw.get("with_for_update")))
+        return orig(*a, **kw)
+
+    monkeypatch.setattr(session, "get", spy)
+    confirm_match(session, n.id, p.event_id)
+    reject_match(session, n.id)
+    assert (BookmakerEvent, True) in calls
+    assert [c for c in calls if c[0] is BookmakerEvent and c[1] is not True] == []

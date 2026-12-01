@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from itertools import permutations
 
 from rapidfuzz import fuzz
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from compbet.db.models import (
@@ -28,6 +28,8 @@ CATEGORY_CAP = 75.0
 
 @dataclass
 class MatchStats:
+    """pending counts all pending rows after re-score, not only newly created ones."""
+
     auto: int = 0
     pending: int = 0
     unmatched: int = 0
@@ -185,15 +187,22 @@ def _is_team(raw: str, team_id: int, team_name: str, aliases: dict[str, int]) ->
 
 def _score(be: BookmakerEvent, c: _Cand, aliases: dict[str, int]) -> tuple[float, bool]:
     ev = c.event
-    if _is_team(be.home_raw, ev.home_team_id, c.home, aliases) and _is_team(
-        be.away_raw, ev.away_team_id, c.away, aliases
-    ):
-        return 100.0, False
-    if be.sport == Sport.TENNIS and _is_team(
-        be.home_raw, ev.away_team_id, c.away, aliases
-    ) and _is_team(be.away_raw, ev.home_team_id, c.home, aliases):
-        return 100.0, True
-    return score_candidate(be.home_raw, be.away_raw, c.home, c.away, Sport(be.sport))
+    sport = be.sport
+
+    def side(raw: str, team_id: int, name: str) -> float:
+        return 100.0 if _is_team(raw, team_id, name, aliases) else _name_score(raw, name, sport)
+
+    direct = min(
+        side(be.home_raw, ev.home_team_id, c.home), side(be.away_raw, ev.away_team_id, c.away)
+    )
+    if sport != Sport.TENNIS:
+        return direct, False
+    swapped = min(
+        side(be.home_raw, ev.away_team_id, c.away), side(be.away_raw, ev.home_team_id, c.home)
+    )
+    if swapped > direct:
+        return swapped, True
+    return direct, False
 
 
 def _ranked(
@@ -233,18 +242,45 @@ def _learn(session: Session, be: BookmakerEvent, event: Event, swapped: bool) ->
             session.flush()
 
 
+def _drop(be: BookmakerEvent) -> None:
+    """Return a stale pending pairing to unmatched (no-op for rows already unmatched)."""
+    if be.match_status == "pending":
+        be.match_status = "unmatched"
+        be.event_id = None
+        be.match_confidence = None
+        be.swapped = False
+
+
+def _todo_query(bookmaker_id: int, now: datetime):
+    """Rows to (re)score: unmatched, plus matcher-made pending (event set).
+
+    Pending rows without an event are user "unpair" results and are left alone.
+    Rows are locked (PostgreSQL); confirm_match/reject_match re-read the row with FOR UPDATE,
+    so a concurrent manual confirm or reject waits for the matcher and sees its final state.
+    """
+    return (
+        select(BookmakerEvent)
+        .where(
+            BookmakerEvent.bookmaker_id == bookmaker_id,
+            or_(
+                BookmakerEvent.match_status == "unmatched",
+                and_(
+                    BookmakerEvent.match_status == "pending",
+                    BookmakerEvent.event_id.is_not(None),
+                ),
+            ),
+            BookmakerEvent.start_time > now,
+        )
+        .with_for_update(skip_locked=True)
+    )
+
+
 def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> MatchStats:
     stats = MatchStats()
     bm = session.scalar(select(Bookmaker).where(Bookmaker.code == bookmaker_code))
     if bm is None:
         return stats
-    todo = session.scalars(
-        select(BookmakerEvent).where(
-            BookmakerEvent.bookmaker_id == bm.id,
-            BookmakerEvent.match_status == "unmatched",
-            BookmakerEvent.start_time > now,
-        )
-    ).all()
+    todo = session.scalars(_todo_query(bm.id, now)).all()
     by_sport: dict[str, list[BookmakerEvent]] = {}
     for be in todo:
         by_sport.setdefault(be.sport, []).append(be)
@@ -259,7 +295,8 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
         aliases = _alias_map(session, bm.id, sport)
         for be in bes:
             ranked = _ranked(be, pool, aliases)
-            if not ranked:
+            if not ranked or ranked[0][1] < PENDING_MIN:
+                _drop(be)
                 stats.unmatched += 1
                 continue
             best, score, swapped = ranked[0]
@@ -267,12 +304,9 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
             if score >= AUTO_MIN and (second is None or score - second >= AUTO_MARGIN):
                 be.match_status = "auto"
                 stats.auto += 1
-            elif score >= PENDING_MIN:
+            else:
                 be.match_status = "pending"
                 stats.pending += 1
-            else:
-                stats.unmatched += 1
-                continue
             be.event_id = best.event.id
             be.match_confidence = score / 100.0
             be.swapped = swapped
@@ -295,7 +329,7 @@ def candidates(
 def confirm_match(
     session: Session, bookmaker_event_id: int, event_id: int, swapped: bool = False
 ) -> None:
-    be = session.get(BookmakerEvent, bookmaker_event_id)
+    be = session.get(BookmakerEvent, bookmaker_event_id, with_for_update=True)
     event = session.get(Event, event_id)
     if be is None or event is None:
         raise ValueError("unknown bookmaker event or event")
@@ -312,7 +346,7 @@ def confirm_match(
 def reject_match(
     session: Session, bookmaker_event_id: int, back_to_pending: bool = False
 ) -> None:
-    be = session.get(BookmakerEvent, bookmaker_event_id)
+    be = session.get(BookmakerEvent, bookmaker_event_id, with_for_update=True)
     if be is None:
         raise ValueError("unknown bookmaker event")
     for alias in session.scalars(
