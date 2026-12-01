@@ -1,6 +1,8 @@
 import re
 import unicodedata
 
+from compbet.matching.countries import COUNTRIES
+
 STOP_TOKENS = frozenset("fc fk sk hc hk mfk afc cf sc ac as".split())
 SYNONYMS = {"utd": "united"}
 _INITIALS = re.compile(r"^(?:[a-z]\.)+$")
@@ -44,7 +46,12 @@ def normalize_name(name: str) -> str:
     tokens, _ = split_initials(name)
     tokens = _youth_number(tokens)
     kept = [t for t in tokens if t not in STOP_TOKENS]
-    return " ".join(kept or tokens)
+    kept = kept or tokens
+    core = [t for t in kept if not is_category_word(t)]
+    english = COUNTRIES.get(" ".join(core))
+    if english:  # whole core is a country: translate, keep category words after it
+        return " ".join([english, *(t for t in kept if is_category_word(t))])
+    return " ".join(kept)
 
 
 _WOMEN = {"w", "women", "zeny", "zien", "zena", "ladies"}
