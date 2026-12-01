@@ -93,15 +93,18 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
 
     event_ids = {be.event_id for be, _ in sk_rows}
     pin_by_event: dict[int, BookmakerEvent] = {}
+    # several Pinnacle events may map to one canonical event: newest last_seen_at, then id, wins
     for p in session.scalars(
-        select(BookmakerEvent).where(
+        select(BookmakerEvent)
+        .where(
             BookmakerEvent.bookmaker_id == pin_bm.id,
             BookmakerEvent.event_id.in_(event_ids),
             BookmakerEvent.match_status.in_(("auto", "manual")),
             BookmakerEvent.last_seen_at >= fresh_after,
         )
+        .order_by(BookmakerEvent.last_seen_at, BookmakerEvent.id)
     ):
-        pin_by_event[p.event_id] = p
+        pin_by_event[p.event_id] = p  # later rows overwrite earlier ones
 
     pairs = [(be, name) for be, name in sk_rows if be.event_id in pin_by_event]
     if not pairs:
@@ -140,7 +143,7 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
                 if sk_odds is None:
                     continue
                 value = edge(sk_odds, fair_odds)
-                if value < threshold:
+                if value < threshold - 1e-9:  # epsilon: exact-threshold edges alert
                     continue
                 market = MarketKey(mt, line)
                 found.append(

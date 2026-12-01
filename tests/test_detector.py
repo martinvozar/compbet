@@ -73,7 +73,9 @@ def test_stale_pinnacle_no_edge(session):
 
 def test_stale_sk_no_edge(session):
     setup(session, PIN_1X2, q(X12, 2.60, 3.40, 3.30))
-    assert find_edges(session, NOW + timedelta(seconds=100), SETTINGS) == []
+    later = NOW + timedelta(seconds=100)
+    put(session, PINNACLE, [ev("p1", PIN_1X2)], NOW + timedelta(seconds=95))  # Pinnacle fresh
+    assert find_edges(session, later, SETTINGS) == []
 
 
 def test_pinnacle_null_outcome_no_edge(session):
@@ -153,3 +155,22 @@ def test_dedupe_and_realert(session):
     out = record_new_alerts(session, find_edges(session, NOW, SETTINGS), NOW, 0.02)
     assert len(out) == 1 and out[0][1].id is not None
     assert len(session.scalars(select(Alert)).all()) == 2
+
+
+def test_newest_pinnacle_event_wins(session):
+    setup(session, PIN_1X2, q(X12, 2.60, 3.40, 3.30))
+    p1 = session.scalars(select(BookmakerEvent).where(BookmakerEvent.external_id == "p1")).one()
+    put(session, PINNACLE, [ev("p2", q(X12, 2.60, 3.40, 3.30))], NOW - timedelta(seconds=60))
+    p2 = session.scalars(select(BookmakerEvent).where(BookmakerEvent.external_id == "p2")).one()
+    p2.event_id, p2.match_status = p1.event_id, "auto"
+    session.commit()
+    assert p2.id > p1.id and p2.last_seen_at < p1.last_seen_at
+    (e,) = find_edges(session, NOW, SETTINGS)  # uses p1 (newest), not higher-id p2
+    assert e.outcome == Outcome.HOME
+
+
+def test_edge_exactly_at_threshold_alerts(session):
+    setup(session, PIN_1X2, q(X12, 2.60, 3.40, 3.30))
+    value = find_edges(session, NOW, SETTINGS)[0].edge
+    tight = Settings(database_url="sqlite://", edge_threshold=value + 1e-12)
+    assert len(find_edges(session, NOW, tight)) == 1
