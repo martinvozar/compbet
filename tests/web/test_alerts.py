@@ -42,8 +42,8 @@ def q(*specs):
     return tuple(out)
 
 
-def ev(ext, quotes, home=HOME, away=AWAY, sport=Sport.FOOTBALL):
-    return ScrapedEvent(ext, sport, "Eredivisie", home, away, START, quotes, f"https://sk/{ext}")
+def ev(ext, quotes, home=HOME, away=AWAY, sport=Sport.FOOTBALL, start=START):
+    return ScrapedEvent(ext, sport, "Eredivisie", home, away, start, quotes, f"https://sk/{ext}")
 
 
 def put(s, code, events, at):
@@ -168,6 +168,24 @@ def test_detail_stale_sk(session_factory):
     body = client.get(f"/a/{alert_id}").text
     assert "Kurzy neaktuálne" in body
     assert "Výhoda +" not in body and 'class="verdict good"' not in body
+
+
+def test_detail_far_event_freshness_follows_polling(session_factory):
+    far = NOW + timedelta(hours=28)  # outside near_window_hours: polled every 420 s
+    with session_factory() as s:
+        seed(s, [ev("p1", q((X12, 2.20, 3.40, 3.30)), start=far)],
+             [ev("n1", q((X12, 2.60, 3.40, 3.30)), start=far)])
+        (alert,) = make_alerts(s)
+        alert_id = alert.id
+
+    def page(at):
+        return TestClient(create_app(session_factory, SETTINGS, clock=lambda: at)).get(
+            f"/a/{alert_id}").text
+
+    body = page(NOW + 4 * MIN)  # both sides last seen ~4 min ago, limit 420+60+90 s
+    assert "Kurzy neaktuálne" not in body and "Výhoda +" in body
+    body = page(NOW + 12 * MIN)
+    assert "Kurzy neaktuálne" in body and "Výhoda +" not in body
 
 
 def test_detail_pinnacle_margin_over_move_cap(client, session_factory):

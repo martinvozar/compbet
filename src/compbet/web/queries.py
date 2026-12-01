@@ -402,6 +402,18 @@ class AlertDetail:
     sk_url: str | None
 
 
+def page_fresh_after(start: datetime, now: datetime, settings: Settings) -> datetime:
+    """Freshness for the detail page follows the polling cadence (ruling R7).
+
+    Near events use the detector's limit; far events are polled only every
+    far_interval_seconds, so they get that interval plus slack. The detector keeps 90 s.
+    """
+    if start - now <= timedelta(hours=settings.near_window_hours):
+        return fresh_after(now, settings)
+    slack = settings.far_interval_seconds + 60 + settings.freshness_seconds
+    return now - timedelta(seconds=slack)
+
+
 _VERDICTS = {"unreliable": "unreliable", "below": "gone", "muted": "muted", "loud": "good"}
 
 
@@ -436,7 +448,7 @@ def alert_detail(
         if pin_be is not None:
             history.series["Pinnacle"] = _history(session, pin_be.id, market, outcome,
                                                   history.start, now)
-        cutoff = fresh_after(now, settings)
+        cutoff = page_fresh_after(event.start_time, now, settings)
         if started:
             verdict = "started"
         elif pin_be is None or live_edge is None:
