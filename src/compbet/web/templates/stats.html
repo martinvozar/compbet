@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Štatistiky{% endblock %}
+{% block content %}
+<h1>Štatistiky</h1>
+<div class="btns">
+  {% for value, label in periods %}
+  <a class="btn {{ 'primary' if value == days }}" href="/stats?days={{ value }}">{{ label }}</a>
+  {% endfor %}
+</div>
+{% if rows %}
+<div class="card table-wrap"><table>
+  <tr><th>Šport</th><th>Liga</th><th>Upozornení</th><th>Stlmených</th><th>Priem. hrana</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ sport_names.get(r.sport, r.sport) }}</td>
+    <td>{{ r.league }}</td>
+    <td>{{ r.alerts }}</td>
+    <td>{{ r.muted }}</td>
+    <td>{% if r.avg_edge is none %}–{% else %}{{ r.avg_edge|pct }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="muted">V tomto období nie sú žiadne upozornenia.</p>
+{% endif %}
+<p class="muted">Vyhodnotenie (výsledky, CLV) pribudne s druhou etapou.</p>
+{% endblock %}

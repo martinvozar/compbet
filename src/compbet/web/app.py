@@ -14,10 +14,11 @@ from compbet import fmt
 from compbet.config import Settings
 from compbet.db.session import make_engine, make_session_factory
 from compbet.matching.matcher import confirm_match, reject_match
-from compbet.web import chart, pairings, queries
+from compbet.web import chart, pairings, queries, stats
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 SPORTS = (("football", "futbal"), ("hockey", "hokej"), ("tennis", "tenis"))
+PERIODS = ((7, "7 dní"), (30, "30 dní"), (0, "Všetko"))
 
 
 def safe_next(target: str | None, default: str = "/matching") -> str:
@@ -152,6 +153,19 @@ def create_app(
             "matching.html",
             {"active": "matching", "view": view, "rows": rows, "n_pending": n_pending,
              "n_auto": n_auto, "refresh": 60},
+        )
+
+    @app.get("/stats")
+    def stats_page(request: Request, days: int = 30):
+        if days not in {p[0] for p in PERIODS}:
+            raise HTTPException(400, "Neplatné obdobie.")
+        with session_factory() as s:
+            rows = stats.alert_stats(s, clock(), days)
+        return templates.TemplateResponse(
+            request,
+            "stats.html",
+            {"active": "stats", "rows": rows, "days": days, "periods": PERIODS,
+             "sport_names": dict(SPORTS)},
         )
 
     @app.post("/be/{be_id}/confirm")
