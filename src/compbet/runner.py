@@ -1,8 +1,9 @@
 import asyncio
 import logging
 import random
+import signal
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from sqlalchemy import select
@@ -12,9 +13,18 @@ from compbet.collectors.base import Collector, CollectorError
 from compbet.collectors.nike import NikeCollector
 from compbet.collectors.pinnacle import PinnacleCollector
 from compbet.config import Settings
-from compbet.db.models import PINNACLE, Alert, Bookmaker, ensure_bookmaker
+from compbet.db.models import (
+    PINNACLE,
+    Alert,
+    Bookmaker,
+    BookmakerEvent,
+    Event,
+    Team,
+    ensure_bookmaker,
+)
 from compbet.db.session import make_engine, make_session_factory
-from compbet.detector import find_edges, record_new_alerts
+from compbet.detector import Edge, find_edges, record_new_alerts
+from compbet.domain import MarketKey, MarketType, Outcome, Sport
 from compbet.health import HealthTracker, stale_collectors
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
 from compbet.notify.telegram import NotifyError, TelegramNotifier, format_alert
@@ -26,6 +36,11 @@ BACKOFF_START = 60
 BACKOFF_MAX = 600
 PIPELINE_INTERVAL = 15
 HEALTH_INTERVAL = 60
+RESEND_WINDOW = timedelta(minutes=5)
+NEAR_JITTER = 10
+FAR_JITTER = 60
+
+_warned_disabled = False
 
 SessionFactory = sessionmaker[Session]
 
@@ -84,12 +99,40 @@ async def run_collector_once(
     return False
 
 
+def _edge_from_alert(session: Session, alert: Alert) -> Edge | None:
+    be = session.get(BookmakerEvent, alert.bookmaker_event_id)
+    event = session.get(Event, alert.event_id)
+    if be is None or event is None:
+        return None
+    bm = session.get(Bookmaker, be.bookmaker_id)
+    home = session.get(Team, event.home_team_id)
+    away = session.get(Team, event.away_team_id)
+    return Edge(
+        bookmaker_event_id=be.id,
+        event_id=event.id,
+        bookmaker_name=bm.name,
+        sport=Sport(event.sport),
+        league=event.league,
+        home=home.name,
+        away=away.name,
+        start_time=event.start_time,
+        url=be.url or None,
+        market=MarketKey(MarketType(alert.market_type), alert.line),
+        outcome=Outcome(alert.outcome),
+        sk_odds=alert.sk_odds,
+        fair_odds=alert.fair_odds,
+        edge=alert.edge,
+        pinnacle_move=None,
+    )
+
+
 async def pipeline_once(
     session_factory: SessionFactory,
     notifier: TelegramNotifier,
     settings: Settings,
     now: datetime,
 ) -> int:
+    global _warned_disabled
     sent = 0
     with session_factory() as session:
         ensure_canonical_events(session, now=now)
@@ -97,8 +140,31 @@ async def pipeline_once(
         for code in codes:
             match_unmatched(session, code, now)
         edges = find_edges(session, now, settings)
-        for edge, alert in record_new_alerts(session, edges, now, settings.realert_step):
+        new_edges = {
+            alert.id: edge
+            for edge, alert in record_new_alerts(session, edges, now, settings.realert_step)
+        }
+        if not notifier.enabled:
+            if not _warned_disabled:
+                log.warning("Telegram not configured; alerts are recorded but not sent")
+                _warned_disabled = True
+            return 0
+        # new alerts plus recent unsent ones (failed earlier) for events not yet started
+        pending = session.scalars(
+            select(Alert)
+            .join(Event, Event.id == Alert.event_id)
+            .where(
+                Alert.sent.is_(False),
+                Alert.created_at >= now - RESEND_WINDOW,
+                Event.start_time > now,
+            )
+            .order_by(Alert.id)
+        ).all()
+        for alert in pending:
             alert_id = alert.id
+            edge = new_edges.get(alert_id) or _edge_from_alert(session, alert)
+            if edge is None:
+                continue
             try:
                 await notifier.send(format_alert(edge, now))
             except NotifyError as exc:
@@ -110,15 +176,20 @@ async def pipeline_once(
     return sent
 
 
+def compute_delay(interval: int, jitter: int, rng: random.Random | None = None) -> float:
+    return interval + (rng or random).uniform(-jitter, jitter)
+
+
 async def _collector_loop(
     collector: Collector,
     window_hours: int,
     interval: int,
+    jitter: int,
     lock: asyncio.Lock,
     session_factory: SessionFactory,
     client: httpx.AsyncClient,
 ) -> None:
-    await asyncio.sleep(random.uniform(0, min(interval, 10)))
+    await asyncio.sleep(random.uniform(0, jitter))
     backoff = 0
     while True:
         async with lock:  # near and far loops of one collector never overlap
@@ -127,7 +198,7 @@ async def _collector_loop(
             )
         if ok:
             backoff = 0
-            delay = interval * random.uniform(0.9, 1.1)
+            delay = compute_delay(interval, jitter)
         else:
             backoff = next_backoff(backoff)
             delay = backoff
@@ -160,6 +231,8 @@ async def _health_loop(
                 stale = stale_collectors(session, codes, datetime.now(UTC), settings.stale_minutes)
             for message in tracker.transitions(stale):
                 log.warning(message)
+                if not notifier.enabled:
+                    continue
                 try:
                     await notifier.send(message)
                 except NotifyError as exc:
@@ -186,14 +259,29 @@ async def main() -> None:
         tasks = []
         for c in collectors:
             lock = asyncio.Lock()
-            for hours, interval in (
-                (settings.near_window_hours, settings.near_interval_seconds),
-                (settings.far_window_hours, settings.far_interval_seconds),
+            for hours, interval, jitter in (
+                (settings.near_window_hours, settings.near_interval_seconds, NEAR_JITTER),
+                (settings.far_window_hours, settings.far_interval_seconds, FAR_JITTER),
             ):
-                tasks.append(_collector_loop(c, hours, interval, lock, session_factory, client))
+                tasks.append(
+                    _collector_loop(c, hours, interval, jitter, lock, session_factory, client)
+                )
         tasks.append(_pipeline_loop(session_factory, notifier, settings))
         tasks.append(_health_loop(session_factory, notifier, settings, collectors))
-        await asyncio.gather(*tasks)
+        runner = asyncio.gather(*tasks)
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            try:
+                loop.add_signal_handler(sig, runner.cancel)
+            except NotImplementedError:  # Windows event loops
+                pass
+        try:
+            await runner
+        except asyncio.CancelledError:
+            log.info("shutting down")
+        finally:
+            runner.cancel()
+            engine.dispose()
 
 
 if __name__ == "__main__":

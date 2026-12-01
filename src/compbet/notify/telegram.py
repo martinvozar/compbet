@@ -68,6 +68,10 @@ class TelegramNotifier:
         self._chat_id = chat_id
         self._client = client
 
+    @property
+    def enabled(self) -> bool:
+        return bool(self._token and self._chat_id)
+
     async def send(self, text: str) -> None:
         if not self._token:
             log.warning("Telegram token not configured; alert not sent")

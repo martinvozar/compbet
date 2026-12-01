@@ -1,4 +1,5 @@
 import logging
+import random
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
 
@@ -11,7 +12,7 @@ from compbet.config import Settings
 from compbet.db.models import NIKE_SK, PINNACLE, Alert, CollectorRun, OddsChange, ensure_bookmaker
 from compbet.domain import MarketKey, MarketType, Outcome, Quote, ScrapedEvent, Sport
 from compbet.notify.telegram import TelegramNotifier
-from compbet.runner import configure_logging, next_backoff, pipeline_once, run_collector_once
+from compbet.runner import compute_delay, configure_logging, next_backoff, pipeline_once, run_collector_once
 from compbet.storage import persist_snapshot
 
 NOW = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
@@ -125,3 +126,70 @@ async def test_pipeline_send_failure_leaves_unsent_and_does_not_leak_token(
     with session_factory() as s:
         assert s.scalar(select(Alert)).sent is False
     assert caplog.records
+
+
+def seed(session_factory):
+    with session_factory() as s:
+        persist_snapshot(s, PINNACLE, [event("p1", 2.20)],
+                         started_at=NOW - timedelta(seconds=10),
+                         finished_at=NOW - timedelta(seconds=10))
+        ensure_bookmaker(s, NIKE_SK, "Niké")
+        persist_snapshot(s, NIKE_SK, [event("n1", 2.60)],
+                         started_at=NOW - timedelta(seconds=5),
+                         finished_at=NOW - timedelta(seconds=5))
+
+
+SETTINGS = Settings(database_url="sqlite://", telegram_bot_token="TOK", telegram_chat_id="42")
+URL = "https://api.telegram.org/botTOK/sendMessage"
+
+
+async def test_disabled_notifier_leaves_alert_unsent_no_http(session_factory, respx_mock):
+    seed(session_factory)
+    async with httpx.AsyncClient() as client:
+        n = await pipeline_once(session_factory, TelegramNotifier("", "", client), SETTINGS, NOW)
+    assert n == 0
+    assert len(respx_mock.calls) == 0
+    with session_factory() as s:
+        assert s.scalar(select(Alert)).sent is False
+
+
+async def test_failed_alert_is_resent_once(session_factory, respx_mock):
+    seed(session_factory)
+    route = respx_mock.post(URL).respond(500)
+    async with httpx.AsyncClient() as client:
+        notifier = TelegramNotifier("TOK", "42", client)
+        assert await pipeline_once(session_factory, notifier, SETTINGS, NOW) == 0
+        route.respond(200, json={"ok": True})
+        later = NOW + timedelta(seconds=15)
+        assert await pipeline_once(session_factory, notifier, SETTINGS, later) == 1
+        assert await pipeline_once(session_factory, notifier, SETTINGS, later) == 0
+    assert route.call_count == 2
+    with session_factory() as s:
+        assert s.scalar(select(Alert)).sent is True
+
+
+async def test_old_unsent_alert_not_resent(session_factory, respx_mock):
+    seed(session_factory)
+    route = respx_mock.post(URL).respond(500)
+    async with httpx.AsyncClient() as client:
+        notifier = TelegramNotifier("TOK", "42", client)
+        await pipeline_once(session_factory, notifier, SETTINGS, NOW)
+        route.respond(200, json={"ok": True})
+        assert await pipeline_once(
+            session_factory, notifier, SETTINGS, NOW + timedelta(minutes=6)
+        ) == 0
+    assert route.call_count == 1
+
+
+def test_compute_delay_bounds():
+    class Rng:
+        def __init__(self, v):
+            self.v = v
+
+        def uniform(self, a, b):
+            return a if self.v == "lo" else b
+
+    assert compute_delay(45, 10, Rng("lo")) == 35
+    assert compute_delay(420, 60, Rng("hi")) == 480
+    rng = random.Random(1)
+    assert all(35 <= compute_delay(45, 10, rng) <= 55 for _ in range(200))
