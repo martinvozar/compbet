@@ -19,7 +19,7 @@ class PersistStats:
     odds_changes: int
 
 
-def _latest_rows(session: Session, event_ids: list[int]) -> dict[int, dict[QuoteKey, LatestValue]]:
+def latest_quotes_many(session: Session, event_ids: list[int]) -> dict[int, dict[QuoteKey, LatestValue]]:
     """Latest row per (event, market, line, outcome); portable (no DISTINCT ON)."""
     result: dict[int, dict[QuoteKey, LatestValue]] = {i: {} for i in event_ids}
     if not event_ids:
@@ -43,7 +43,7 @@ def _latest_rows(session: Session, event_ids: list[int]) -> dict[int, dict[Quote
 
 
 def latest_quotes(session: Session, bookmaker_event_id: int) -> dict[QuoteKey, LatestValue]:
-    return _latest_rows(session, [bookmaker_event_id])[bookmaker_event_id]
+    return latest_quotes_many(session, [bookmaker_event_id])[bookmaker_event_id]
 
 
 def _persist(
@@ -96,7 +96,7 @@ def _persist(
         pairs.append((be, ev))
     session.flush()
 
-    latest = _latest_rows(session, [be.id for be, _ in pairs])
+    latest = latest_quotes_many(session, [be.id for be, _ in pairs])
     changes = 0
     for be, ev in pairs:
         current = latest[be.id]
