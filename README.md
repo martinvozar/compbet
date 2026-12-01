@@ -1,0 +1,56 @@
+# compbet
+
+Služba, ktorá 24/7 sleduje kurzy Pinnacle a Niké, ukladá históriu do PostgreSQL
+a posiela upozornenia cez Telegram, keď slovenský bookmaker zaostáva za Pinnacle.
+(Tipsport je odložený na ďalší míľnik.)
+
+## Nastavenie
+
+1. Skopíruj `.env.example` na `.env` a vyplň hodnoty.
+2. Telegram bot:
+   - V Telegrame napíš `@BotFather`, pošli `/newbot` a získaj **token**.
+   - Napíš svojmu botovi ľubovoľnú správu.
+   - Otvor `https://api.telegram.org/bot<TOKEN>/getUpdates` a nájdi `chat` -> `id`.
+   - Vlož `TELEGRAM_BOT_TOKEN` a `TELEGRAM_CHAT_ID` do `.env`.
+   - Bez nich sa upozornenia ukladajú do databázy, ale neodosielajú sa.
+3. Voliteľne `EDGE_THRESHOLD` (predvolene `0.03` = 3 % výhoda) v `.env`.
+
+`DATABASE_URL` v `.env` slúži pre lokálny beh; v Dockeri ho `docker-compose.yml`
+prepíše na hostiteľa `db`.
+
+## Spustenie
+
+```
+docker compose up -d --build     # spustí db, app a backup
+docker compose ps
+docker compose logs -f app       # logy
+docker compose stop              # zastavenie (dáta ostávajú)
+docker compose start             # opätovné spustenie
+```
+
+Nikdy nepoužívaj `docker compose down -v` - zmaže zozbierané dáta.
+Po zmene `.env` spusti `docker compose up -d` (alebo `docker compose restart app`).
+
+## CLI (ručné párovanie udalostí)
+
+```
+docker compose exec app python -m compbet.cli pending
+docker compose exec app python -m compbet.cli candidates <bookmaker_event_id>
+docker compose exec app python -m compbet.cli confirm [--swapped] <bookmaker_event_id> <event_id>
+docker compose exec app python -m compbet.cli reject <bookmaker_event_id>
+```
+
+## Zálohy
+
+Služba `backup` robí raz denne `pg_dump -Fc` do `./backups/compbet-RRRRMMDD.dump`
+a maže súbory staršie ako 14 dní. Jednorazová záloha:
+
+```
+docker compose exec backup /backup.sh --once
+```
+
+Obnova (do bežiacej databázy):
+
+```
+docker compose exec -T db pg_restore -U compbet -d compbet --clean --if-exists < backups/compbet-RRRRMMDD.dump
+```
