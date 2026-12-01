@@ -137,7 +137,7 @@ async def test_fetch_html_response_raises():
 
 @respx.mock
 async def test_fetch_http_error_raises():
-    mock_sports(respx.mock, football_status=403, football_body=b"{}")
+    mock_sports(respx.mock, football_status=500, football_body=b"{}")
     async with httpx.AsyncClient() as client:
         with pytest.raises(CollectorError):
             await PinnacleCollector(api_key="k").fetch(client, NOW, 6)
@@ -174,3 +174,65 @@ async def test_fetch_gets_api_key_from_site_config_when_missing():
     async with httpx.AsyncClient() as client:
         await PinnacleCollector().fetch(client, NOW, 6)
     assert respx.calls[-1].request.headers["x-api-key"] == "fromsite"
+
+
+CONFIG = "https://www.pinnacle.com/config/app.json"
+
+
+@respx.mock
+async def test_fetch_empty_matchups_everywhere_raises():
+    for sport_id in (29, 19, 33):
+        respx.get(f"{ROOT}/{sport_id}/matchups").respond(json=[])
+        respx.get(f"{ROOT}/{sport_id}/markets/straight").respond(json=[])
+    async with httpx.AsyncClient() as client:
+        with pytest.raises(CollectorError):
+            await PinnacleCollector(api_key="k").fetch(client, NOW, 6)
+
+
+@respx.mock
+async def test_stale_key_is_refreshed_once_and_request_retried():
+    respx.get(CONFIG).respond(json={"api": {"haywire": {"apiKey": "fresh"}}})
+    football_matchups = respx.get(f"{ROOT}/29/matchups").mock(
+        side_effect=lambda req: httpx.Response(
+            200 if req.headers["x-api-key"] == "fresh" else 401,
+            json=load("football_matchups.json"),
+        )
+    )
+    for sport_id, name in ((29, "football"), (19, "hockey"), (33, "tennis")):
+        if sport_id != 29:
+            respx.get(f"{ROOT}/{sport_id}/matchups").respond(json=load(f"{name}_matchups.json"))
+        respx.get(f"{ROOT}/{sport_id}/markets/straight").respond(json=load(f"{name}_markets.json"))
+    async with httpx.AsyncClient() as client:
+        events = await PinnacleCollector(api_key="stale").fetch(client, NOW, 6)
+    assert events
+    assert football_matchups.call_count == 2
+    assert respx.calls.last.request.headers["x-api-key"] == "fresh"
+
+
+@respx.mock
+async def test_persistent_auth_failure_raises_after_one_retry():
+    respx.get(CONFIG).respond(json={"api": {"haywire": {"apiKey": "fresh"}}})
+    route = respx.get(f"{ROOT}/29/matchups").respond(403, json={})
+    async with httpx.AsyncClient() as client:
+        with pytest.raises(CollectorError):
+            await PinnacleCollector(api_key="stale").fetch(client, NOW, 6)
+    assert route.call_count == 2
+
+
+@respx.mock
+async def test_matchups_cached_and_light_query_params():
+    mock_sports(respx.mock)
+    collector = PinnacleCollector(api_key="k")
+    async with httpx.AsyncClient() as client:
+        first = await collector.fetch(client, NOW, 6)
+        calls_after_first = len(respx.calls)
+        second = await collector.fetch(client, NOW.replace(minute=1), 6)
+        assert len(respx.calls) - calls_after_first == 3  # only the 3 markets calls
+        await collector.fetch(client, NOW.replace(minute=30), 6)  # > TTL: matchups refetched
+        assert len(respx.calls) - calls_after_first == 3 + 6
+    assert {e.external_id for e in first} == {e.external_id for e in second}
+    urls = [str(c.request.url) for c in respx.calls[:6]]
+    assert all("withSpecials=false" in u for u in urls)
+    assert "primaryOnly=true" in str(respx.calls[1].request.url)  # football markets
+    assert "primaryOnly" not in str(respx.calls[3].request.url)  # hockey needs period 6
+    assert respx.calls[0].request.headers["accept-encoding"] == "gzip"

@@ -5,10 +5,14 @@ endpoints the pinnacle.com website itself calls with a guest key (read-only odds
 Recon was done 2026-12-01.
 
 Endpoints (host ``https://guest.api.arcadia.pinnacle.com/0.1``):
-  * ``GET /sports/{sportId}/matchups``        -> list of matchups (events, plus
-    sub-matchups and specials), ~1-26 MB per sport (httpx sends gzip).
-  * ``GET /sports/{sportId}/markets/straight`` -> list of markets (prices) for all
-    matchups of the sport, joined to matchups by ``matchupId``.
+  * ``GET /sports/{sportId}/matchups?withSpecials=false`` -> list of matchups (events
+    and sub-matchups; specials/props excluded).
+  * ``GET /sports/{sportId}/markets/straight?withSpecials=false`` (+ ``primaryOnly=true``
+    for football, which keeps only period-0 markets) -> prices, joined by ``matchupId``.
+Payload size (measured 2026-12-01, gzip, all 3 sports): without params ~4.4 MB
+(soccer matchups 2.5 MB, soccer markets 1.5 MB); with the params above ~0.55 MB, and
+matchups are cached in the collector for MATCHUP_TTL, so a steady-state cycle is
+~0.3 MB. (primaryOnly must NOT be used for hockey: it drops period 6 regulation markets.)
 Sport IDs: soccer/football = 29, hockey = 19, tennis = 33.
 
 Headers: ``X-API-Key`` (guest key), plus browser-like ``User-Agent``, ``Accept``,
@@ -62,6 +66,7 @@ HEADERS = {
         "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
     ),
     "Accept": "application/json",
+    "Accept-Encoding": "gzip",
     "Accept-Language": "en-US,en;q=0.9",
     "Origin": "https://www.pinnacle.com",
     "Referer": "https://www.pinnacle.com/",
@@ -160,16 +165,26 @@ def parse_pinnacle(matchups: list[dict], markets: list[dict], sport: Sport) -> l
 
 
 class PinnacleCollector:
+    MATCHUP_TTL = timedelta(minutes=7)
+    UNKNOWN_REFRESH_MIN_AGE = timedelta(seconds=60)
+
     def __init__(self, code: str = "pinnacle", name: str = "Pinnacle", api_key: str = "") -> None:
         self.code = code
         self.name = name
         self._api_key = api_key
+        self._matchups: dict[Sport, tuple[datetime, list]] = {}
 
-    async def _get_json(self, client: httpx.AsyncClient, url: str, headers: dict) -> object:
+    async def _get_json(
+        self, client: httpx.AsyncClient, url: str, headers: dict, params: dict | None = None
+    ) -> object:
         try:
-            resp = await client.get(url, headers=headers, timeout=60)
+            resp = await client.get(url, headers=headers, params=params, timeout=60)
             resp.raise_for_status()
             return resp.json()
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code in (401, 403):
+                raise _AuthError(url) from exc
+            raise CollectorError(f"Pinnacle request failed: {url}: {exc!r}") from exc
         except httpx.HTTPError as exc:
             raise CollectorError(f"Pinnacle request failed: {url}: {exc!r}") from exc
         except ValueError as exc:
@@ -180,26 +195,69 @@ class PinnacleCollector:
             try:
                 cfg = await self._get_json(client, CONFIG_URL, HEADERS)
                 self._api_key = cfg["api"]["haywire"]["apiKey"] or DEFAULT_API_KEY
-            except (CollectorError, KeyError, TypeError):
+            except (CollectorError, _AuthError, KeyError, TypeError):
                 self._api_key = DEFAULT_API_KEY
         return self._api_key
+
+    async def _api_get(
+        self, client: httpx.AsyncClient, path: str, params: dict | None = None
+    ) -> object:
+        """GET an API path; on 401/403 re-resolve the key and retry once."""
+        url = f"{API_ROOT}{path}"
+        for attempt in (1, 2):
+            headers = {**HEADERS, "X-API-Key": await self._resolve_api_key(client)}
+            try:
+                return await self._get_json(client, url, headers, params)
+            except _AuthError:
+                self._api_key = ""  # stale key: fetch a fresh one from the site config
+                if attempt == 2:
+                    raise CollectorError(f"Pinnacle rejected the API key (401/403): {url}") from None
+        raise AssertionError("unreachable")
+
+    async def _matchups_for(
+        self, client: httpx.AsyncClient, sport: Sport, now: datetime, force: bool = False
+    ) -> list:
+        cached = self._matchups.get(sport)
+        if cached is not None and not force and now - cached[0] < self.MATCHUP_TTL:
+            return cached[1]
+        matchups = await self._api_get(
+            client, f"/sports/{SPORT_IDS[sport]}/matchups", {"withSpecials": "false"}
+        )
+        if not isinstance(matchups, list):
+            raise CollectorError("Unexpected Pinnacle JSON shape: matchups is not a list")
+        self._matchups[sport] = (now, matchups)
+        return matchups
 
     async def fetch(
         self, client: httpx.AsyncClient, now: datetime, window_hours: int
     ) -> list[ScrapedEvent]:
-        headers = {**HEADERS, "X-API-Key": await self._resolve_api_key(client)}
         end = now + timedelta(hours=window_hours)
         result: list[ScrapedEvent] = []
+        total_matchups = 0
         for sport, sport_id in SPORT_IDS.items():
-            matchups = await self._get_json(client, f"{API_ROOT}/sports/{sport_id}/matchups", headers)
-            markets = await self._get_json(
-                client, f"{API_ROOT}/sports/{sport_id}/markets/straight", headers
-            )
+            matchups = await self._matchups_for(client, sport, now)
+            params = {"withSpecials": "false"}
+            if sport is Sport.FOOTBALL:
+                params["primaryOnly"] = "true"
+            markets = await self._api_get(client, f"/sports/{sport_id}/markets/straight", params)
+            if not isinstance(markets, list):
+                raise CollectorError("Unexpected Pinnacle JSON shape: markets is not a list")
+            known = {m.get("id") for m in matchups}
+            if (
+                any(m.get("matchupId") not in known for m in markets)
+                and now - self._matchups[sport][0] >= self.UNKNOWN_REFRESH_MIN_AGE
+            ):
+                matchups = await self._matchups_for(client, sport, now, force=True)
+            total_matchups += len(matchups)
             try:
-                if not isinstance(matchups, list) or not isinstance(markets, list):
-                    raise TypeError("expected JSON lists")
                 events = parse_pinnacle(matchups, markets, sport)
             except (KeyError, TypeError, ValueError, AttributeError) as exc:
                 raise CollectorError(f"Unexpected Pinnacle JSON shape: {exc!r}") from exc
             result.extend(e for e in events if now < e.start_time <= end)
+        if total_matchups == 0:
+            raise CollectorError("Pinnacle returned no matchups for any sport")
         return result
+
+
+class _AuthError(Exception):
+    """401/403 from the Pinnacle API (internal; surfaced as CollectorError)."""
