@@ -18,6 +18,10 @@ TZ = ZoneInfo("Europe/Bratislava")
 _factory: sessionmaker[Session] | None = None
 
 
+def _now() -> datetime:
+    return datetime.now(UTC)  # tests override this to pin the clock
+
+
 def set_session_factory(factory: sessionmaker[Session] | None) -> None:
     global _factory
     _factory = factory
@@ -53,7 +57,7 @@ def _pending(session: Session, include_past: bool = False) -> int:
         .order_by(BookmakerEvent.start_time, BookmakerEvent.id)
     )
     if not include_past:
-        query = query.where(BookmakerEvent.start_time >= datetime.now(UTC))
+        query = query.where(BookmakerEvent.start_time >= _now())
     rows = session.execute(query).all()
     print(f"Čakajúce párovania: {len(rows)}")
     for be, code in rows:

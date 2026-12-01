@@ -11,6 +11,7 @@ from compbet.storage import persist_snapshot
 
 NOW = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
 START = NOW + timedelta(days=1)
+PINNED_NOW = NOW + timedelta(hours=1)  # clock seen by the CLI: before START
 
 
 def ev(ext, home, away):
@@ -18,7 +19,8 @@ def ev(ext, home, away):
 
 
 @pytest.fixture
-def pending(session_factory):
+def pending(session_factory, monkeypatch):
+    monkeypatch.setattr(cli, "_now", lambda: PINNED_NOW)
     with session_factory() as s:
         persist_snapshot(
             s, PINNACLE, [ev("p1", "Slovan Bratislava", "Spartak Trnava")],
@@ -92,6 +94,8 @@ def test_non_utf8_stdout_does_not_crash(monkeypatch, session_factory, pending):
     monkeypatch.setattr(sys, "stdout", buf)
     assert cli.main(["pending"]) == 0
     buf.flush()
+    out = buf.buffer.getvalue().decode("cp1252", errors="replace")
+    assert f"#{be_id} " in out and "Zagreb" in out
 
 
 def test_pending_hides_past_unless_all(capsys, session_factory, pending):
