@@ -55,3 +55,9 @@ def test_ensure_bookmaker_idempotent(session):
     b = ensure_bookmaker(session, PINNACLE, "Pinnacle")
     assert a.id == b.id
     assert session.scalar(select(func.count()).select_from(Bookmaker)) == 1
+
+
+def test_engine_pre_ping_enabled():
+    from compbet.db.session import make_engine
+
+    assert make_engine("sqlite://").pool._pre_ping is True
