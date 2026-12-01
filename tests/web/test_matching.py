@@ -31,7 +31,7 @@ def test_pending_lists_candidates(client, session_factory):
         event_id = s.scalars(select(Event.id)).one()
     body = client.get("/matching").text
     assert "Slovan BA" in body and "Spartak T." in body
-    assert "Slovan Bratislava – Spartak Trnava" in body
+    assert "<span>Slovan Bratislava</span>" in body and "<span>Spartak Trnava</span>" in body
     assert "%" in body
     assert f'action="/be/{be_id}/confirm"' in body
     assert f'name="event_id" value="{event_id}"' in body
@@ -44,8 +44,8 @@ def test_pending_shows_candidate_league(client, session_factory):
         seed_pending(s, home="Slovan BA", away="Spartak T.")
         league = s.scalars(select(Event.league)).one()
     assert league
-    # the row header already shows the league once; the candidate line must add a second
-    assert client.get("/matching").text.count(f" · {league}") >= 2
+    # candidate meta line starts with the Pinnacle league
+    assert f'<div class="muted small">{league} · ' in client.get("/matching").text
 
 
 def test_confirm_sets_manual(client, session_factory):
@@ -105,7 +105,7 @@ def test_auto_view_lists_low_confidence_first(client, session_factory):
     body = client.get("/matching?view=auto").text
     assert body.index("<b>Slovan BA") < body.index("<b>Slovan Bratislava")
     assert f'action="/be/{a}/reject"' in body
-    assert "91,0 %" in body
+    assert "91 %" in body
 
 
 def test_tab_counts(client, session_factory):
@@ -178,13 +178,29 @@ def test_matching_has_no_auto_refresh(client, session_factory):
     assert 'http-equiv="refresh"' not in client.get("/matching").text
 
 
-def test_confirm_swapped_button_opposite(client, session_factory):
+def test_no_swap_button_outside_tennis(client, session_factory):
     with session_factory() as s:
-        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        seed_pending(s, home="Slovan BA", away="Spartak T.")
     body = client.get("/matching").text
-    assert "Potvrdiť (otočené)" in body
-    # detected not swapped -> swapped button posts swapped=1
+    assert "To je ono" in body
+    assert "hráči naopak" not in body and 'name="swapped" value="1"' not in body
+
+
+def test_swap_button_in_tennis(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, sport=Sport.TENNIS, home="Slovan BA", away="Spartak T.")
+    body = client.get("/matching").text
+    assert "hráči naopak" in body
+    # detected not swapped -> the "naopak" button posts swapped=1
     assert 'name="swapped" value="1"' in body
+
+
+def test_candidate_names_aligned_and_extra_collapsed(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.")
+    body = client.get("/matching").text
+    assert "<span>Slovan Bratislava</span>" in body and "<span>Slovan BA</span>" in body
+    assert "Pinnacle ho nemá – skryť" in body and "futbal" in body
 
 
 def test_confirm_errors_slovak(client, session_factory):
@@ -219,7 +235,7 @@ def test_unmatched_tab_lists_candidates(client, session_factory):
         be_id = seed_pending(s, status="unmatched")
     body = client.get("/matching?view=unmatched").text
     assert "Slovan Bratislava – Spartak Trnava" in body
-    assert "Potvrdiť" in body
+    assert "To je ono" in body
     assert 'name="mode" value="reject"' in body
     assert f'action="/be/{be_id}/reject"' in body
 

@@ -9,42 +9,64 @@
   <a class="btn" href="/names">Názvy tímov</a>
 </div>
 {% set next_url = '/matching?view=' ~ view %}
+{% set can_confirm = view in ('pending', 'unmatched') %}
+
+{% macro candidate(r, c, best, can_confirm, next_url) %}
+{# Pinnacle names aligned to Niké's home/away order #}
+{% set pin_home, pin_away = (c.away, c.home) if c.swapped else (c.home, c.away) %}
+<div class="cand{{ ' best' if best }}">
+  <div class="score {{ 'hi' if c.score >= 70 else ('mid' if c.score >= 40 else 'lo') }}">{{ c.score|round|int }} %</div>
+  <div class="names">
+    <div class="pair"><span class="src">Pinnacle</span><span>{{ pin_home }}</span><span class="dash">–</span><span>{{ pin_away }}</span></div>
+    <div class="pair muted"><span class="src">{{ r.bookmaker }}</span><span>{{ r.home }}</span><span class="dash">–</span><span>{{ r.away }}</span></div>
+    <div class="muted small">{{ c.league }} · {{ c.start|local_time }}{% if c.swapped %} · <b>domáci/hostia naopak</b>{% endif %}</div>
+  </div>
+  {% if can_confirm %}
+  <div class="actions">
+    <form method="post" action="/be/{{ r.be_id }}/confirm">
+      <input type="hidden" name="event_id" value="{{ c.event_id }}">
+      {% if c.swapped %}<input type="hidden" name="swapped" value="1">{% endif %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <button type="submit" class="btn{{ ' primary' if best }}">✓ To je ono</button>
+    </form>
+    {% if r.sport == 'tennis' %}
+    <form method="post" action="/be/{{ r.be_id }}/confirm">
+      <input type="hidden" name="event_id" value="{{ c.event_id }}">
+      {% if not c.swapped %}<input type="hidden" name="swapped" value="1">{% endif %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <button type="submit" class="btn link">hráči naopak</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}
+
 {% for r in rows %}
 <div class="card">
-  <div><b>{{ r.home }} – {{ r.away }}</b> <span class="muted">({{ r.bookmaker }})</span></div>
-  <div class="muted">{{ r.sport }} · {{ r.league }} · {{ r.start|local_time }}</div>
+  <div class="head">
+    <b>{{ r.home }} – {{ r.away }}</b>
+    <span class="muted small">{{ r.bookmaker }} · {{ sport_names.get(r.sport, r.sport) }} · {{ r.league }} · {{ r.start|local_time }}</span>
+  </div>
   {% if r.candidates %}
-  <table>
-    {% for c in r.candidates %}
-    <tr>
-      <td>{{ c.name }}{% if c.swapped %} <span class="muted">(otočené)</span>{% endif %}<br><span class="muted">{{ c.start|local_time }} · {{ c.league }}</span></td>
-      <td>{{ (c.score / 100)|pct }}</td>
-      <td>
-        {% if view in ('pending', 'unmatched') %}
-        <form method="post" action="/be/{{ r.be_id }}/confirm">
-          <input type="hidden" name="event_id" value="{{ c.event_id }}">
-          {% if c.swapped %}<input type="hidden" name="swapped" value="1">{% endif %}
-          <input type="hidden" name="next" value="{{ next_url }}">
-          <button type="submit" class="btn primary">Potvrdiť</button>
-        </form>
-        <form method="post" action="/be/{{ r.be_id }}/confirm">
-          <input type="hidden" name="event_id" value="{{ c.event_id }}">
-          {% if not c.swapped %}<input type="hidden" name="swapped" value="1">{% endif %}
-          <input type="hidden" name="next" value="{{ next_url }}">
-          <button type="submit" class="btn">Potvrdiť (otočené)</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
+  {{ candidate(r, r.candidates[0], true, can_confirm, next_url) }}
+  {% if r.candidates|length > 1 %}
+  <details>
+    <summary class="muted small">ďalší kandidáti ({{ r.candidates|length - 1 }})</summary>
+    {% for c in r.candidates[1:] %}{{ candidate(r, c, false, can_confirm, next_url) }}{% endfor %}
+  </details>
+  {% endif %}
   {% else %}
   <p class="muted">Bez kandidáta.</p>
   {% endif %}
-  <form method="post" action="/be/{{ r.be_id }}/reject">
+  <form method="post" action="/be/{{ r.be_id }}/reject" class="reject">
     <input type="hidden" name="next" value="{{ next_url }}">
-    <input type="hidden" name="mode" value="{{ 'reject' if view in ('pending', 'unmatched') else 'unpair' }}">
-    <button type="submit" class="btn danger">{{ 'Zamietnuť' if view in ('pending', 'unmatched') else 'Zlé párovanie – zrušiť' }}</button>
+    <input type="hidden" name="mode" value="{{ 'reject' if can_confirm else 'unpair' }}">
+    {% if can_confirm %}
+    <button type="submit" class="btn subtle">Pinnacle ho nemá – skryť</button>
+    {% else %}
+    <button type="submit" class="btn danger">Zlé párovanie – zrušiť</button>
+    {% endif %}
   </form>
 </div>
 {% else %}

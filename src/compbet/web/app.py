@@ -167,7 +167,7 @@ def create_app(
             request,
             "matching.html",
             {"active": "matching", "view": view, "rows": rows, "n_pending": n_pending,
-             "n_auto": n_auto, "n_unmatched": n_unmatched},
+             "n_auto": n_auto, "n_unmatched": n_unmatched, "sport_names": dict(SPORTS)},
         )
 
     @app.get("/names")
