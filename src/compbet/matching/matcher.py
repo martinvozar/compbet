@@ -185,15 +185,22 @@ def _is_team(raw: str, team_id: int, team_name: str, aliases: dict[str, int]) ->
 
 def _score(be: BookmakerEvent, c: _Cand, aliases: dict[str, int]) -> tuple[float, bool]:
     ev = c.event
-    if _is_team(be.home_raw, ev.home_team_id, c.home, aliases) and _is_team(
-        be.away_raw, ev.away_team_id, c.away, aliases
-    ):
-        return 100.0, False
-    if be.sport == Sport.TENNIS and _is_team(
-        be.home_raw, ev.away_team_id, c.away, aliases
-    ) and _is_team(be.away_raw, ev.home_team_id, c.home, aliases):
-        return 100.0, True
-    return score_candidate(be.home_raw, be.away_raw, c.home, c.away, Sport(be.sport))
+    sport = be.sport
+
+    def side(raw: str, team_id: int, name: str) -> float:
+        return 100.0 if _is_team(raw, team_id, name, aliases) else _name_score(raw, name, sport)
+
+    direct = min(
+        side(be.home_raw, ev.home_team_id, c.home), side(be.away_raw, ev.away_team_id, c.away)
+    )
+    if sport != Sport.TENNIS:
+        return direct, False
+    swapped = min(
+        side(be.home_raw, ev.away_team_id, c.away), side(be.away_raw, ev.home_team_id, c.home)
+    )
+    if swapped > direct:
+        return swapped, True
+    return direct, False
 
 
 def _ranked(
@@ -233,6 +240,15 @@ def _learn(session: Session, be: BookmakerEvent, event: Event, swapped: bool) ->
             session.flush()
 
 
+def _drop(be: BookmakerEvent) -> None:
+    """Return a stale pending pairing to unmatched (no-op for rows already unmatched)."""
+    if be.match_status == "pending":
+        be.match_status = "unmatched"
+        be.event_id = None
+        be.match_confidence = None
+        be.swapped = False
+
+
 def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> MatchStats:
     stats = MatchStats()
     bm = session.scalar(select(Bookmaker).where(Bookmaker.code == bookmaker_code))
@@ -241,7 +257,7 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
     todo = session.scalars(
         select(BookmakerEvent).where(
             BookmakerEvent.bookmaker_id == bm.id,
-            BookmakerEvent.match_status == "unmatched",
+            BookmakerEvent.match_status.in_(("unmatched", "pending")),
             BookmakerEvent.start_time > now,
         )
     ).all()
@@ -259,7 +275,8 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
         aliases = _alias_map(session, bm.id, sport)
         for be in bes:
             ranked = _ranked(be, pool, aliases)
-            if not ranked:
+            if not ranked or ranked[0][1] < PENDING_MIN:
+                _drop(be)
                 stats.unmatched += 1
                 continue
             best, score, swapped = ranked[0]
@@ -270,9 +287,6 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
             elif score >= PENDING_MIN:
                 be.match_status = "pending"
                 stats.pending += 1
-            else:
-                stats.unmatched += 1
-                continue
             be.event_id = best.event.id
             be.match_confidence = score / 100.0
             be.swapped = swapped
