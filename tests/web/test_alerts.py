@@ -252,6 +252,24 @@ def test_alert_list_filters(client, session_factory):
     assert "Slovan Bratislava" not in body
 
 
+def test_alert_list_edge_filter(client, session_factory):
+    with session_factory() as s:
+        seed(s,
+             [ev("p1", q((X12, 2.20, 3.40, 3.30)), "Slovan Bratislava", "Spartak Trnava"),
+              ev("p2", q(PIN_BEFORE))],
+             [ev("n1", q((X12, 2.60, 3.40, 3.30)), "Slovan Bratislava", "Spartak Trnava"),
+              ev("n2", q(SK_TREFFERS))])
+        edges = sorted(a.edge for a in make_alerts(s))
+        assert 0.05 <= edges[0] < 0.10 <= edges[1] < 0.20
+    body = client.get("/alerts?muted=1&edge=5").text
+    assert "Slovan Bratislava" in body and "De Treffers" in body
+    body = client.get("/alerts?muted=1&edge=10").text  # Slovan 13.7 %, Treffers 5.8 %
+    assert "Slovan Bratislava" in body and "De Treffers" not in body
+    assert '<option value="10" selected>' in body
+    body = client.get("/alerts?muted=1&edge=abc").text  # unknown value = no filter
+    assert "Slovan Bratislava" in body and "De Treffers" in body
+
+
 def test_alert_list_links_to_detail(client, session_factory):
     alert_id, _ = treffers(session_factory)
     body = client.get("/alerts").text
