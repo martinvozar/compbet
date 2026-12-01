@@ -15,6 +15,10 @@ dependencies = [
     "rapidfuzz",
     "pydantic-settings",
     "tzdata",
+    "fastapi",
+    "uvicorn",
+    "jinja2",
+    "python-multipart",
 ]
 
 [project.optional-dependencies]

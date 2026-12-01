@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
 
@@ -5,7 +6,14 @@ from sqlalchemy import select
 
 from compbet.config import Settings
 from compbet.db.models import NIKE_SK, PINNACLE, Alert, BookmakerEvent, ensure_bookmaker
-from compbet.detector import PinnacleMove, find_edges, record_new_alerts
+from compbet.detector import (
+    PinnacleMove,
+    find_edges,
+    record_new_alerts,
+    sharp_move,
+    sk_outcome,
+    sk_unchanged_since,
+)
 from compbet.domain import MarketKey, MarketType, Outcome, Quote, ScrapedEvent, Sport
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
 from compbet.storage import persist_snapshot
@@ -37,12 +45,12 @@ def put(session, code, events, at):
 
 def setup(session, pin_quotes, sk_quotes, *, pin_at=NOW - timedelta(seconds=10), start=START,
           sport=Sport.FOOTBALL, sk_home="Slovan Bratislava", sk_away="Spartak Trnava",
-          pin_home="Slovan Bratislava", pin_away="Spartak Trnava"):
+          pin_home="Slovan Bratislava", pin_away="Spartak Trnava",
+          sk_at=NOW - timedelta(seconds=5)):
     put(session, PINNACLE, [ev("p1", pin_quotes, pin_home, pin_away, start, sport)], pin_at)
     ensure_canonical_events(session, now=NOW)
     ensure_bookmaker(session, NIKE_SK, "Niké")
-    put(session, NIKE_SK, [ev("n1", sk_quotes, sk_home, sk_away, start, sport)],
-        NOW - timedelta(seconds=5))
+    put(session, NIKE_SK, [ev("n1", sk_quotes, sk_home, sk_away, start, sport)], sk_at)
     match_unmatched(session, NIKE_SK, NOW)
 
 
@@ -192,3 +200,184 @@ def test_overround_guard_skips_market(session):
     assert find_edges(session, NOW, SETTINGS) == []
     loose = Settings(database_url="sqlite://", max_overround=0.2)
     assert len(find_edges(session, NOW, loose)) == 1
+
+
+# --- sharp Pinnacle move, relaxed margin, high-odds rule, muted alerts ---
+
+MIN = timedelta(minutes=1)
+SEC = timedelta(seconds=1)
+PIN_BEFORE = q(X12, 1.149, 8.86, 12.41)  # margin 6.4 %
+PIN_AFTER = q(X12, 1.13, 7.53, 9.94)  # margin 11.8 %
+SK_TREFFERS = q(X12, 1.10, 8.80, 18.00)
+
+
+def pin_be(session):
+    return session.scalars(select(BookmakerEvent).where(BookmakerEvent.external_id == "p1")).one()
+
+
+def sk_be(session):
+    return session.scalars(select(BookmakerEvent).where(BookmakerEvent.external_id == "n1")).one()
+
+
+def treffers(session, sk_quotes=SK_TREFFERS, pin_after=PIN_AFTER):
+    """Pinnacle drops at NOW-1 min; Niké last changed NOW-20 min, re-seen at NOW-5 s (R1)."""
+    setup(session, PIN_BEFORE, sk_quotes, pin_at=NOW - 14 * MIN, sk_at=NOW - 20 * MIN)
+    put(session, NIKE_SK, [ev("n1", sk_quotes)], NOW - 5 * SEC)
+    put(session, PINNACLE, [ev("p1", pin_after)], NOW - MIN)
+
+
+def test_sk_outcome_swaps_only_home_away():
+    assert sk_outcome(Outcome.HOME, True) == Outcome.AWAY
+    assert sk_outcome(Outcome.AWAY, True) == Outcome.HOME
+    assert sk_outcome(Outcome.DRAW, True) == Outcome.DRAW
+    assert sk_outcome(Outcome.HOME, False) == Outcome.HOME
+
+
+def test_sharp_move_detected(session):
+    setup(session, PIN_BEFORE, SK_TREFFERS, pin_at=NOW - 14 * MIN)
+    put(session, PINNACLE, [ev("p1", q(X12, 1.149, 8.86, 9.94))], NOW - 2 * MIN)
+    move = sharp_move(session, pin_be(session).id, X12, Outcome.AWAY, NOW, SETTINGS)
+    assert move == PinnacleMove(D("12.410"), D("9.940"), NOW - 2 * MIN)
+    assert sharp_move(session, pin_be(session).id, X12, Outcome.HOME, NOW, SETTINGS) is None
+
+
+def test_sharp_move_reference_is_window_max(session):
+    setup(session, q(ML, 1.50, 2.00), q(ML, 1.50, 2.00), pin_at=NOW - 30 * MIN)
+    put(session, PINNACLE, [ev("p1", q(ML, 1.50, 2.10))], NOW - 10 * MIN)
+    put(session, PINNACLE, [ev("p1", q(ML, 1.50, 2.05))], NOW - 6 * MIN)
+    put(session, PINNACLE, [ev("p1", q(ML, 1.50, 1.90))], NOW - 2 * MIN)
+    move = sharp_move(session, pin_be(session).id, ML, Outcome.AWAY, NOW, SETTINGS)
+    assert move == PinnacleMove(D("2.100"), D("1.900"), NOW - 6 * MIN)
+
+
+def test_sharp_move_pre_window_reference(session):
+    setup(session, q(ML, 1.50, 2.20), q(ML, 1.50, 2.00), pin_at=NOW - 30 * MIN)
+    put(session, PINNACLE, [ev("p1", q(ML, 1.50, 2.00))], NOW - 5 * MIN)
+    move = sharp_move(session, pin_be(session).id, ML, Outcome.AWAY, NOW, SETTINGS)
+    assert move == PinnacleMove(D("2.200"), D("2.000"), NOW - 5 * MIN)
+
+
+def test_sharp_move_below_drop_ignored(session):
+    setup(session, q(ML, 1.80, 2.00), q(ML, 1.80, 2.00), pin_at=NOW - 10 * MIN)
+    put(session, PINNACLE, [ev("p1", q(ML, 1.80, 1.92))], NOW - 2 * MIN)
+    assert sharp_move(session, pin_be(session).id, ML, Outcome.AWAY, NOW, SETTINGS) is None
+
+
+def test_sharp_move_outside_window_ignored(session):
+    setup(session, q(ML, 1.80, 2.00), q(ML, 1.80, 2.00), pin_at=NOW - 30 * MIN)
+    put(session, PINNACLE, [ev("p1", q(ML, 1.80, 1.80))], NOW - 20 * MIN)
+    put(session, PINNACLE, [ev("p1", q(ML, 1.80, 1.80))], NOW - 10 * SEC)
+    assert sharp_move(session, pin_be(session).id, ML, Outcome.AWAY, NOW, SETTINGS) is None
+
+
+def test_sk_unchanged_since(session):
+    setup(session, PIN_1X2, q(X12, 2.60, 3.40, 3.30), sk_at=NOW - 20 * MIN)
+    put(session, NIKE_SK, [ev("n1", q(X12, 2.60, 3.40, 3.40))], NOW - 30 * SEC)
+    be_id = sk_be(session).id
+    assert sk_unchanged_since(session, be_id, X12, Outcome.HOME, NOW - 10 * MIN)
+    assert not sk_unchanged_since(session, be_id, X12, Outcome.AWAY, NOW - 10 * MIN)
+    assert sk_unchanged_since(session, be_id, X12, Outcome.AWAY, NOW - 30 * SEC)
+
+
+def test_relaxed_overround_with_sharp_move(session):
+    treffers(session)
+    (e,) = find_edges(session, NOW, SETTINGS)
+    assert e.outcome == Outcome.AWAY and e.sk_odds == D("18.000")
+    assert e.sharp == PinnacleMove(D("12.410"), D("9.940"), NOW - MIN)
+    assert e.muted is False
+    assert abs(e.pin_overround - 0.118) < 1e-3
+
+
+def test_high_overround_without_move_skipped(session):
+    setup(session, PIN_AFTER, SK_TREFFERS)
+    assert find_edges(session, NOW, SETTINGS) == []
+
+
+def test_sharp_ignored_when_sk_moved_after(session):
+    treffers(session)
+    # ruling R3: 18.00 -> 18.50 (still an edge), changed after the Pinnacle move
+    put(session, NIKE_SK, [ev("n1", q(X12, 1.10, 8.80, 18.50))], NOW - 30 * SEC)
+    assert find_edges(session, NOW, SETTINGS) == []
+
+
+def test_overround_above_move_limit_skipped(session):
+    sk = q(X12, 1.10, 8.80, 22.00)
+    treffers(session, sk_quotes=sk, pin_after=q(X12, 1.10, 7.53, 9.94))  # margin 14.2 %
+    assert find_edges(session, NOW, SETTINGS) == []
+    loose = Settings(database_url="sqlite://", max_overround_move=0.2)
+    (e,) = find_edges(session, NOW, loose)
+    assert e.outcome == Outcome.AWAY and e.sharp is not None
+
+
+def test_pin_overround_set_on_normal_edge(session):
+    setup(session, PIN_1X2, q(X12, 2.60, 3.40, 3.30))
+    (e,) = find_edges(session, NOW, SETTINGS)
+    assert abs(e.pin_overround - (1 / 2.2 + 1 / 3.4 + 1 / 3.3 - 1)) < 1e-9
+    assert e.sharp is None and e.muted is False
+
+
+def test_high_odds_small_edge_muted(session):
+    setup(session, PIN_BEFORE, SK_TREFFERS)
+    (e,) = find_edges(session, NOW, SETTINGS)
+    assert e.outcome == Outcome.AWAY and 0.05 < e.edge < 0.10
+    assert e.muted is True
+
+
+def test_high_odds_big_edge_loud(session):
+    setup(session, PIN_BEFORE, q(X12, 1.10, 8.80, 19.50))
+    (e,) = find_edges(session, NOW, SETTINGS)
+    assert e.outcome == Outcome.AWAY and e.edge >= 0.10
+    assert e.muted is False
+
+
+def test_odds_at_cutoff_not_high(session):
+    setup(session, q(ML, 1.10, 7.15), q(ML, 1.05, 10.00))
+    (e,) = find_edges(session, NOW, SETTINGS)
+    assert e.sk_odds == D("10.000") and 0.03 < e.edge < 0.05
+    assert e.muted is False
+
+
+def _swapped_move(session, sk_change):
+    # Niké lists the players reversed: its HOME is canonical AWAY
+    names = ("Beta Player", "Alpha Player")
+    setup(session, q(ML, 1.50, 2.80), q(ML, 3.20, 1.30), pin_at=NOW - 14 * MIN,
+          sk_at=NOW - 20 * MIN, sport=Sport.TENNIS, pin_home="Alpha Player",
+          pin_away="Beta Player", sk_home=names[0], sk_away=names[1])
+    assert sk_be(session).swapped
+    for at in (NOW - 30 * SEC, NOW - 5 * SEC):
+        put(session, NIKE_SK, [ev("n1", sk_change, *names, sport=Sport.TENNIS)], at)
+    # Pinnacle away 2.80 -> 2.50 at NOW-1 min, margin 11.4 %
+    put(session, PINNACLE, [ev("p1", q(ML, 1.40, 2.50), "Alpha Player", "Beta Player",
+                               sport=Sport.TENNIS)], NOW - MIN)
+    return find_edges(session, NOW, SETTINGS)
+
+
+def test_swapped_pair_uses_sk_outcome_for_move_check(session):
+    # Niké changed its HOME (= canonical AWAY) after the Pinnacle move -> sharp discarded
+    assert _swapped_move(session, q(ML, 3.25, 1.30)) == []
+
+
+def test_swapped_pair_other_side_change_keeps_sharp(session):
+    # Niké changed only its AWAY (= canonical HOME) -> canonical AWAY keeps its sharp move
+    (e,) = _swapped_move(session, q(ML, 3.20, 1.29))
+    assert e.outcome == Outcome.AWAY and e.sk_odds == D("3.200") and e.sharp is not None
+
+
+def test_muted_then_loud_realerts_without_step(session):
+    setup(session, PIN_1X2, q(X12, 2.60, 3.40, 3.30))
+    (base,) = find_edges(session, NOW, SETTINGS)
+    muted = replace(base, edge=0.058, muted=True, pin_overround=0.064)
+    (first,) = record_new_alerts(session, [muted], NOW, 0.02)
+    assert first[1].muted is True and abs(first[1].pin_overround - 0.064) < 1e-12
+    out = record_new_alerts(session, [replace(base, edge=0.049, muted=False)], NOW, 0.02)
+    assert len(out) == 1 and out[0][1].muted is False
+    # loud after loud still respects the step
+    assert record_new_alerts(session, [replace(base, edge=0.05)], NOW, 0.02) == []
+
+
+def test_muted_repeat_respects_step(session):
+    setup(session, PIN_1X2, q(X12, 2.60, 3.40, 3.30))
+    (base,) = find_edges(session, NOW, SETTINGS)
+    assert len(record_new_alerts(session, [replace(base, edge=0.058, muted=True)], NOW, 0.02)) == 1
+    assert record_new_alerts(session, [replace(base, edge=0.060, muted=True)], NOW, 0.02) == []
+    assert len(session.scalars(select(Alert)).all()) == 1

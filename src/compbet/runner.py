@@ -123,6 +123,8 @@ def _edge_from_alert(session: Session, alert: Alert) -> Edge | None:
         fair_odds=alert.fair_odds,
         edge=alert.edge,
         pinnacle_move=None,
+        muted=alert.muted,
+        pin_overround=alert.pin_overround or 0.0,
     )
 
 
@@ -155,6 +157,7 @@ async def pipeline_once(
             .join(Event, Event.id == Alert.event_id)
             .where(
                 Alert.sent.is_(False),
+                Alert.muted.is_(False),
                 Alert.created_at >= now - RESEND_WINDOW,
                 Event.start_time > now,
             )
@@ -163,6 +166,7 @@ async def pipeline_once(
         current = {
             (e.bookmaker_event_id, e.market.type.value, e.market.line, e.outcome.value)
             for e in edges
+            if not e.muted
         }
         for alert in pending:
             alert_id = alert.id
@@ -172,7 +176,14 @@ async def pipeline_once(
             if edge is None:
                 continue
             try:
-                await notifier.send(format_alert(edge, now))
+                text = format_alert(
+                    edge,
+                    now,
+                    alert_id=alert_id,
+                    web_base_url=settings.web_base_url,
+                    max_overround=settings.max_overround,
+                )
+                await notifier.send(text)
             except NotifyError as exc:
                 log.error("alert %s not sent: %s", alert_id, exc)
                 continue

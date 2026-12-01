@@ -61,3 +61,31 @@ def test_engine_pre_ping_enabled():
     from compbet.db.session import make_engine
 
     assert make_engine("sqlite://").pool._pre_ping is True
+
+
+def test_alert_muted_defaults_false(session):
+    from decimal import Decimal
+
+    from compbet.db.models import Alert, Event, Team
+
+    bm = ensure_bookmaker(session, PINNACLE, "Pinnacle")
+    t1 = Team(sport="football", name="A")
+    t2 = Team(sport="football", name="B")
+    session.add_all([t1, t2])
+    session.flush()
+    now = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
+    ev = Event(sport="football", league="L", home_team_id=t1.id, away_team_id=t2.id,
+               start_time=now)
+    be = BookmakerEvent(bookmaker_id=bm.id, external_id="x", sport="football",
+                        league_raw="L", home_raw="A", away_raw="B", start_time=now,
+                        url="u", first_seen_at=now, last_seen_at=now)
+    session.add_all([ev, be])
+    session.flush()
+    a = Alert(bookmaker_event_id=be.id, event_id=ev.id, market_type="1x2",
+              outcome="HOME", sk_odds=Decimal("2.0"), fair_odds=Decimal("1.9"),
+              edge=0.05, created_at=now)
+    session.add(a)
+    session.commit()
+    session.refresh(a)
+    assert a.muted is False
+    assert a.pin_overround is None

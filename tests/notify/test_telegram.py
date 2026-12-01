@@ -151,3 +151,26 @@ def test_format_rounds_half_up_for_odds_and_edge():
         "⚽ Slovan – Trnava (Niké liga), 01.12. 18:00\n"
         "Niké: 1 2,45 | Pinnacle férový 2,10 | +12,3 %"
     )
+
+
+def test_format_alert_sharp_line():
+    edge = make_edge(sharp=PinnacleMove(D("12.41"), D("9.94"), NOW - timedelta(minutes=8)))
+    assert "📉 Pinnacle 12,41 → 9,94 pred 8 min, Niké nezmenené" in format_alert(edge, NOW)
+
+
+def test_format_alert_overround_warning():
+    text = format_alert(make_edge(pin_overround=0.118), NOW)
+    assert "⚠ marža Pinnacle 11,8 % – férový kurz menej presný" in text
+    assert "⚠" not in format_alert(make_edge(pin_overround=0.06), NOW)
+
+
+def test_format_alert_link_last():
+    text = format_alert(make_edge(), NOW, alert_id=11, web_base_url="http://192.168.1.5:8080")
+    assert text.splitlines()[-1] == "http://192.168.1.5:8080/a/11"
+    assert "/a/" not in format_alert(make_edge(), NOW, alert_id=11, web_base_url="")
+
+
+def test_format_alert_sharp_suppresses_move_line():
+    edge = make_edge(sharp=PinnacleMove(D("12.41"), D("9.94"), NOW - timedelta(minutes=8)))
+    text = format_alert(edge, NOW)
+    assert "📉" in text and "Pinnacle pohyb pred" not in text

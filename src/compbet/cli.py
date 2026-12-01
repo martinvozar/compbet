@@ -3,7 +3,6 @@
 import argparse
 import sys
 from datetime import UTC, datetime
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
@@ -11,9 +10,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from compbet.config import Settings
 from compbet.db.models import Bookmaker, BookmakerEvent, Event, Team
 from compbet.db.session import make_engine, make_session_factory
+from compbet.fmt import local_time
 from compbet.matching.matcher import candidates, confirm_match, reject_match
-
-TZ = ZoneInfo("Europe/Bratislava")
 
 _factory: sessionmaker[Session] | None = None
 
@@ -32,10 +30,6 @@ def _get_factory() -> sessionmaker[Session]:
     if _factory is None:
         _factory = make_session_factory(make_engine(Settings().database_url))
     return _factory
-
-
-def _fmt_time(dt) -> str:
-    return dt.astimezone(TZ).strftime("%d.%m. %H:%M")
 
 
 def _names(session: Session, event: Event) -> str:
@@ -67,7 +61,7 @@ def _pending(session: Session, include_past: bool = False) -> int:
         if best and best[0][2]:
             hint = f" | confirm {be.id} {best[0][0].id} --swapped"
         print(
-            f"#{be.id} {code} {_fmt_time(be.start_time)} "
+            f"#{be.id} {code} {local_time(be.start_time)} "
             f"{be.home_raw} - {be.away_raw} -> {cand}{hint}"
         )
     return 0
@@ -77,12 +71,12 @@ def _candidates(session: Session, be_id: int) -> int:
     be = session.get(BookmakerEvent, be_id)
     if be is None:
         raise ValueError(f"unknown bookmaker event {be_id}")
-    print(f"#{be.id} {_fmt_time(be.start_time)} {be.home_raw} - {be.away_raw}")
+    print(f"#{be.id} {local_time(be.start_time)} {be.home_raw} - {be.away_raw}")
     found = candidates(session, be_id, limit=5)
     if not found:
         print("Žiadni kandidáti.")
     for event, score, swapped in found:
-        print(f"  {_cand_text(session, event, score, swapped)} {_fmt_time(event.start_time)}")
+        print(f"  {_cand_text(session, event, score, swapped)} {local_time(event.start_time)}")
     return 0
 
 

@@ -309,7 +309,9 @@ def confirm_match(
     session.commit()
 
 
-def reject_match(session: Session, bookmaker_event_id: int) -> None:
+def reject_match(
+    session: Session, bookmaker_event_id: int, back_to_pending: bool = False
+) -> None:
     be = session.get(BookmakerEvent, bookmaker_event_id)
     if be is None:
         raise ValueError("unknown bookmaker event")
@@ -321,7 +323,7 @@ def reject_match(session: Session, bookmaker_event_id: int) -> None:
         )
     ):
         session.delete(alias)
-    be.match_status = "rejected"
+    be.match_status = "pending" if back_to_pending else "rejected"
     be.event_id = None
     be.match_confidence = None
     be.swapped = False

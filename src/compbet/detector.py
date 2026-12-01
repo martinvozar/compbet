@@ -47,6 +47,79 @@ class Edge:
     fair_odds: Decimal
     edge: float
     pinnacle_move: PinnacleMove | None
+    sharp: PinnacleMove | None = None
+    pin_overround: float = 0.0
+    muted: bool = False
+
+
+def sk_outcome(outcome: Outcome, swapped: bool) -> Outcome:
+    """Outcome on the SK side for a canonical (Pinnacle) outcome."""
+    return _SWAP.get(outcome, outcome) if swapped else outcome
+
+
+def _key_clause(be_id: int, market: MarketKey, outcome: Outcome):
+    return (
+        OddsChange.bookmaker_event_id == be_id,
+        OddsChange.market_type == market.type.value,
+        OddsChange.line.is_(None) if market.line is None else OddsChange.line == market.line,
+        OddsChange.outcome == outcome.value,
+    )
+
+
+def sharp_move(
+    session: Session,
+    pin_be_id: int,
+    market: MarketKey,
+    outcome: Outcome,
+    now: datetime,
+    settings: Settings,
+) -> PinnacleMove | None:
+    """Pinnacle odds fell by >= move_drop from the highest value seen in the window.
+
+    The reference considers rows inside the window plus the last row before it
+    (the value in force at window start). `at` is the first row after the reference.
+    """
+    key = _key_clause(pin_be_id, market, outcome)
+    start = now - timedelta(minutes=settings.move_window_minutes)
+    before = session.scalar(
+        select(OddsChange)
+        .where(*key, OddsChange.observed_at < start)
+        .order_by(OddsChange.observed_at.desc(), OddsChange.id.desc())
+        .limit(1)
+    )
+    rows = list(
+        session.scalars(
+            select(OddsChange)
+            .where(*key, OddsChange.observed_at >= start)
+            .order_by(OddsChange.observed_at, OddsChange.id)
+        )
+    )
+    if before is not None:
+        rows.insert(0, before)
+    if len(rows) < 2 or rows[-1].odds is None:
+        return None
+    latest = rows[-1]
+    ref_idx: int | None = None
+    for i, r in enumerate(rows):  # ties: the latest row holding the maximum
+        if r.odds is not None and (ref_idx is None or r.odds >= rows[ref_idx].odds):
+            ref_idx = i
+    if ref_idx is None or ref_idx == len(rows) - 1:
+        return None
+    reference = rows[ref_idx].odds
+    if latest.odds > reference * (1 - Decimal(str(settings.move_drop))):
+        return None
+    return PinnacleMove(old=reference, new=latest.odds, at=rows[ref_idx + 1].observed_at)
+
+
+def sk_unchanged_since(
+    session: Session, sk_be_id: int, market: MarketKey, sk_outcome: Outcome, since: datetime
+) -> bool:
+    changed = session.scalar(
+        select(OddsChange.id)
+        .where(*_key_clause(sk_be_id, market, sk_outcome), OddsChange.observed_at > since)
+        .limit(1)
+    )
+    return changed is None
 
 
 def _pinnacle_move(
@@ -71,8 +144,55 @@ def _pinnacle_move(
     return PinnacleMove(old=prev.odds, new=latest.odds, at=latest.observed_at)
 
 
+def fresh_after(now: datetime, settings: Settings) -> datetime:
+    """Bookmaker events last seen before this instant carry stale odds."""
+    return now - timedelta(seconds=settings.freshness_seconds)
+
+
+@dataclass(frozen=True)
+class OutcomeEval:
+    # "unreliable" (Pinnacle margin over the applicable cap) | "below" (edge under threshold)
+    # | "muted" (high-odds rule) | "loud"
+    status: str
+    edge: float
+    sharp: PinnacleMove | None
+
+
+def evaluate_outcome(
+    session: Session,
+    *,
+    sk_be_id: int,
+    pin_be_id: int,
+    market: MarketKey,
+    outcome: Outcome,
+    sk_out: Outcome,
+    sk_odds: Decimal,
+    fair: Decimal,
+    pin_overround: float,
+    threshold: float,
+    now: datetime,
+    settings: Settings,
+) -> OutcomeEval:
+    """The alert rules for one outcome with fresh, complete quotes (shared with the web)."""
+    value = edge(sk_odds, fair)
+    if pin_overround > settings.max_overround_move:
+        return OutcomeEval("unreliable", value, None)
+    if value < threshold - 1e-9:  # epsilon: exact-threshold edges alert
+        return OutcomeEval("below", value, None)
+    # a Pinnacle drop counts only while the SK price has not reacted since
+    sharp = sharp_move(session, pin_be_id, market, outcome, now, settings)
+    if sharp is not None and not sk_unchanged_since(session, sk_be_id, market, sk_out, sharp.at):
+        sharp = None
+    if pin_overround > settings.max_overround and sharp is None:
+        return OutcomeEval("unreliable", value, None)
+    muted = False
+    if float(sk_odds) > settings.high_odds_cutoff:
+        muted = not (value >= settings.high_odds_edge - 1e-9 or sharp is not None)
+    return OutcomeEval("muted" if muted else "loud", value, sharp)
+
+
 def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge]:
-    fresh_after = now - timedelta(seconds=settings.freshness_seconds)
+    cutoff = fresh_after(now, settings)
     pin_bm = session.scalar(select(Bookmaker).where(Bookmaker.code == PINNACLE))
     if pin_bm is None:
         return []
@@ -85,7 +205,7 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
             BookmakerEvent.match_status.in_(("auto", "manual")),
             BookmakerEvent.event_id.is_not(None),
             BookmakerEvent.start_time > now,
-            BookmakerEvent.last_seen_at >= fresh_after,
+            BookmakerEvent.last_seen_at >= cutoff,
         )
     ).all()
     if not sk_rows:
@@ -100,7 +220,7 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
             BookmakerEvent.bookmaker_id == pin_bm.id,
             BookmakerEvent.event_id.in_(event_ids),
             BookmakerEvent.match_status.in_(("auto", "manual")),
-            BookmakerEvent.last_seen_at >= fresh_after,
+            BookmakerEvent.last_seen_at >= cutoff,
         )
         .order_by(BookmakerEvent.last_seen_at, BookmakerEvent.id)
     ):
@@ -136,18 +256,31 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
             pin_odds = [pin_q.get((mt, line, o), (None, None))[0] for o in required]
             if any(v is None or v <= 1 for v in pin_odds):
                 continue
-            if overround(pin_odds) > settings.max_overround:
-                continue
+            ov = overround(pin_odds)
             fair = fair_odds(pin_odds, settings.margin_method)
+            market = MarketKey(mt, line)
             for outcome, fair_o in zip(required, fair, strict=True):
-                sk_outcome = _SWAP.get(outcome, outcome) if be.swapped else outcome
-                sk_odds = sk_q.get((mt, line, sk_outcome), (None, None))[0]
+                sk_out = sk_outcome(outcome, be.swapped)
+                sk_odds = sk_q.get((mt, line, sk_out), (None, None))[0]
                 if sk_odds is None:
                     continue
-                value = edge(sk_odds, fair_o)
-                if value < threshold - 1e-9:  # epsilon: exact-threshold edges alert
+                ev = evaluate_outcome(
+                    session,
+                    sk_be_id=be.id,
+                    pin_be_id=pin_be.id,
+                    market=market,
+                    outcome=outcome,
+                    sk_out=sk_out,
+                    sk_odds=sk_odds,
+                    fair=fair_o,
+                    pin_overround=ov,
+                    threshold=threshold,
+                    now=now,
+                    settings=settings,
+                )
+                if ev.status not in ("loud", "muted"):
                     continue
-                market = MarketKey(mt, line)
+                value, sharp, muted = ev.edge, ev.sharp, ev.status == "muted"
                 found.append(
                     Edge(
                         bookmaker_event_id=be.id,
@@ -165,6 +298,9 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
                         fair_odds=fair_o,
                         edge=value,
                         pinnacle_move=_pinnacle_move(session, pin_be.id, market, outcome, now),
+                        sharp=sharp,
+                        pin_overround=ov,
+                        muted=muted,
                     )
                 )
     return found
@@ -188,7 +324,12 @@ def record_new_alerts(
             .limit(1)
         )
         # epsilon: float edges like 0.045-0.025 must not miss the step by rounding
-        if last is not None and e.edge < last.edge + realert_step - 1e-9:
+        # muted -> loud always alerts, otherwise the edge must grow by realert_step
+        if (
+            last is not None
+            and e.edge < last.edge + realert_step - 1e-9
+            and not (last.muted and not e.muted)
+        ):
             continue
         alert = Alert(
             bookmaker_event_id=e.bookmaker_event_id,
@@ -200,6 +341,8 @@ def record_new_alerts(
             fair_odds=e.fair_odds,
             edge=e.edge,
             created_at=now,
+            muted=e.muted,
+            pin_overround=e.pin_overround,
         )
         session.add(alert)
         created.append((e, alert))

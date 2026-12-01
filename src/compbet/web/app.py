@@ -1,0 +1,212 @@
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, sessionmaker
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from compbet import fmt
+from compbet.config import Settings
+from compbet.db.session import make_engine, make_session_factory
+from compbet.matching.matcher import confirm_match, reject_match
+from compbet.web import chart, pairings, queries, stats
+
+TEMPLATES_DIR = Path(__file__).parent / "templates"
+SPORTS = (("football", "futbal"), ("hockey", "hokej"), ("tennis", "tenis"))
+PERIODS = ((7, "7 dní"), (30, "30 dní"), (0, "Všetko"))
+
+
+def safe_next(target: str | None, default: str = "/matching") -> str:
+    """Only same-site relative paths; anything else (open redirect) goes to `default`."""
+    if not target or not target.startswith("/") or target.startswith("//"):
+        return default
+    if any(c in target for c in "\\\r\n"):
+        return default
+    return target
+
+
+def create_app(
+    session_factory: sessionmaker[Session],
+    settings: Settings,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> FastAPI:
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+    templates.env.filters["num"] = fmt.num
+    templates.env.filters["pct"] = fmt.pct
+    templates.env.filters["local_time"] = fmt.local_time
+    app.state.session_factory = session_factory
+    app.state.settings = settings
+    app.state.clock = clock
+    app.state.templates = templates
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        message = "Stránka sa nenašla." if exc.status_code == 404 else str(exc.detail)
+        return templates.TemplateResponse(
+            request,
+            "error.html",
+            {"active": "", "status_code": exc.status_code, "message": message},
+            status_code=exc.status_code,
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        return templates.TemplateResponse(
+            request,
+            "error.html",
+            {"active": "", "status_code": 400, "message": "Neplatná požiadavka."},
+            status_code=400,
+        )
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/alerts", status_code=307)
+
+    @app.get("/healthz")
+    def healthz():
+        return {"ok": True}
+
+    @app.get("/status")
+    def status(request: Request):
+        now = clock()
+        with session_factory() as s:
+            collectors = queries.collector_status(s, now, settings.stale_minutes)
+        return templates.TemplateResponse(
+            request,
+            "status.html",
+            {"active": "status", "collectors": collectors, "now": now, "refresh": 30},
+        )
+
+    @app.get("/alerts")
+    def alerts(
+        request: Request,
+        sport: str | None = None,
+        league: str | None = None,
+        muted: str | None = None,
+    ):
+        show_muted = muted == "1"
+        with session_factory() as s:
+            rows = queries.alert_list(
+                s, sport=sport or None, league=league or None, show_muted=show_muted
+            )
+            leagues = queries.alert_leagues(s)
+        return templates.TemplateResponse(
+            request,
+            "alerts.html",
+            {
+                "active": "alerts",
+                "rows": rows,
+                "sports": SPORTS,
+                "leagues": leagues,
+                "sport": sport or "",
+                "league": league or "",
+                "show_muted": show_muted,
+                "refresh": 60,
+            },
+        )
+
+    @app.get("/a/{alert_id}")
+    def alert_detail(request: Request, alert_id: int):
+        now = clock()
+        with session_factory() as s:
+            detail = queries.alert_detail(s, alert_id, now, settings)
+        if detail is None:
+            raise HTTPException(404)
+        svg = chart.svg_lines(detail.history.series, detail.history.start, detail.history.end)
+        return templates.TemplateResponse(
+            request,
+            "alert_detail.html",
+            {"active": "alerts", "d": detail, "chart": Markup(svg), "now": now, "refresh": 15,
+             "high_odds_cutoff": settings.high_odds_cutoff,
+             "high_odds_edge": settings.high_odds_edge},
+        )
+
+    @app.get("/e/{be_id}/markets")
+    def markets(request: Request, be_id: int):
+        now = clock()
+        with session_factory() as s:
+            page = queries.markets_page(s, be_id, now, settings)
+        if page is None:
+            raise HTTPException(404)
+        return templates.TemplateResponse(
+            request,
+            "markets.html",
+            {"active": "alerts", "p": page, "now": now, "refresh": 15},
+        )
+
+    @app.get("/matching")
+    def matching(request: Request, view: str = "pending"):
+        now = clock()
+        view = "auto" if view == "auto" else "pending"
+        with session_factory() as s:
+            n_pending, n_auto = pairings.counts(s, now)
+            fetch = pairings.auto_pairings if view == "auto" else pairings.pending_pairings
+            rows = fetch(s, now)
+        return templates.TemplateResponse(
+            request,
+            "matching.html",
+            {"active": "matching", "view": view, "rows": rows, "n_pending": n_pending,
+             "n_auto": n_auto},
+        )
+
+    @app.get("/stats")
+    def stats_page(request: Request, days: int = 30):
+        if days not in {p[0] for p in PERIODS}:
+            raise HTTPException(400, "Neplatné obdobie.")
+        with session_factory() as s:
+            rows = stats.alert_stats(s, clock(), days)
+        return templates.TemplateResponse(
+            request,
+            "stats.html",
+            {"active": "stats", "rows": rows, "days": days, "periods": PERIODS,
+             "sport_names": dict(SPORTS)},
+        )
+
+    @app.post("/be/{be_id}/confirm")
+    def confirm(
+        be_id: int,
+        event_id: int = Form(...),
+        swapped: str | None = Form(None),
+        next: str | None = Form(None),  # noqa: A002 - form field name
+    ):
+        with session_factory() as s:
+            try:
+                confirm_match(s, be_id, event_id, swapped == "1")
+            except ValueError as exc:
+                if "sport mismatch" in str(exc):
+                    raise HTTPException(400, "Iný šport – párovanie nie je možné.") from None
+                raise HTTPException(400, "Zápas alebo udalosť neexistuje.") from None
+            except IntegrityError:
+                s.rollback()
+                raise HTTPException(
+                    409, "Párovanie sa práve zmenilo. Skúste to znova."
+                ) from None
+        return RedirectResponse(safe_next(next), status_code=303)
+
+    @app.post("/be/{be_id}/reject")
+    def reject(
+        be_id: int,
+        next: str | None = Form(None),  # noqa: A002 - form field name
+        mode: str | None = Form(None),
+    ):
+        with session_factory() as s:
+            try:
+                reject_match(s, be_id, back_to_pending=mode == "unpair")
+            except ValueError:
+                raise HTTPException(404) from None
+        return RedirectResponse(safe_next(next), status_code=303)
+
+    return app
+
+
+def create_app_from_env() -> FastAPI:
+    settings = Settings()
+    engine = make_engine(settings.database_url)
+    return create_app(make_session_factory(engine), settings)

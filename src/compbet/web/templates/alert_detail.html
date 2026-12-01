@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ d.header.home }} – {{ d.header.away }}{% endblock %}
+{% block content %}
+{% if d.pairing_rejected %}<div class="banner bad">Párovanie zrušené – údaje z času upozornenia</div>{% endif %}
+{% if d.started %}<div class="banner">Zápas už začal</div>{% endif %}
+
+<p class="muted">{{ d.header.sport }} · {{ d.header.league }} · {{ d.header.start|local_time }}</p>
+<h1>{{ d.header.home }} – {{ d.header.away }}</h1>
+
+<section class="verdict {{ {'good': 'good', 'muted': 'amber'}.get(d.verdict, '') }}">
+  <div>{{ d.market_label }}: <b>{{ d.outcome_label }}</b></div>
+  {% if d.verdict == 'rejected' %}
+  <div class="big">{{ d.bookmaker }} {{ d.alert_sk_odds|num(2) }}</div>
+  <div>férový {{ d.alert_fair_odds|num(2) }} · rozdiel +{{ d.alert_edge|pct }} (v čase upozornenia)</div>
+  {% else %}
+  {% set row = d.live.row(d.outcome) %}
+  {% if d.verdict == 'good' %}<div class="big">Výhoda +{{ d.live_edge|pct }}</div>
+  {% elif d.verdict == 'gone' %}<div class="big">Výhoda zanikla</div>
+  {% elif d.verdict == 'unavailable' %}<div class="big">Kurz nedostupný</div>
+  {% elif d.verdict == 'stale' %}<div class="big">Kurzy neaktuálne</div>
+  {% elif d.verdict == 'unreliable' %}<div class="big">Referencia Pinnacle nespoľahlivá</div>
+  {% elif d.verdict == 'muted' %}<div class="big">Tiché – kurz nad {{ '%g' % high_odds_cutoff }}, výhoda pod {{ '%g' % (high_odds_edge * 100) }} %</div>
+  {% else %}<div class="big">Bez odporúčania</div>{% endif %}
+  <div>{{ d.bookmaker }} {{ m.odds(row.sk_odds) }} · férový {{ m.opt_num(row.fair) }}{% if row.edge is not none and d.verdict != 'good' %} · aktuálne {{ m.opt_pct(row.edge, true) }}{% endif %}</div>
+  <div class="muted">Pri upozornení: {{ d.alert_sk_odds|num(2) }} / férový {{ d.alert_fair_odds|num(2) }} (+{{ d.alert_edge|pct }})</div>
+  {% endif %}
+  <div class="muted">upozornenie pred {{ d.minutes_ago }} min{% if d.muted %} · tiché{% endif %}</div>
+</section>
+
+{% if d.sharp and not d.started %}
+<section class="card warn">
+  Pinnacle sa hýbe: {{ d.sharp.old|num(2) }} → {{ d.sharp.new|num(2) }} za {{ d.sharp_minutes }} min.
+  {% if d.sk_unchanged_minutes is not none %}{{ d.bookmaker }} nezmenené {{ d.sk_unchanged_minutes }} min.{% endif %}
+</section>
+{% endif %}
+
+{% if d.live %}
+{{ m.unreliable(d.live) }}
+<section class="card">
+  <h2>{{ d.live.label }}</h2>
+  {{ m.market_table(d.live, d.bookmaker, d.outcome) }}
+</section>
+<section class="card">
+  <h2>Vývoj kurzu {{ d.outcome_label }} (2 h)</h2>
+  {{ chart }}
+</section>
+{% endif %}
+
+<div class="btns">
+  {% if d.sk_url and d.sk_url.lower().startswith(('http://', 'https://')) %}<a class="btn primary" href="{{ d.sk_url }}" target="_blank" rel="noopener">Otvoriť na {{ d.bookmaker }}</a>{% endif %}
+  <a class="btn" href="/e/{{ d.bookmaker_event_id }}/markets">Ostatné trhy</a>
+</div>
+
+{% if not d.pairing_rejected %}
+<form class="danger-zone" method="post" action="/be/{{ d.bookmaker_event_id }}/reject">
+  <input type="hidden" name="next" value="/a/{{ d.alert_id }}">
+  <input type="hidden" name="mode" value="unpair">
+  <button type="submit" class="btn danger">Zlé párovanie – zrušiť</button>
+  <p class="muted">Párovanie sa vráti medzi čakajúce, kurzy ani upozornenia sa nemažú.</p>
+</form>
+{% endif %}
+{% endblock %}
