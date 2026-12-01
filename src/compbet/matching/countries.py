@@ -86,7 +86,7 @@ COUNTRIES: dict[str, str] = {
     "japonsko": "japan",
     "jordansko": "jordan",
     "juzna korea": "south korea",
-    "korea": "south korea",
+    "severna korea": "north korea",
     "mjanmarsko": "myanmar",
     "saudska arabia": "saudi arabia",
     "spojene arabske emiraty": "united arab emirates",
