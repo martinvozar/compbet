@@ -1,6 +1,6 @@
 import copy
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -408,3 +408,25 @@ async def test_events_present_but_none_parseable_raises():
     async with httpx.AsyncClient() as client:
         with pytest.raises(CollectorError):
             await NikeCollector(request_delay=0).fetch(client, NOW, 48)
+
+
+@respx.mock
+async def test_missing_market_suppressed_only_ten_minutes():
+    mock_site(respx.mock)
+    collector = NikeCollector(request_delay=0)
+
+    def portal_calls() -> int:
+        return sum(
+            1
+            for c in respx.calls
+            if "search/portal" in str(c.request.url)
+            and c.request.url.params["boxId"] not in ("bi-1-802-1", "bi-3-318-11")  # those answer 200
+        )
+
+    async with httpx.AsyncClient() as client:
+        await collector.fetch(client, NOW, 48)
+        first = portal_calls()
+        await collector.fetch(client, NOW + timedelta(minutes=5), 48)
+        assert portal_calls() == first  # still suppressed after a 400
+        await collector.fetch(client, NOW + timedelta(minutes=11), 48)
+        assert portal_calls() > first  # suppression expired (menu still cached: TTL 1 h)

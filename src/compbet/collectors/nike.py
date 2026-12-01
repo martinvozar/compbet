@@ -211,6 +211,7 @@ class _BadRequest(Exception):
 
 class NikeCollector:
     MENU_TTL = timedelta(hours=1)
+    MISSING_TTL = timedelta(minutes=10)  # a 400 may be transient: retry soon
 
     def __init__(
         self,
@@ -331,7 +332,7 @@ class NikeCollector:
                 m
                 for m in wanted
                 if now - self._missing.get((box_id, m), datetime.min.replace(tzinfo=now.tzinfo))
-                >= self.MENU_TTL
+                >= self.MISSING_TTL
             ]
             for group in ([todo] if len(todo) > 1 else []) + [[m] for m in todo]:
                 params = {**flags, "boxId": box_id, "boxMarket": ",".join(f"{box_id}||{m}" for m in group)}
