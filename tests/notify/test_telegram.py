@@ -124,3 +124,30 @@ async def test_send_empty_token_logs_and_skips_http(respx_mock: MockRouter, capl
         await TelegramNotifier("", "12345", client).send("hello")
     assert not route.called
     assert any("token" in r.getMessage().lower() for r in caplog.records)
+
+
+async def test_send_network_error_raises_notify_error_without_token(respx_mock: MockRouter):
+    token = "SECRET-TOKEN-123"
+    respx_mock.post(f"https://api.telegram.org/bot{token}/sendMessage").mock(
+        side_effect=httpx.ConnectTimeout("timed out")
+    )
+    async with httpx.AsyncClient() as client:
+        with pytest.raises(NotifyError) as info:
+            await TelegramNotifier(token, "12345", client).send("hello")
+    assert token not in str(info.value)
+    assert info.value.__cause__ is None
+    assert info.value.__suppress_context__ is True
+
+
+def test_format_rounds_half_up_for_odds_and_edge():
+    edge = make_edge(
+        sk_odds=D("2.445"),
+        fair_odds=D("2.10"),
+        edge=0.1225,
+        pinnacle_move=None,
+        url=None,
+    )
+    assert format_alert(edge, NOW) == (
+        "⚽ Slovan – Trnava (Niké liga), 01.12. 18:00\n"
+        "Niké: 1 2,45 | Pinnacle férový 2,10 | +12,3 %"
+    )

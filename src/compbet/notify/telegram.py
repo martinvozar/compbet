@@ -1,6 +1,6 @@
 import logging
 from datetime import datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -20,8 +20,12 @@ class NotifyError(Exception):
     pass
 
 
+def _round(value: Decimal, places: int) -> Decimal:
+    return value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+
+
 def _num(value: Decimal, places: int) -> str:
-    return f"{value:.{places}f}".replace(".", ",")
+    return f"{_round(value, places):f}".replace(".", ",")
 
 
 def _line(value: Decimal) -> str:
@@ -44,7 +48,7 @@ def format_alert(edge: Edge, now: datetime) -> str:
         f"{_ICONS[edge.sport]} {edge.home} – {edge.away} ({edge.league}), {start}",
         f"{edge.bookmaker_name}: {_outcome_label(edge)} {_num(edge.sk_odds, 2)}"
         f" | Pinnacle férový {_num(edge.fair_odds, 2)}"
-        f" | +{_num(Decimal(str(edge.edge * 100)), 1)} %",
+        f" | +{_num(Decimal(repr(edge.edge)) * 100, 1)} %",
     ]
     move = edge.pinnacle_move
     if move is not None:
@@ -68,13 +72,17 @@ class TelegramNotifier:
         if not self._token:
             log.warning("Telegram token not configured; alert not sent")
             return
-        response = await self._client.post(
-            f"{TELEGRAM_API}/bot{self._token}/sendMessage",
-            json={
-                "chat_id": self._chat_id,
-                "text": text,
-                "disable_web_page_preview": True,
-            },
-        )
+        try:
+            response = await self._client.post(
+                f"{TELEGRAM_API}/bot{self._token}/sendMessage",
+                json={
+                    "chat_id": self._chat_id,
+                    "text": text,
+                    "disable_web_page_preview": True,
+                },
+            )
+        except httpx.HTTPError as exc:
+            # the exception carries the token-bearing URL: report only its type, no chaining
+            raise NotifyError(f"Telegram request failed: {type(exc).__name__}") from None
         if not 200 <= response.status_code < 300:
             raise NotifyError(f"Telegram sendMessage failed: HTTP {response.status_code}")
