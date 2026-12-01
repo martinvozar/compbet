@@ -15,7 +15,7 @@ from compbet import fmt
 from compbet.config import Settings
 from compbet.db.session import make_engine, make_session_factory
 from compbet.matching.matcher import confirm_match, reject_match
-from compbet.web import chart, pairings, queries, stats
+from compbet.web import chart, names, pairings, queries, stats
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 SPORTS = (("football", "futbal"), ("hockey", "hokej"), ("tennis", "tenis"))
@@ -168,6 +168,18 @@ def create_app(
             "matching.html",
             {"active": "matching", "view": view, "rows": rows, "n_pending": n_pending,
              "n_auto": n_auto, "n_unmatched": n_unmatched},
+        )
+
+    @app.get("/names")
+    def names_page(request: Request, sport: str = "football", q: str = ""):
+        sport = sport if sport in dict(SPORTS) else "football"
+        q = q.strip()
+        with session_factory() as s:
+            rows = names.team_names(s, sport, q or None)
+        return templates.TemplateResponse(
+            request,
+            "names.html",
+            {"active": "names", "rows": rows, "sports": SPORTS, "sport": sport, "q": q},
         )
 
     @app.get("/stats")

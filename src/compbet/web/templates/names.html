@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Názvy{% endblock %}
+{% block content %}
+<h1>Názvy tímov</h1>
+<p class="muted">Ako sú názvy tímov z Niké spárované s Pinnacle (len spárované zápasy).</p>
+<form class="filters" method="get" action="/names">
+  <select name="sport">
+    {% for key, label in sports %}<option value="{{ key }}"{{ ' selected' if key == sport }}>{{ label }}</option>{% endfor %}
+  </select>
+  <input type="text" name="q" value="{{ q }}" placeholder="Hľadať tím">
+  <button type="submit" class="btn">Zobraziť</button>
+</form>
+{% set ns = namespace(country=none, league=none, open=false) %}
+{% for r in rows %}
+  {% if r.country != ns.country %}
+    {% if ns.open %}</tbody></table></div></div>{% endif %}
+    <h2>{{ r.country }}</h2>
+    {% set ns.country = r.country %}{% set ns.league = none %}{% set ns.open = false %}
+  {% endif %}
+  {% if r.league != ns.league %}
+    {% if ns.open %}</tbody></table></div></div>{% endif %}
+    <div class="card">
+    <h3>{{ r.league }}</h3>
+    <div class="table-wrap"><table><thead><tr><th>Pinnacle</th><th>Niké</th><th>ako</th></tr></thead><tbody>
+    {% set ns.league = r.league %}{% set ns.open = true %}
+  {% endif %}
+  <tr><td>{{ r.pin_name }}</td><td>{{ r.sk_name }}</td><td class="muted">{{ 'naučený' if r.how == 'alias' else r.how }}</td></tr>
+{% else %}
+<p class="muted">Žiadne spárované názvy.</p>
+{% endfor %}
+{% if ns.open %}</tbody></table></div></div>{% endif %}
+{% endblock %}

@@ -6,6 +6,7 @@
   <a class="btn{{ ' primary' if view == 'pending' }}" href="/matching?view=pending">Čakajúce ({{ n_pending }})</a>
   <a class="btn{{ ' primary' if view == 'auto' }}" href="/matching?view=auto">Automatické ({{ n_auto }})</a>
   <a class="btn{{ ' primary' if view == 'unmatched' }}" href="/matching?view=unmatched">Nespárované{% if n_unmatched is not none %} ({{ n_unmatched }}){% endif %}</a>
+  <a class="btn" href="/names">Názvy tímov</a>
 </div>
 {% set next_url = '/matching?view=' ~ view %}
 {% for r in rows %}

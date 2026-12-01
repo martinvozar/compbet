@@ -18,6 +18,7 @@ nav a.active { color:var(--accent); font-weight:600; border-bottom:2px solid var
 main { max-width:960px; margin:0 auto; padding:12px; }
 h1 { font-size:1.3rem; margin:.4em 0; }
 h2 { font-size:1.05rem; margin:.2em 0 .5em; }
+h3 { font-size:.95rem; margin:.2em 0 .5em; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; margin:0 0 12px; }
 .muted { color:var(--muted); }
 .ok { color:var(--ok); } .bad { color:var(--bad); }
@@ -50,6 +51,7 @@ select, button, input { font:inherit; }
 <nav>
 <a href="/alerts" class="{{ 'active' if active == 'alerts' }}">Upozornenia</a>
 <a href="/matching" class="{{ 'active' if active == 'matching' }}">Párovanie</a>
+<a href="/names" class="{{ 'active' if active == 'names' }}">Názvy</a>
 <a href="/status" class="{{ 'active' if active == 'status' }}">Stav zberu</a>
 <a href="/stats" class="{{ 'active' if active == 'stats' }}">Štatistiky</a>
 </nav>
