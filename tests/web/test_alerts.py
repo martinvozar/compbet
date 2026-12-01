@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from compbet.config import Settings
-from compbet.db.models import NIKE_SK, PINNACLE, Alert, BookmakerEvent, ensure_bookmaker
+from compbet.db.models import NIKE_SK, PINNACLE, Alert, BookmakerEvent, Event, ensure_bookmaker
 from compbet.detector import find_edges, record_new_alerts
 from compbet.domain import MarketKey, MarketType, Outcome, Quote, ScrapedEvent, Sport
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
@@ -241,7 +241,8 @@ def test_alert_list_filters(client, session_factory):
         assert sorted(a.muted for a in alerts) == [False, True]
     body = client.get("/alerts").text
     assert "Slovan Bratislava" in body and "De Treffers" not in body
-    assert "neodoslané" in body and "tiché" not in body.split("<table")[1]
+    assert "Platí teraz (1)" in body  # Slovan still has its edge -> live, not history
+    assert "tiché" not in body.split("Posledných 24 h")[1]
     body = client.get("/alerts?muted=1").text
     assert "Slovan Bratislava" in body and "De Treffers" in body and "tiché" in body
     body = client.get("/alerts?sport=hockey&muted=1").text
@@ -295,3 +296,75 @@ def test_non_http_url_has_no_button(client, session_factory):
     for path in (f"/a/{alert_id}", f"/e/{be_id}/markets"):
         body = client.get(path).text
         assert "javascript:" not in body and "Otvoriť na Niké" not in body
+
+
+def _slovan_alert(session_factory):
+    with session_factory() as s:
+        seed(s, [ev("p1", q((X12, 2.20, 3.40, 3.30)), "Slovan Bratislava", "Spartak Trnava")],
+             [ev("n1", q((X12, 2.60, 3.40, 3.30)), "Slovan Bratislava", "Spartak Trnava")])
+        (alert,) = make_alerts(s)
+        return alert.id
+
+
+def live_part(body):
+    return body.split("Posledných 24 h")[0]
+
+
+def test_live_section_shows_current_edge(client, session_factory):
+    _slovan_alert(session_factory)
+    body = client.get("/alerts").text
+    assert "Platí teraz (1)" in body and "Slovan Bratislava" in live_part(body)
+    assert "Slovan Bratislava" not in body.split("Posledných 24 h")[1]
+
+
+def test_gone_alert_moves_to_history_with_now_state(client, session_factory):
+    _slovan_alert(session_factory)
+    with session_factory() as s:  # Niké cut the price -> edge gone
+        put(s, NIKE_SK, [ev("n1", q((X12, 2.10, 3.40, 3.30)), "Slovan Bratislava",
+                            "Spartak Trnava")], NOW - 2 * SEC)
+    body = client.get("/alerts").text
+    assert "Platí teraz (0)" in body
+    history = body.split("Posledných 24 h")[1]
+    assert "Slovan Bratislava" in history and "zaniklo" in history
+    assert "Telegram" in history
+
+
+def test_started_event_state(client, session_factory):
+    alert_id = _slovan_alert(session_factory)
+    with session_factory() as s:
+        a = s.get(Alert, alert_id)
+        s.get(Event, a.event_id).start_time = NOW - MIN
+        be(s, "n1").start_time = NOW - MIN
+        s.commit()
+    body = client.get("/alerts").text
+    assert "Platí teraz (0)" in body and "zápas začal" in body
+
+
+def test_recent_hides_old_archive_shows_all(client, session_factory):
+    alert_id = _slovan_alert(session_factory)
+    with session_factory() as s:
+        a = s.get(Alert, alert_id)
+        a.created_at = NOW - timedelta(hours=25)
+        s.get(Event, a.event_id).start_time = NOW - timedelta(hours=20)
+        be(s, "n1").start_time = NOW - timedelta(hours=20)
+        s.commit()
+    body = client.get("/alerts").text
+    assert "Slovan Bratislava" not in body
+    assert "Slovan Bratislava" in client.get("/alerts?view=archive").text
+
+
+def test_archive_pagination(client, session_factory, monkeypatch):
+    import compbet.web.app as webapp
+    monkeypatch.setattr(webapp, "ALERTS_PAGE", 1)
+    with session_factory() as s:
+        seed(s,
+             [ev("p1", q((X12, 2.20, 3.40, 3.30)), "Slovan Bratislava", "Spartak Trnava"),
+              ev("p2", q(PIN_BEFORE))],
+             [ev("n1", q((X12, 2.60, 3.40, 3.30)), "Slovan Bratislava", "Spartak Trnava"),
+              ev("n2", q(SK_TREFFERS))])
+        make_alerts(s)
+    p1 = client.get("/alerts?view=archive&muted=1").text
+    p2 = client.get("/alerts?view=archive&muted=1&page=2").text
+    assert "strana 1 / 2" in p1 and "staršie" in p1 and "strana 2 / 2" in p2
+    assert ("Slovan Bratislava" in p1) != ("Slovan Bratislava" in p2)
+    assert "strana 2 / 2" in client.get("/alerts?view=archive&muted=1&page=99").text
