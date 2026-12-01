@@ -174,3 +174,21 @@ def test_edge_exactly_at_threshold_alerts(session):
     value = find_edges(session, NOW, SETTINGS)[0].edge
     tight = Settings(database_url="sqlite://", edge_threshold=value + 1e-12)
     assert len(find_edges(session, NOW, tight)) == 1
+
+
+def test_longshot_alerts_with_proportional_but_not_power(session):
+    pin = q(X12, 1.25, 6.00, 11.00)
+    sk = q(X12, 1.20, 5.00, 13.00)
+    setup(session, pin, sk)
+    prop = Settings(database_url="sqlite://", margin_method="proportional", max_overround=0.5)
+    pwr = Settings(database_url="sqlite://", margin_method="power", max_overround=0.5)
+    assert [e.outcome for e in find_edges(session, NOW, prop)] == [Outcome.AWAY]
+    assert find_edges(session, NOW, pwr) == []
+
+
+def test_overround_guard_skips_market(session):
+    # overround ~ 10 %: 1/1.82 * 2 = 1.0989
+    setup(session, q(ML, 1.82, 1.82), q(ML, 2.20, 1.50))
+    assert find_edges(session, NOW, SETTINGS) == []
+    loose = Settings(database_url="sqlite://", max_overround=0.2)
+    assert len(find_edges(session, NOW, loose)) == 1

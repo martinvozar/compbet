@@ -16,7 +16,7 @@ from compbet.db.models import (
     Team,
 )
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
-from compbet.fairodds import REQUIRED_OUTCOMES, edge, remove_margin
+from compbet.fairodds import REQUIRED_OUTCOMES, edge, fair_odds, overround
 from compbet.storage import latest_quotes_many
 
 MOVE_WINDOW = timedelta(minutes=15)
@@ -136,13 +136,15 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
             pin_odds = [pin_q.get((mt, line, o), (None, None))[0] for o in required]
             if any(v is None or v <= 1 for v in pin_odds):
                 continue
-            fair = remove_margin(pin_odds)
-            for outcome, fair_odds in zip(required, fair, strict=True):
+            if overround(pin_odds) > settings.max_overround:
+                continue
+            fair = fair_odds(pin_odds, settings.margin_method)
+            for outcome, fair_o in zip(required, fair, strict=True):
                 sk_outcome = _SWAP.get(outcome, outcome) if be.swapped else outcome
                 sk_odds = sk_q.get((mt, line, sk_outcome), (None, None))[0]
                 if sk_odds is None:
                     continue
-                value = edge(sk_odds, fair_odds)
+                value = edge(sk_odds, fair_o)
                 if value < threshold - 1e-9:  # epsilon: exact-threshold edges alert
                     continue
                 market = MarketKey(mt, line)
@@ -160,7 +162,7 @@ def find_edges(session: Session, now: datetime, settings: Settings) -> list[Edge
                         market=market,
                         outcome=outcome,
                         sk_odds=sk_odds,
-                        fair_odds=fair_odds,
+                        fair_odds=fair_o,
                         edge=value,
                         pinnacle_move=_pinnacle_move(session, pin_be.id, market, outcome, now),
                     )
