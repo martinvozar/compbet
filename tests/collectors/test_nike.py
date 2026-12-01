@@ -9,6 +9,7 @@ import pytest
 import respx
 
 from compbet.collectors.base import CollectorError, is_quarter_line
+from compbet.collectors import nike
 from compbet.collectors.nike import NikeCollector, merge_payloads, parse_nike
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
 
@@ -60,7 +61,7 @@ def test_football_event_without_totals_keeps_1x2():
     assert {q.market for q in ev.quotes} == {ONE_X_TWO}
 
 
-def test_hockey_regulation_1x2_vs_winner_and_totals():
+def test_hockey_regulation_1x2_vs_winner():
     ev = parse(Sport.HOCKEY, "hockey_1x2", "hockey_extra")["1016365967"]
     assert odds_of(ev, ONE_X_TWO) == {
         Outcome.HOME: Decimal("3"),
@@ -69,30 +70,28 @@ def test_hockey_regulation_1x2_vs_winner_and_totals():
     }
     # "Vitaz zapasu do rozhodnutia" = winner including OT / shootout
     assert odds_of(ev, MONEYLINE) == {Outcome.HOME: Decimal("2.2"), Outcome.AWAY: Decimal("1.6")}
+
+
+def test_hockey_total_label_is_not_explicit_regulation_time():
+    # pins why totals are off: the real label carries no "regulation time" wording
+    payload = load("hockey_extra")
+    labels = {b["headerFull"] for b in payload["bets"] if b["marketId"] == "4135"}
+    assert labels == {"Počet gólov v zápase"}
+    assert nike.HOCKEY_TOTALS_ENABLED is False
+
+
+def test_hockey_totals_not_emitted_by_default():
+    ev = parse(Sport.HOCKEY, "hockey_1x2", "hockey_extra")["1016365967"]
+    assert MarketType.TOTAL not in {q.market.type for q in ev.quotes}
+
+
+def test_hockey_totals_emitted_when_enabled(monkeypatch):
+    monkeypatch.setattr(nike, "HOCKEY_TOTALS_ENABLED", True)
+    ev = parse(Sport.HOCKEY, "hockey_1x2", "hockey_extra")["1016365967"]
     assert odds_of(ev, MarketKey(MarketType.TOTAL, Decimal("6.5"))) == {
         Outcome.UNDER: Decimal("1.66"),
         Outcome.OVER: Decimal("2.09"),
     }
-    assert {q.market.type for q in ev.quotes} == {
-        MarketType.ONE_X_TWO,
-        MarketType.MONEYLINE,
-        MarketType.TOTAL,
-    }
-
-
-def test_hockey_ot_inclusive_totals_and_outrights_not_used():
-    payload = merge_payloads(load("hockey_1x2"), load("hockey_extra"))
-    payload = copy.deepcopy(payload)
-    template = next(b for b in payload["bets"] if b["marketId"] == "4135")
-    for market_id in ("2510", "10330"):  # total incl. OT / outright winner
-        extra = copy.deepcopy(template)
-        extra["betId"] = f"x{market_id}"
-        extra["marketId"] = market_id
-        extra["betParams"] = ["99.5"]
-        payload["bets"].append(extra)
-    ev = {e.external_id: e for e in parse_nike(payload, Sport.HOCKEY)}["1016365967"]
-    lines = {q.market.line for q in ev.quotes if q.market.type == MarketType.TOTAL}
-    assert Decimal("99.5") not in lines
 
 
 def test_tennis_winner_is_moneyline():
@@ -232,7 +231,7 @@ def mock_site(mock, *, mobile_status=200, mobile_body=None, ctype="application/j
 async def test_fetch_window_headers_and_markets():
     mock_site(respx.mock)
     async with httpx.AsyncClient() as client:
-        events = await NikeCollector().fetch(client, NOW, 48)
+        events = await NikeCollector(request_delay=0).fetch(client, NOW, 48)
     by_id = {e.external_id: e for e in events}
     assert all(NOW < e.start_time <= datetime(2026, 12, 3, 8, 0, tzinfo=UTC) for e in events)
     assert MarketKey(MarketType.TOTAL, Decimal("2.5")) in {q.market for q in by_id[NEWCASTLE].quotes}
@@ -249,7 +248,7 @@ async def test_fetch_window_headers_and_markets():
 async def test_fetch_short_window_excludes_later_events():
     mock_site(respx.mock)
     async with httpx.AsyncClient() as client:
-        events = await NikeCollector().fetch(client, NOW, 6)
+        events = await NikeCollector(request_delay=0).fetch(client, NOW, 6)
     ids = {e.external_id for e in events}
     assert {"1020560940", "1020561366"} <= ids
     assert "1020505780" not in ids  # tennis 15:00 UTC, beyond 6 h
@@ -259,7 +258,7 @@ async def test_fetch_short_window_excludes_later_events():
 @respx.mock
 async def test_menu_cached_between_fetches():
     mock_site(respx.mock)
-    collector = NikeCollector()
+    collector = NikeCollector(request_delay=0)
     async with httpx.AsyncClient() as client:
         await collector.fetch(client, NOW, 6)
         await collector.fetch(client, NOW.replace(minute=1), 6)
@@ -276,7 +275,7 @@ async def test_box_ids_chunked_to_limit():
     ]
     respx.get(f"{API}/menu").respond(json=menu)
     async with httpx.AsyncClient() as client:
-        await NikeCollector().fetch(client, NOW, 6)
+        await NikeCollector(request_delay=0).fetch(client, NOW, 6)
     sizes = [
         len(_chunk_ids(c.request))
         for c in respx.calls
@@ -292,7 +291,7 @@ async def test_fetch_blocked_403_raises_after_one_reacquire():
     home = respx.get(HOME).respond(200, html="<html/>")
     async with httpx.AsyncClient() as client:
         with pytest.raises(CollectorError):
-            await NikeCollector().fetch(client, NOW, 6)
+            await NikeCollector(request_delay=0).fetch(client, NOW, 6)
     assert route.call_count == 2 and home.call_count == 1
 
 
@@ -309,7 +308,7 @@ async def test_session_expiry_recovers_after_reacquire():
 
     respx.get(f"{API}/boxes/search/mobile").mock(side_effect=mobile)
     async with httpx.AsyncClient() as client:
-        events = await NikeCollector().fetch(client, NOW, 48)
+        events = await NikeCollector(request_delay=0).fetch(client, NOW, 48)
     assert events
     assert sum(1 for c in respx.calls if str(c.request.url) == HOME) == 1
 
@@ -319,7 +318,7 @@ async def test_fetch_html_response_raises():
     mock_site(respx.mock, mobile_body=b"<html>blocked</html>", ctype="text/html")
     async with httpx.AsyncClient() as client:
         with pytest.raises(CollectorError):
-            await NikeCollector().fetch(client, NOW, 6)
+            await NikeCollector(request_delay=0).fetch(client, NOW, 6)
 
 
 @respx.mock
@@ -327,7 +326,7 @@ async def test_fetch_unexpected_shape_raises():
     mock_site(respx.mock, mobile_body=b'{"error": "nope"}')
     async with httpx.AsyncClient() as client:
         with pytest.raises(CollectorError):
-            await NikeCollector().fetch(client, NOW, 6)
+            await NikeCollector(request_delay=0).fetch(client, NOW, 6)
 
 
 @respx.mock
@@ -335,7 +334,7 @@ async def test_fetch_server_error_raises():
     mock_site(respx.mock, mobile_status=500, mobile_body=b"{}")
     async with httpx.AsyncClient() as client:
         with pytest.raises(CollectorError):
-            await NikeCollector().fetch(client, NOW, 6)
+            await NikeCollector(request_delay=0).fetch(client, NOW, 6)
 
 
 @respx.mock
@@ -344,4 +343,68 @@ async def test_fetch_zero_events_everywhere_raises():
     mock_site(respx.mock, mobile_body=json.dumps(empty).encode())
     async with httpx.AsyncClient() as client:
         with pytest.raises(CollectorError):
-            await NikeCollector().fetch(client, NOW, 6)
+            await NikeCollector(request_delay=0).fetch(client, NOW, 6)
+
+
+def _portal_boxes():
+    return [
+        c.request.url.params["boxId"] for c in respx.calls if "search/portal" in str(c.request.url)
+    ]
+
+
+@respx.mock
+async def test_portal_only_for_boxes_with_events_in_window():
+    mock_site(respx.mock)  # the mocked mobile endpoint ignores `minutes`: it returns tomorrow's events
+    async with httpx.AsyncClient() as client:
+        await NikeCollector(request_delay=0).fetch(client, NOW, 6)
+    assert _portal_boxes() == []  # football/hockey events start tomorrow: nothing to ask for
+    respx.calls.reset()
+    async with httpx.AsyncClient() as client:
+        await NikeCollector(request_delay=0).fetch(client, NOW, 48)
+    assert sorted(_portal_boxes()) == ["bi-1-802-1", "bi-1-994-24", "bi-3-318-11"]
+
+
+@respx.mock
+async def test_requests_are_paced_sequentially():
+    mock_site(respx.mock)
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    collector = NikeCollector(request_delay=0.25, sleep=fake_sleep)
+    async with httpx.AsyncClient() as client:
+        await collector.fetch(client, NOW, 48)
+    n_requests = len(respx.calls)
+    assert n_requests > 5
+    assert len(sleeps) == n_requests - 1  # one wait between each pair of requests
+    assert all(0 < s <= 0.25 for s in sleeps)
+
+
+@respx.mock
+async def test_no_pacing_wait_when_delay_is_zero():
+    mock_site(respx.mock)
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    async with httpx.AsyncClient() as client:
+        await NikeCollector(request_delay=0, sleep=fake_sleep).fetch(client, NOW, 6)
+    assert sleeps == []
+
+
+@respx.mock
+async def test_events_present_but_none_parseable_raises():
+    # e.g. `sportId` renamed upstream: raw events exist but none can be attributed to a sport
+    def renamed(request: httpx.Request) -> httpx.Response:
+        payload = _mobile_fixture(request)
+        for ev in payload["sportEvents"]:
+            ev["sportKind"] = ev.pop("sportId")
+        return httpx.Response(200, json=payload)
+
+    mock_site(respx.mock)
+    respx.get(f"{API}/boxes/search/mobile").mock(side_effect=renamed)
+    async with httpx.AsyncClient() as client:
+        with pytest.raises(CollectorError):
+            await NikeCollector(request_delay=0).fetch(client, NOW, 48)

@@ -30,10 +30,10 @@ Markets used (market ids, Slovak labels):
   * football: 361 "Zapas" (regulation-time 1X2) -> ONE_X_TWO; 3675 "Pocet golov v zapase"
     (full-game total, every line) -> TOTAL.
   * hockey:   363 "Zapas" (3-way, regulation time) -> ONE_X_TWO; 324 "Vitaz zapasu do
-    rozhodnutia" (2-way, incl. OT/shootout) -> MONEYLINE; 4135 "Pocet golov v zapase" ->
-    TOTAL. 4135 is treated as regulation-time because Niké words it like the regulation 1X2
-    ("v zapase"), unlike 2510 "Pocet golov do rozhodnutia" (incl. OT), which is ignored.
-    NOTE: this is an inference from the labels, not stated explicitly by the site.
+    rozhodnutia" (2-way, incl. OT/shootout) -> MONEYLINE. 4135 "Pocet golov v zapase" is NOT
+    emitted (HOCKEY_TOTALS_ENABLED = False): its label does not say regulation time, and the
+    ruling is to emit hockey totals only when they are explicitly regulation time. 2510
+    "Pocet golov do rozhodnutia" (incl. OT) is ignored.
   * tennis:   367 "Vitaz zapasu" (match winner) -> MONEYLINE.
 Skipped: double chance, halves/periods, team totals, handicaps, outrights (e.g. 10330
 "Celkovo - Vitaz"), live events, quarter lines (x.25/x.75), and any market with a suspended
@@ -47,11 +47,14 @@ Session: no cookie was needed, but the site is fronted by an F5 gateway that set
 the homepage. On 401/403 the collector GETs the homepage (cookies land in the shared httpx
 client) and retries the request once; a second 401/403 raises CollectorError.
 
-Payload size (measured 2026-12-01, gzip): see the task report; roughly 0.1 MB per 6 h cycle
-and ~0.65 MB per 48 h cycle.
+Pacing: requests are sequential, >= request_delay (0.25 s) apart; the portal is only called
+for boxes with an event inside the window. Payload ~0.13 MB per 6 h cycle, ~0.6 MB per 48 h.
 """
 
+import asyncio
+import time
 from collections import defaultdict
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
@@ -69,18 +72,22 @@ BRATISLAVA = ZoneInfo("Europe/Bratislava")
 SPORT_IDS = {Sport.FOOTBALL: 1, Sport.HOCKEY: 3, Sport.TENNIS: 7}
 BOX_CHUNK = 60
 
+# Hockey total 4135 is labelled "Počet gólov v zápase" without saying "regulation time" (no
+# "základná hracia doba" / "bez predĺženia"), so it is not emitted until that is confirmed.
+HOCKEY_TOTALS_ENABLED = False
+
 # marketId -> (market type, three_way)
 _MARKETS: dict[Sport, dict[str, tuple[MarketType, bool]]] = {
     Sport.FOOTBALL: {"361": (MarketType.ONE_X_TWO, True), "3675": (MarketType.TOTAL, False)},
     Sport.HOCKEY: {
         "363": (MarketType.ONE_X_TWO, True),
         "324": (MarketType.MONEYLINE, False),
-        "4135": (MarketType.TOTAL, False),
     },
     Sport.TENNIS: {"367": (MarketType.MONEYLINE, False)},
 }
 # markets not in the box's shortcut list, fetched per box from the portal endpoint
-_EXTRA_MARKETS = {Sport.FOOTBALL: ("3675",), Sport.HOCKEY: ("324", "4135")}
+_EXTRA_MARKETS = {Sport.FOOTBALL: ("3675",), Sport.HOCKEY: ("324",)}
+_HOCKEY_TOTAL_MARKET = "4135"
 
 _TIP_OUTCOME = {"49": Outcome.HOME, "88": Outcome.DRAW, "50": Outcome.AWAY}
 _TOTAL_TIP = {"49": (Outcome.UNDER, "menej"), "50": (Outcome.OVER, "viac")}
@@ -141,7 +148,9 @@ def _bet_quotes(bet: dict, mtype: MarketType, three_way: bool) -> list[Quote]:
 
 def parse_nike(payload: dict, sport: Sport) -> list[ScrapedEvent]:
     """Pure conversion of merged Niké ``boxes/search`` payloads into ScrapedEvents."""
-    markets = _MARKETS[sport]
+    markets = dict(_MARKETS[sport])
+    if sport is Sport.HOCKEY and HOCKEY_TOTALS_ENABLED:
+        markets[_HOCKEY_TOTAL_MARKET] = (MarketType.TOTAL, False)
     bets_by_event: dict[str, list[dict]] = defaultdict(list)
     for bet in payload["bets"]:
         if bet.get("game") == "Prematch" and bet.get("bettingState") == "RUNNING":
@@ -203,14 +212,31 @@ class _BadRequest(Exception):
 class NikeCollector:
     MENU_TTL = timedelta(hours=1)
 
-    def __init__(self, code: str = "nike_sk", name: str = "Niké") -> None:
+    def __init__(
+        self,
+        code: str = "nike_sk",
+        name: str = "Niké",
+        request_delay: float = 0.25,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ) -> None:
         self.code = code
         self.name = name
+        self._delay = request_delay
+        self._sleep = sleep
+        self._last_request: float | None = None
         self._menu: tuple[datetime, dict[Sport, list[str]]] | None = None
         self._missing: dict[tuple[str, str], datetime] = {}  # (box, market) -> when seen absent
 
+    async def _pace(self) -> None:
+        """Sequential requests, at least ``request_delay`` seconds apart."""
+        if self._delay > 0 and self._last_request is not None:
+            wait = self._delay - (time.monotonic() - self._last_request)
+            await self._sleep(max(wait, 0.0))
+        self._last_request = time.monotonic()
+
     async def _request(self, client: httpx.AsyncClient, path: str, params: dict) -> object:
         url = f"{API_ROOT}{path}"
+        await self._pace()
         try:
             resp = await client.get(url, headers=HEADERS, params=params, timeout=60)
             if resp.status_code in (401, 403):
@@ -238,6 +264,7 @@ class NikeCollector:
                 if attempt == 2:
                     raise CollectorError(f"Niké rejected the session (401/403): {path}") from None
                 try:
+                    await self._pace()
                     await client.get(HOME_URL, headers=HEADERS, timeout=60)
                 except httpx.HTTPError as exc:
                     raise CollectorError(f"Niké session refresh failed: {exc!r}") from exc
@@ -284,13 +311,21 @@ class NikeCollector:
         return payload
 
     async def _extra_markets(
-        self, client: httpx.AsyncClient, sport: Sport, boxes: list[dict], flags: dict, now: datetime
+        self,
+        client: httpx.AsyncClient,
+        sport: Sport,
+        boxes: list[dict],
+        in_window: set[str],
+        flags: dict,
+        now: datetime,
     ) -> list[dict]:
-        wanted = _EXTRA_MARKETS.get(sport, ())
+        wanted = list(_EXTRA_MARKETS.get(sport, ()))
+        if sport is Sport.HOCKEY and HOCKEY_TOTALS_ENABLED:
+            wanted.append(_HOCKEY_TOTAL_MARKET)
         out: list[dict] = []
         for box in boxes:
-            if not box.get("sportEventIds"):
-                continue
+            if not in_window.intersection(box.get("sportEventIds") or ()):
+                continue  # no event inside the window in this box: nothing to ask for
             box_id = box["boxId"]
             todo = [
                 m
@@ -321,7 +356,7 @@ class NikeCollector:
         }
         all_boxes = await self._box_ids(client, now)
         result: list[ScrapedEvent] = []
-        seen_events = 0
+        raw_events = parsed_events = 0
         for sport, ids in all_boxes.items():
             payloads: list[dict] = []
             for i in range(0, len(ids), BOX_CHUNK):
@@ -330,14 +365,23 @@ class NikeCollector:
                     self._check_shape(await self._get(client, "/boxes/search/mobile", params))
                 )
             boxes = [b for p in payloads for b in p.get("boxes", [])]
-            payloads += await self._extra_markets(client, sport, boxes, flags, now)
-            merged = merge_payloads(*payloads)
-            seen_events += len(merged["sportEvents"])
             try:
+                in_window = {
+                    ev["sportEventId"]
+                    for p in payloads
+                    for ev in p["sportEvents"]
+                    if now < _parse_time(ev["expiration"]) <= end
+                }
+                payloads += await self._extra_markets(client, sport, boxes, in_window, flags, now)
+                merged = merge_payloads(*payloads)
+                raw_events += len(merged["sportEvents"])
                 events = parse_nike(merged, sport)
             except (KeyError, TypeError, ValueError, AttributeError) as exc:
                 raise CollectorError(f"Unexpected Niké JSON shape: {exc!r}") from exc
+            parsed_events += len(events)
             result.extend(e for e in events if now < e.start_time <= end)
-        if seen_events == 0:
+        if raw_events == 0:
             raise CollectorError("Niké returned no events for any sport")
+        if parsed_events == 0:
+            raise CollectorError("Niké returned events but none could be parsed (schema change?)")
         return result
