@@ -1,0 +1,159 @@
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from compbet.db.models import BookmakerEvent, CollectorRun, OddsChange, ensure_bookmaker
+from compbet.domain import MarketType, Outcome, ScrapedEvent
+
+QuoteKey = tuple[MarketType, Decimal | None, Outcome]
+LatestValue = tuple[Decimal | None, datetime]
+
+
+@dataclass
+class PersistStats:
+    events: int
+    new_events: int
+    odds_changes: int
+
+
+def _latest_rows(session: Session, event_ids: list[int]) -> dict[int, dict[QuoteKey, LatestValue]]:
+    """Latest row per (event, market, line, outcome); portable (no DISTINCT ON)."""
+    result: dict[int, dict[QuoteKey, LatestValue]] = {i: {} for i in event_ids}
+    if not event_ids:
+        return result
+    # max(id) is monotonic with insertion, so it is tie-safe vs. max(observed_at)
+    latest_ids = (
+        select(func.max(OddsChange.id))
+        .where(OddsChange.bookmaker_event_id.in_(event_ids))
+        .group_by(
+            OddsChange.bookmaker_event_id,
+            OddsChange.market_type,
+            OddsChange.line,
+            OddsChange.outcome,
+        )
+    )
+    rows = session.execute(select(OddsChange).where(OddsChange.id.in_(latest_ids)))
+    for oc in rows.scalars():
+        key = (MarketType(oc.market_type), oc.line, Outcome(oc.outcome))
+        result[oc.bookmaker_event_id][key] = (oc.odds, oc.observed_at)
+    return result
+
+
+def latest_quotes(session: Session, bookmaker_event_id: int) -> dict[QuoteKey, LatestValue]:
+    return _latest_rows(session, [bookmaker_event_id])[bookmaker_event_id]
+
+
+def persist_snapshot(
+    session: Session,
+    bookmaker_code: str,
+    events: list[ScrapedEvent],
+    *,
+    started_at: datetime,
+    finished_at: datetime,
+) -> PersistStats:
+    bm = ensure_bookmaker(session, bookmaker_code, bookmaker_code)
+    existing = {
+        be.external_id: be
+        for be in session.scalars(
+            select(BookmakerEvent).where(
+                BookmakerEvent.bookmaker_id == bm.id,
+                BookmakerEvent.external_id.in_([e.external_id for e in events]),
+            )
+        )
+    }
+    new_events = 0
+    pairs: list[tuple[BookmakerEvent, ScrapedEvent]] = []
+    for ev in events:
+        be = existing.get(ev.external_id)
+        if be is None:
+            be = BookmakerEvent(
+                bookmaker_id=bm.id,
+                external_id=ev.external_id,
+                sport=ev.sport.value,
+                league_raw=ev.league,
+                home_raw=ev.home,
+                away_raw=ev.away,
+                start_time=ev.start_time,
+                url=ev.url or "",
+                first_seen_at=finished_at,
+                last_seen_at=finished_at,
+            )
+            session.add(be)
+            existing[ev.external_id] = be
+            new_events += 1
+        else:
+            be.sport = ev.sport.value
+            be.league_raw = ev.league
+            be.home_raw = ev.home
+            be.away_raw = ev.away
+            be.start_time = ev.start_time
+            be.url = ev.url or ""
+            be.last_seen_at = finished_at
+        pairs.append((be, ev))
+    session.flush()
+
+    latest = _latest_rows(session, [be.id for be, _ in pairs])
+    changes = 0
+    for be, ev in pairs:
+        current = latest[be.id]
+        seen: set[QuoteKey] = set()
+        for q in ev.quotes:
+            key = (q.market.type, q.market.line, q.outcome)
+            seen.add(key)
+            prev = current.get(key)
+            if prev is None or prev[0] is None or prev[0] != q.odds:
+                session.add(_row(be.id, key, q.odds, finished_at))
+                changes += 1
+        for key, (value, _) in current.items():
+            if key not in seen and value is not None:
+                session.add(_row(be.id, key, None, finished_at))
+                changes += 1
+
+    session.add(
+        CollectorRun(
+            bookmaker_id=bm.id,
+            started_at=started_at,
+            finished_at=finished_at,
+            ok=True,
+            events_count=len(events),
+        )
+    )
+    session.commit()
+    return PersistStats(events=len(events), new_events=new_events, odds_changes=changes)
+
+
+def _row(be_id: int, key: QuoteKey, odds: Decimal | None, at: datetime) -> OddsChange:
+    mt, line, outcome = key
+    return OddsChange(
+        bookmaker_event_id=be_id,
+        market_type=mt.value,
+        line=line,
+        outcome=outcome.value,
+        odds=odds,
+        observed_at=at,
+    )
+
+
+def record_failed_run(
+    session: Session,
+    bookmaker_code: str,
+    *,
+    started_at: datetime,
+    finished_at: datetime,
+    error: str,
+) -> None:
+    bm = ensure_bookmaker(session, bookmaker_code, bookmaker_code)
+    session.add(
+        CollectorRun(
+            bookmaker_id=bm.id,
+            started_at=started_at,
+            finished_at=finished_at,
+            ok=False,
+            events_count=0,
+            error=error[:2000],
+        )
+    )
+    session.commit()
