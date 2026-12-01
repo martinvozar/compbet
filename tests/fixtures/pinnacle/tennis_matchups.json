@@ -1,0 +1,878 @@
+[
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "bestOfX": 3,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": false,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641429295,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "bestOfX": 3,
+   "featureOrder": -1,
+   "group": "Tunisia",
+   "id": 218048,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 14,
+   "matchupCountSE": 14,
+   "name": "ITF Men Monastir 2 - R1",
+   "sequence": 13,
+   "sport": {
+    "featureOrder": 3,
+    "id": 33,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 157,
+    "matchupCountSE": 157,
+    "name": "Tennis",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "forbidden",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Mohamed Ali Abibsi",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Jip Van Assendelft",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T08:30:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T08:30:00Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 38292,
+  "startTime": "2026-12-01T08:30:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 10,
+  "type": "matchup",
+  "units": "Sets",
+  "version": 715092198
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "bestOfX": 3,
+  "featureOrder": -1,
+  "hasAltSpread": false,
+  "hasAltTotal": false,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641427470,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "bestOfX": 3,
+   "featureOrder": -1,
+   "group": "Tunisia",
+   "id": 218048,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 14,
+   "matchupCountSE": 14,
+   "name": "ITF Men Monastir 2 - R1",
+   "sequence": 13,
+   "sport": {
+    "featureOrder": 3,
+    "id": 33,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 157,
+    "matchupCountSE": 157,
+    "name": "Tennis",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "forbidden",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Romain Faucon",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Josh Roe Flannelly",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T08:30:00Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 0,
+    "status": "open"
+   }
+  ],
+  "rotation": 38288,
+  "startTime": "2026-12-01T08:30:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 3,
+  "type": "matchup",
+  "units": "Sets",
+  "version": 715095832
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "bestOfX": 3,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": false,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641438251,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "bestOfX": 3,
+   "featureOrder": -1,
+   "group": "Italy",
+   "id": 211205,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 16,
+   "matchupCountSE": 16,
+   "name": "ITF Women Selva Gardena - R1",
+   "sequence": 15,
+   "sport": {
+    "featureOrder": 3,
+    "id": 33,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 157,
+    "matchupCountSE": 157,
+    "name": "Tennis",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "unique_matchups",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Enola Chiesa",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Matilde Paoletti",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T11:11:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T11:11:00Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 21520,
+  "startTime": "2026-12-01T11:11:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 10,
+  "type": "matchup",
+  "units": "Sets",
+  "version": 715095660
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "bestOfX": 3,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": false,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641448438,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "bestOfX": 3,
+   "featureOrder": -1,
+   "group": "USA",
+   "id": 220036,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 2,
+   "matchupCountSE": 2,
+   "name": "ITF Men San Diego - R1",
+   "sequence": 13,
+   "sport": {
+    "featureOrder": 3,
+    "id": 33,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 157,
+    "matchupCountSE": 157,
+    "name": "Tennis",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "unique_matchups",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Joshua Peck",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Micah Braswell",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T21:00:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T21:00:00Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 41208,
+  "startTime": "2026-12-01T21:00:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 10,
+  "type": "matchup",
+  "units": "Sets",
+  "version": 715092420
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "bestOfX": 3,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": false,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641448442,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "bestOfX": 3,
+   "featureOrder": -1,
+   "group": "Pakistan",
+   "id": 285911,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 2,
+   "matchupCountSE": 2,
+   "name": "ITF Men Islamabad - R1",
+   "sequence": 13,
+   "sport": {
+    "featureOrder": 3,
+    "id": 33,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 157,
+    "matchupCountSE": 157,
+    "name": "Tennis",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "unique_matchups",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Mousa Alkotop",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Dmitry Dolzhenkov",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-02T05:00:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-02T05:00:00Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 21614,
+  "startTime": "2026-12-02T05:00:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 10,
+  "type": "matchup",
+  "units": "Sets",
+  "version": 715093992
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641448751,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": true,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "bestOfX": 3,
+   "featureOrder": -1,
+   "group": "Italy",
+   "id": 211205,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 16,
+   "matchupCountSE": 16,
+   "name": "ITF Women Selva Gardena - R1",
+   "sequence": 15,
+   "sport": {
+    "featureOrder": 3,
+    "id": 33,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 157,
+    "matchupCountSE": 157,
+    "name": "Tennis",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": "live_delay",
+  "parent": {
+   "hasMarkets": false,
+   "id": 1641440944,
+   "isLive": false,
+   "participants": [
+    {
+     "alignment": "home",
+     "name": "Hanna Bougouffa",
+     "order": 0,
+     "state": {
+      "gamesBySet": [
+       2,
+       0,
+       0,
+       0,
+       0
+      ],
+      "points": "40",
+      "serving": false,
+      "setsWon": 0
+     },
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    },
+    {
+     "alignment": "away",
+     "name": "Lucie Petruzelova",
+     "order": 1,
+     "state": {
+      "gamesBySet": [
+       1,
+       0,
+       0,
+       0,
+       0
+      ],
+      "points": "15",
+      "serving": true,
+      "setsWon": 0
+     },
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    }
+   ],
+   "startTime": "2026-12-01T08:15:11Z",
+   "state": {
+    "set": 1
+   }
+  },
+  "parentId": 1641440944,
+  "parlayRestriction": "forbidden",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Hanna Bougouffa (Games)",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     },
+     {
+      "period": 7
+     },
+     {
+      "period": 8
+     },
+     {
+      "period": 9
+     },
+     {
+      "period": 6
+     },
+     {
+      "period": 10
+     },
+     {
+      "period": 11
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Lucie Petruzelova (Games)",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     },
+     {
+      "period": 7
+     },
+     {
+      "period": 8
+     },
+     {
+      "period": 9
+     },
+     {
+      "period": 6
+     },
+     {
+      "period": 10
+     },
+     {
+      "period": 11
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T14:11:39Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T14:11:39Z",
+    "hasMoneyline": false,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 1,
+    "status": "open"
+   },
+   {
+    "cutoffAt": null,
+    "period": 7,
+    "status": "settled"
+   },
+   {
+    "cutoffAt": null,
+    "period": 8,
+    "status": "settled"
+   },
+   {
+    "cutoffAt": "2026-12-01T14:11:39Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 9,
+    "status": "open"
+   },
+   {
+    "cutoffAt": null,
+    "period": 6,
+    "status": "settled"
+   },
+   {
+    "cutoffAt": "2026-12-01T14:11:39Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 10,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T14:11:39Z",
+    "hasMoneyline": true,
+    "hasSpread": false,
+    "hasTeamTotal": false,
+    "hasTotal": false,
+    "period": 11,
+    "status": "open"
+   }
+  ],
+  "rotation": 21518,
+  "startTime": "2026-12-01T08:00:00Z",
+  "state": {},
+  "status": "started",
+  "totalMarketCount": 5,
+  "type": "matchup",
+  "units": "Games",
+  "version": 715095552
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641454500,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "bestOfX": 3,
+   "featureOrder": -1,
+   "group": "Brazil",
+   "id": 276742,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 9,
+   "matchupCountSE": 9,
+   "name": "ITF Men Barueri - R1",
+   "sequence": 12,
+   "sport": {
+    "featureOrder": 3,
+    "id": 33,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 157,
+    "matchupCountSE": 157,
+    "name": "Tennis",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": {
+   "hasMarkets": true,
+   "id": 1641440984,
+   "isLive": false,
+   "participants": [
+    {
+     "alignment": "home",
+     "name": "Enzo Lima",
+     "order": 0,
+     "stats": [
+      {
+       "period": 1
+      },
+      {
+       "period": 0
+      }
+     ]
+    },
+    {
+     "alignment": "away",
+     "name": "Felipe Moretti",
+     "order": 1,
+     "stats": [
+      {
+       "period": 1
+      },
+      {
+       "period": 0
+      }
+     ]
+    }
+   ],
+   "startTime": "2026-12-01T20:00:00Z",
+   "state": {}
+  },
+  "parentId": 1641440984,
+  "parlayRestriction": "unique_matchups",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Enzo Lima (Games)",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Felipe Moretti (Games)",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T20:00:00Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T20:00:00Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 1394,
+  "startTime": "2026-12-01T20:00:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 2,
+  "type": "matchup",
+  "units": "Games",
+  "version": 715084606
+ }
+]

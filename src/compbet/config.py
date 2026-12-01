@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     database_url: str
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
+    pinnacle_api_key: str = ""  # optional; else fetched from pinnacle.com/config/app.json
     edge_threshold: float = 0.03
     edge_threshold_by_sport: dict[str, float] = {}
     realert_step: float = 0.02
