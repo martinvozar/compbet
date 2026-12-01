@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from compbet import fmt
@@ -175,6 +175,9 @@ class AlertRow:
     fair_odds: Decimal
     edge: float
     status: str  # "odoslané" | "neodoslané" | "tiché"
+    key: tuple = ()  # (event, market type, line, outcome) – same bet
+    now: str = ""  # LiveState verdict, "" when not computed
+    now_edge: float | None = None
 
 
 def alert_status(alert: Alert) -> str:
@@ -183,15 +186,7 @@ def alert_status(alert: Alert) -> str:
     return "odoslané" if alert.sent else "neodoslané"
 
 
-def alert_list(
-    session: Session,
-    *,
-    sport: str | None,
-    league: str | None,
-    show_muted: bool,
-    min_edge: float | None = None,
-    limit: int = 200,
-) -> list[AlertRow]:
+def _alert_stmt(*, sport, league, show_muted, min_edge, since, upcoming_after):
     stmt = select(Alert, Event).join(Event, Event.id == Alert.event_id)
     if min_edge is not None:
         stmt = stmt.where(Alert.edge >= min_edge)
@@ -201,8 +196,32 @@ def alert_list(
         stmt = stmt.where(Event.league == league)
     if not show_muted:
         stmt = stmt.where(Alert.muted.is_(False))
+    if since is not None:
+        stmt = stmt.where(Alert.created_at >= since)
+    if upcoming_after is not None:
+        stmt = stmt.where(Event.start_time > upcoming_after)
+    return stmt
+
+
+def alert_list(
+    session: Session,
+    *,
+    sport: str | None,
+    league: str | None,
+    show_muted: bool,
+    min_edge: float | None = None,
+    since: datetime | None = None,
+    upcoming_after: datetime | None = None,
+    limit: int = 200,
+    offset: int = 0,
+    now: datetime | None = None,
+    settings: Settings | None = None,
+) -> list[AlertRow]:
+    """Alerts newest first. With now + settings each row also gets its current state."""
+    stmt = _alert_stmt(sport=sport, league=league, show_muted=show_muted, min_edge=min_edge,
+                       since=since, upcoming_after=upcoming_after)
     rows = session.execute(
-        stmt.order_by(Alert.created_at.desc(), Alert.id.desc()).limit(limit)
+        stmt.order_by(Alert.created_at.desc(), Alert.id.desc()).offset(offset).limit(limit)
     ).all()
     team_ids = {t for _a, e in rows for t in (e.home_team_id, e.away_team_id)}
     teams = {t.id: t.name for t in session.scalars(select(Team).where(Team.id.in_(team_ids)))}
@@ -210,23 +229,47 @@ def alert_list(
     for a, e in rows:
         home, away = teams[e.home_team_id], teams[e.away_team_id]
         market = MarketKey(MarketType(a.market_type), a.line)
-        result.append(
-            AlertRow(
-                id=a.id,
-                created_at=a.created_at,
-                sport=sport_label(e.sport),
-                league=e.league,
-                home=home,
-                away=away,
-                market=market_label(market),
-                outcome=outcome_label(market, Outcome(a.outcome), home, away),
-                sk_odds=a.sk_odds,
-                fair_odds=a.fair_odds,
-                edge=a.edge,
-                status=alert_status(a),
-            )
+        row = AlertRow(
+            id=a.id,
+            created_at=a.created_at,
+            sport=sport_label(e.sport),
+            league=e.league,
+            home=home,
+            away=away,
+            market=market_label(market),
+            outcome=outcome_label(market, Outcome(a.outcome), home, away),
+            sk_odds=a.sk_odds,
+            fair_odds=a.fair_odds,
+            edge=a.edge,
+            status=alert_status(a),
+            key=(a.event_id, a.market_type, a.line, a.outcome),
         )
+        if now is not None and settings is not None:
+            row.now, row.now_edge = alert_now(session, a, now, settings)
+        result.append(row)
     return result
+
+
+def alert_count(
+    session: Session, *, sport: str | None, league: str | None, show_muted: bool,
+    min_edge: float | None = None,
+) -> int:
+    stmt = _alert_stmt(sport=sport, league=league, show_muted=show_muted, min_edge=min_edge,
+                       since=None, upcoming_after=None)
+    return session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+
+
+def live_alerts(rows: list[AlertRow], min_edge: float | None) -> list[AlertRow]:
+    """Alerts worth betting right now: newest alert per bet whose state is "good"."""
+    seen: set[tuple] = set()
+    out = []
+    for r in rows:
+        if r.key in seen:
+            continue
+        seen.add(r.key)
+        if r.now == "good" and (min_edge is None or (r.now_edge or 0) >= min_edge):
+            out.append(r)
+    return out
 
 
 def alert_leagues(session: Session) -> list[str]:
@@ -420,6 +463,85 @@ def page_fresh_after(start: datetime, now: datetime, settings: Settings) -> date
 _VERDICTS = {"unreliable": "unreliable", "below": "gone", "muted": "muted", "loud": "good"}
 
 
+@dataclass
+class LiveState:
+    # "rejected" | "started" | "unavailable" | "stale" | "unreliable" | "gone" | "muted" | "good"
+    verdict: str
+    live: "MarketView | None" = None
+    live_edge: float | None = None
+    pin_be: BookmakerEvent | None = None
+    sk_q: dict | None = None
+    sk_out: Outcome | None = None
+    sharp: PinnacleMove | None = None
+
+
+def _is_rejected(alert: Alert, sk_be: BookmakerEvent) -> bool:
+    return sk_be.event_id != alert.event_id or sk_be.match_status not in PAIRED
+
+
+def _is_started(event: Event, sk_be: BookmakerEvent, now: datetime) -> bool:
+    return event.start_time <= now or sk_be.start_time <= now  # as the detector
+
+
+def _live_state(
+    session: Session, alert: Alert, sk_be: BookmakerEvent, event: Event, started: bool,
+    now: datetime, settings: Settings, threshold: float,
+) -> LiveState:
+    """Current state of an alert's outcome by the detector's own rules (detail and list)."""
+    if _is_rejected(alert, sk_be):  # never show live numbers of a pairing that no longer holds
+        return LiveState("rejected")
+    market = MarketKey(MarketType(alert.market_type), alert.line)
+    outcome = Outcome(alert.outcome)
+    pin_be = _pinnacle_event(session, alert.event_id)
+    sk_q = latest_quotes(session, sk_be.id)
+    live = market_view(session, sk_be, pin_be, market, settings, now, sk_quotes=sk_q)
+    row = live.row(outcome)
+    live_edge = row.edge if row is not None else None
+    st = LiveState("started", live, live_edge, pin_be, sk_q, sk_outcome(outcome, sk_be.swapped))
+    cutoff = page_fresh_after(event.start_time, now, settings)
+    if started:
+        st.verdict = "started"
+    elif pin_be is None or live_edge is None:
+        st.verdict = "unavailable"
+    elif sk_be.last_seen_at < cutoff or pin_be.last_seen_at < cutoff:
+        st.verdict = "stale"
+    else:
+        # the detector's own rules: green only when it would alert loudly right now
+        ev = evaluate_outcome(
+            session,
+            sk_be_id=sk_be.id,
+            pin_be_id=pin_be.id,
+            market=market,
+            outcome=outcome,
+            sk_out=st.sk_out,
+            sk_odds=row.sk_odds,
+            fair=row.fair,
+            pin_overround=live.pin_margin,
+            threshold=threshold,
+            now=now,
+            settings=settings,
+        )
+        st.verdict = _VERDICTS[ev.status]
+        st.sharp = ev.sharp
+    return st
+
+
+def alert_now(
+    session: Session, alert: Alert, now: datetime, settings: Settings
+) -> tuple[str, float | None]:
+    """(verdict, current edge) for the alert list; started events skip the odds work."""
+    sk_be = session.get(BookmakerEvent, alert.bookmaker_event_id)
+    event = session.get(Event, alert.event_id)
+    started = _is_started(event, sk_be, now)
+    if _is_rejected(alert, sk_be):
+        return "rejected", None
+    if started:
+        return "started", None
+    st = _live_state(session, alert, sk_be, event, started, now, settings,
+                     settings.threshold_for(Sport(event.sport)))
+    return st.verdict, st.live_edge
+
+
 def alert_detail(
     session: Session, alert_id: int, now: datetime, settings: Settings
 ) -> AlertDetail | None:
@@ -433,54 +555,24 @@ def alert_detail(
     outcome = Outcome(alert.outcome)
     header = _header(session, sk_be, alert.event_id)
     threshold = settings.threshold_for(Sport(event.sport))
-    rejected = sk_be.event_id != alert.event_id or sk_be.match_status not in PAIRED
-    started = event.start_time <= now or sk_be.start_time <= now  # as the detector
+    rejected = _is_rejected(alert, sk_be)
+    started = _is_started(event, sk_be, now)
     history = ChartData(start=now - HISTORY, end=now)
 
-    live = live_edge = sharp = sharp_minutes = sk_unchanged_minutes = None
-    verdict = "rejected"
-    if not rejected:  # never show live numbers of a pairing that no longer holds
-        pin_be = _pinnacle_event(session, alert.event_id)
-        sk_q = latest_quotes(session, sk_be.id)
-        live = market_view(session, sk_be, pin_be, market, settings, now, sk_quotes=sk_q)
-        row = live.row(outcome)
-        live_edge = row.edge if row is not None else None
-        sk_out = sk_outcome(outcome, sk_be.swapped)
-        history.series[bookmaker] = _history(session, sk_be.id, market, sk_out,
+    sharp_minutes = sk_unchanged_minutes = None
+    st = _live_state(session, alert, sk_be, event, started, now, settings, threshold)
+    live, live_edge, sharp, verdict = st.live, st.live_edge, st.sharp, st.verdict
+    if not rejected:
+        history.series[bookmaker] = _history(session, sk_be.id, market, st.sk_out,
                                              history.start, now)
-        if pin_be is not None:
-            history.series["Pinnacle"] = _history(session, pin_be.id, market, outcome,
+        if st.pin_be is not None:
+            history.series["Pinnacle"] = _history(session, st.pin_be.id, market, outcome,
                                                   history.start, now)
-        cutoff = page_fresh_after(event.start_time, now, settings)
-        if started:
-            verdict = "started"
-        elif pin_be is None or live_edge is None:
-            verdict = "unavailable"
-        elif sk_be.last_seen_at < cutoff or pin_be.last_seen_at < cutoff:
-            verdict = "stale"
-        else:
-            # the detector's own rules: green only when it would alert loudly right now
-            ev = evaluate_outcome(
-                session,
-                sk_be_id=sk_be.id,
-                pin_be_id=pin_be.id,
-                market=market,
-                outcome=outcome,
-                sk_out=sk_out,
-                sk_odds=row.sk_odds,
-                fair=row.fair,
-                pin_overround=live.pin_margin,
-                threshold=threshold,
-                now=now,
-                settings=settings,
-            )
-            verdict = _VERDICTS[ev.status]
-            sharp = ev.sharp
-            if sharp is not None:
-                sharp_minutes = _age(now, sharp.at) // 60
-                last_sk = sk_q.get((market.type, market.line, sk_out))
-                if last_sk is not None:
-                    sk_unchanged_minutes = _age(now, last_sk[1]) // 60
+        if sharp is not None:
+            sharp_minutes = _age(now, sharp.at) // 60
+            last_sk = st.sk_q.get((market.type, market.line, st.sk_out))
+            if last_sk is not None:
+                sk_unchanged_minutes = _age(now, last_sk[1]) // 60
 
     return AlertDetail(
         alert_id=alert.id,

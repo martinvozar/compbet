@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
@@ -21,6 +21,8 @@ TEMPLATES_DIR = Path(__file__).parent / "templates"
 SPORTS = (("football", "futbal"), ("hockey", "hokej"), ("tennis", "tenis"))
 PERIODS = ((7, "7 dní"), (30, "30 dní"), (0, "Všetko"))
 EDGE_FILTERS = ("5", "10", "20")  # minimum edge in % for the alert list
+ALERTS_PAGE = 50  # archive page size
+RECENT = timedelta(hours=24)  # alert list default window
 
 
 def safe_next(target: str | None, default: str = "/matching") -> str:
@@ -92,24 +94,54 @@ def create_app(
         league: str | None = None,
         muted: str | None = None,
         edge: str | None = None,
+        view: str | None = None,
+        page: int = 1,
     ):
+        now = clock()
         show_muted = muted == "1"
         min_edge = edge if edge in EDGE_FILTERS else ""
+        threshold = int(min_edge) / 100 if min_edge else None
+        archive = view == "archive"
+        page = max(page, 1)
+        filters = {"sport": sport or None, "league": league or None}
+        live = history = []
+        pages = 1
         with session_factory() as s:
-            rows = queries.alert_list(
-                s,
-                sport=sport or None,
-                league=league or None,
-                show_muted=show_muted,
-                min_edge=int(min_edge) / 100 if min_edge else None,
-            )
+            if archive:
+                total = queries.alert_count(s, **filters, show_muted=show_muted,
+                                            min_edge=threshold)
+                pages = max(1, -(-total // ALERTS_PAGE))
+                page = min(page, pages)
+                history = queries.alert_list(
+                    s, **filters, show_muted=show_muted, min_edge=threshold,
+                    limit=ALERTS_PAGE, offset=(page - 1) * ALERTS_PAGE, now=now,
+                    settings=settings,
+                )
+            else:
+                upcoming = queries.alert_list(
+                    s, **filters, show_muted=True, upcoming_after=now, limit=500, now=now,
+                    settings=settings,
+                )
+                live = queries.live_alerts(upcoming, threshold)
+                live_ids = {r.id for r in live}
+                history = [
+                    r for r in queries.alert_list(
+                        s, **filters, show_muted=show_muted, min_edge=threshold,
+                        since=now - RECENT, limit=500, now=now, settings=settings,
+                    )
+                    if r.id not in live_ids
+                ]
             leagues = queries.alert_leagues(s)
         return templates.TemplateResponse(
             request,
             "alerts.html",
             {
                 "active": "alerts",
-                "rows": rows,
+                "archive": archive,
+                "live": live,
+                "rows": history,
+                "page": page,
+                "pages": pages,
                 "sports": SPORTS,
                 "leagues": leagues,
                 "sport": sport or "",

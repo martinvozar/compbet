@@ -3,7 +3,12 @@
 {% block title %}Upozornenia{% endblock %}
 {% block content %}
 <h1>Upozornenia</h1>
+<div class="btns">
+  <a class="btn{{ ' primary' if not archive }}" href="/alerts">Aktuálne</a>
+  <a class="btn{{ ' primary' if archive }}" href="/alerts?view=archive">Archív</a>
+</div>
 <form class="filters" method="get" action="/alerts">
+  {% if archive %}<input type="hidden" name="view" value="archive">{% endif %}
   <select name="sport">
     <option value="">všetky športy</option>
     {% for code, label in sports %}<option value="{{ code }}"{% if code == sport %} selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -19,22 +24,68 @@
   <label><input type="checkbox" name="muted" value="1"{% if show_muted %} checked{% endif %}> aj tiché</label>
   <button type="submit" class="btn">Filtrovať</button>
 </form>
-{% if rows %}
-<div class="table-wrap"><table>
-  <tr><th>Čas</th><th>Zápas</th><th>Trh</th><th>Kurz</th><th>Férový</th><th>Výhoda</th><th>Stav</th></tr>
-  {% for r in rows %}
-  <tr>
-    <td><a href="/a/{{ r.id }}">{{ r.created_at|local_time }}</a></td>
+
+{% macro now_cell(r) %}
+{%- if r.now == 'good' %}<span class="ok"><b>platí</b> {{ m.opt_pct(r.now_edge, true) }}</span>
+{%- elif r.now == 'muted' %}tiché {{ m.opt_pct(r.now_edge, true) }}
+{%- elif r.now == 'gone' %}<span class="muted">zaniklo {{ m.opt_pct(r.now_edge, true) }}</span>
+{%- elif r.now == 'started' %}<span class="muted">zápas začal</span>
+{%- elif r.now == 'stale' %}<span class="muted">kurzy neaktuálne</span>
+{%- elif r.now == 'unreliable' %}<span class="muted">Pinnacle nespoľahlivý</span>
+{%- elif r.now == 'unavailable' %}<span class="muted">kurz nedostupný</span>
+{%- elif r.now == 'rejected' %}<span class="muted">párovanie zrušené</span>
+{%- endif %}
+{% endmacro %}
+
+{% macro match_cells(r) %}
+    <td class="nw"><a href="/a/{{ r.id }}">{{ r.created_at|local_time }}</a></td>
     <td><a href="/a/{{ r.id }}">{{ r.home }} – {{ r.away }}</a><br><span class="muted">{{ r.sport }} · {{ r.league }}</span></td>
     <td>{{ r.market }}: <b>{{ r.outcome }}</b></td>
-    <td>{{ r.sk_odds|num(2) }}</td>
-    <td>{{ r.fair_odds|num(2) }}</td>
-    <td>{{ m.opt_pct(r.edge, true) }}</td>
+{% endmacro %}
+
+{% if not archive %}
+<h2>Platí teraz ({{ live|length }})</h2>
+{% if live %}
+<div class="table-wrap"><table>
+  <tr><th>Čas</th><th>Zápas</th><th>Trh</th><th>Výhoda teraz</th><th>Pri upozornení</th></tr>
+  {% for r in live %}
+  <tr>
+    {{ match_cells(r) }}
+    <td class="ok nw"><b>{{ m.opt_pct(r.now_edge, true) }}</b></td>
+    <td class="muted">{{ r.sk_odds|num(2) }} / {{ r.fair_odds|num(2) }} · {{ m.opt_pct(r.edge, true) }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="muted">Momentálne žiadna výhoda.</p>
+{% endif %}
+<h2>Posledných 24 h</h2>
+{% endif %}
+
+{% if rows %}
+<div class="table-wrap"><table>
+  <tr><th>Čas</th><th>Zápas</th><th>Trh</th><th>Kurz</th><th>Férový</th><th>Výhoda</th><th>Teraz</th><th>Telegram</th></tr>
+  {% for r in rows %}
+  <tr>
+    {{ match_cells(r) }}
+    <td class="nw">{{ r.sk_odds|num(2) }}</td>
+    <td class="nw">{{ r.fair_odds|num(2) }}</td>
+    <td class="nw">{{ m.opt_pct(r.edge, true) }}</td>
+    <td class="nw">{{ now_cell(r) }}</td>
     <td class="{{ 'muted' if r.status == 'tiché' }}">{{ r.status }}</td>
   </tr>
   {% endfor %}
 </table></div>
 {% else %}
 <p class="muted">Žiadne upozornenia.</p>
+{% endif %}
+
+{% if archive and pages > 1 %}
+{% set q = '/alerts?view=archive&sport=' ~ (sport|urlencode) ~ '&league=' ~ (league|urlencode) ~ '&edge=' ~ edge ~ ('&muted=1' if show_muted else '') %}
+<div class="btns" style="margin-top:12px">
+  {% if page > 1 %}<a class="btn" href="{{ q }}&page={{ page - 1 }}">‹ novšie</a>{% endif %}
+  <span class="muted" style="align-self:center">strana {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a class="btn" href="{{ q }}&page={{ page + 1 }}">staršie ›</a>{% endif %}
+</div>
 {% endif %}
 {% endblock %}
