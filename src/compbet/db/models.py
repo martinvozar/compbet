@@ -11,6 +11,7 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    false,
     select,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
@@ -89,7 +90,10 @@ class Event(Base):
 
 class BookmakerEvent(Base):
     __tablename__ = "bookmaker_event"
-    __table_args__ = (UniqueConstraint("bookmaker_id", "external_id"),)
+    __table_args__ = (
+        UniqueConstraint("bookmaker_id", "external_id"),
+        Index("ix_bookmaker_event_status_start", "match_status", "start_time"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     bookmaker_id: Mapped[int] = mapped_column(ForeignKey("bookmaker.id"))
@@ -129,6 +133,7 @@ class OddsChange(Base):
 
 class CollectorRun(Base):
     __tablename__ = "collector_run"
+    __table_args__ = (Index("ix_collector_run_bm_started", "bookmaker_id", "started_at"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     bookmaker_id: Mapped[int] = mapped_column(ForeignKey("bookmaker.id"))
@@ -141,6 +146,10 @@ class CollectorRun(Base):
 
 class Alert(Base):
     __tablename__ = "alert"
+    __table_args__ = (
+        Index("ix_alert_created_at", "created_at"),
+        Index("ix_alert_key", "bookmaker_event_id", "market_type", "outcome"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     bookmaker_event_id: Mapped[int] = mapped_column(ForeignKey("bookmaker_event.id"))
@@ -153,6 +162,8 @@ class Alert(Base):
     edge: Mapped[float] = mapped_column(Float)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime())
     sent: Mapped[bool] = mapped_column(Boolean, default=False)
+    muted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    pin_overround: Mapped[float | None] = mapped_column(Float, default=None)
 
 
 def ensure_bookmaker(session: Session, code: str, name: str) -> Bookmaker:

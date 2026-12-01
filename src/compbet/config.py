@@ -22,6 +22,17 @@ class Settings(BaseSettings):
     stale_minutes: int = 15
     margin_method: str = "power"  # "power" | "proportional"
     max_overround: float = 0.07  # skip Pinnacle markets with a larger margin
+    high_odds_cutoff: float = 10.0
+    high_odds_edge: float = 0.10
+    move_drop: float = 0.05
+    move_window_minutes: int = 15
+    max_overround_move: float = 0.12
+    web_base_url: str = ""
+
+    @field_validator("web_base_url")
+    @classmethod
+    def _strip_web_base_url(cls, v: str) -> str:
+        return v.rstrip("/")
 
     @field_validator("margin_method")
     @classmethod

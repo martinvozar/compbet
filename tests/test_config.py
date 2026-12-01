@@ -15,3 +15,18 @@ def test_margin_defaults_and_validation():
     assert s.margin_method == "power" and s.max_overround == 0.07
     with pytest.raises(ValueError):
         Settings(database_url="sqlite://", margin_method="bogus")
+
+
+def test_new_defaults():
+    s = Settings(database_url="sqlite://")
+    assert s.high_odds_cutoff == 10.0
+    assert s.high_odds_edge == 0.10
+    assert s.move_drop == 0.05
+    assert s.move_window_minutes == 15
+    assert s.max_overround_move == 0.12
+    assert s.web_base_url == ""
+
+
+def test_web_base_url_trailing_slash_stripped():
+    s = Settings(database_url="sqlite://", web_base_url="http://192.168.1.5:8080/")
+    assert s.web_base_url == "http://192.168.1.5:8080"
