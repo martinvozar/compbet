@@ -31,3 +31,28 @@ def normalize_name(name: str) -> str:
     tokens, _ = split_initials(name)
     kept = [t for t in tokens if t not in STOP_TOKENS]
     return " ".join(kept or tokens)
+
+
+_WOMEN = {"w", "women", "zeny", "zien", "zena", "ladies"}
+_RESERVE = {"b", "ii", "res", "reserves", "rezerva"}
+_YOUTH_WORDS = {"juniors", "junior", "dorast", "youth"}
+_YOUTH_NUM = re.compile(r"^u\d{2}$")
+
+
+def is_category_word(w: str) -> bool:
+    return w in _WOMEN or w in _RESERVE or w in _YOUTH_WORDS or bool(_YOUTH_NUM.match(w))
+
+
+def category_tokens(name: str) -> frozenset[str]:
+    """Women / reserve / youth markers; differing sets mean different teams."""
+    found: set[str] = set()
+    for w in _words(_fold(name)):
+        if w in _WOMEN:
+            found.add("women")
+        elif w in _RESERVE:
+            found.add("reserve")
+        elif w in _YOUTH_WORDS:
+            found.add("youth")
+        elif _YOUTH_NUM.match(w):
+            found.add(w)
+    return frozenset(found)

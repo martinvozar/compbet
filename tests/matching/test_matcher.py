@@ -52,6 +52,14 @@ def test_canonical_event_created_from_pinnacle(session):
     assert ensure_canonical_events(session) == 0
 
 
+def test_sync_skips_old_events(session):
+    put(session, PINNACLE, [ev("p1", "A Team", "B Team")])
+    ensure_canonical_events(session)
+    put(session, PINNACLE, [ev("p1", "A Team", "B Team", start=START + timedelta(hours=1))], 5)
+    ensure_canonical_events(session, now=START + timedelta(days=3))
+    assert session.scalars(select(Event)).one().start_time == START
+
+
 def test_pinnacle_start_change_updates_event_no_duplicate(session):
     put(session, PINNACLE, [ev("p1", "A Team", "B Team")])
     ensure_canonical_events(session)
@@ -70,9 +78,7 @@ def test_exact_names_auto_match(session):
     n, p = be(session, "n1"), be(session, "p1")
     assert n.match_status == "auto" and n.event_id == p.event_id
     assert n.match_confidence >= 0.9 and n.swapped is False
-    # aliases learned
-    aliases = {a.alias for a in session.scalars(select(TeamAlias))}
-    assert aliases == {"ŠK Slovan Bratislava", "FC Spartak Trnava"}
+    assert session.scalars(select(TeamAlias)).all() == []  # auto never learns
 
 
 def test_close_names_pending(session):
@@ -184,7 +190,7 @@ def test_confirm_learns_alias_next_event_auto(session):
 
 def test_ambiguous_two_candidates_not_auto(session):
     setup(session, [ev("p1", "Slovan Bratislava", "Spartak Trnava"),
-                    ev("p2", "Slovan Bratislava B", "Spartak Trnava")],
+                    ev("p2", "Slovan Bratislav", "Spartak Trnava")],
           [ev("n1", "Slovan Bratislava", "Spartak Trnava")])
     # make both candidates score >= 90 and close
     stats = match_unmatched(session, NIKE_SK, NOW)
@@ -211,3 +217,53 @@ def test_candidates_ranked(session):
     res = candidates(session, n.id)
     assert res[0][0].id == be(session, "p1").event_id and res[0][1] >= 90
     assert len(res) == 2 and res[0][1] > res[1][1]
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "pin,nike",
+    [
+        ("Manchester United", "Manchester United W"),
+        ("Spartak Trnava", "Spartak Trnava B"),
+        ("Real Madrid", "Real Madrid B"),
+        ("Slovan Bratislava", "Slovan Bratislava U21"),
+        ("Slovan Bratislava", "Slovan Bratislava ženy"),
+        ("Slovan Bratislava", "Slovan Bratislava (W)"),
+        ("Slovan Bratislava", "Slovan Bratislava II"),
+        ("Slovan Bratislava", "Slovan Bratislava U19"),
+    ],
+)
+def test_category_variants_never_auto(session, pin, nike):
+    setup(session, [ev("p1", pin, "Other Club")], [ev("n1", nike, "Other Club")])
+    assert match_unmatched(session, NIKE_SK, NOW).auto == 0
+    assert be(session, "n1").match_status != "auto"
+
+
+def test_same_category_still_auto(session):
+    setup(session, [ev("p1", "Slovan Bratislava W", "Spartak Trnava W")],
+          [ev("n1", "ŠK Slovan Bratislava ženy", "Spartak Trnava (W)")])
+    assert match_unmatched(session, NIKE_SK, NOW).auto == 1
+
+
+def test_confirm_then_reject_removes_aliases(session):
+    setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
+          [ev("n1", "Trnava", "Slovan Bratislava")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    confirm_match(session, n.id, n.event_id)
+    assert {a.alias for a in session.scalars(select(TeamAlias))} == {"Trnava"}
+    reject_match(session, n.id)
+    assert session.scalars(select(TeamAlias)).all() == []
+    put(session, NIKE_SK, [ev("n2", "Trnava", "Slovan Bratislava")], 20)
+    stats = match_unmatched(session, NIKE_SK, NOW)
+    assert stats.auto == 0 and stats.pending == 1
+
+
+def test_confirm_sport_mismatch_raises(session):
+    setup(session, [ev("p1", "Slovan", "Trnava", sport=Sport.HOCKEY)],
+          [ev("n1", "Slovan", "Trnava", sport=Sport.FOOTBALL)])
+    n, p = be(session, "n1"), be(session, "p1")
+    with pytest.raises(ValueError):
+        confirm_match(session, n.id, p.event_id)

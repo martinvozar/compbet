@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from itertools import permutations
 
 from rapidfuzz import fuzz
@@ -15,13 +15,15 @@ from compbet.db.models import (
     TeamAlias,
 )
 from compbet.domain import Sport
-from compbet.matching.normalize import normalize_name, split_initials
+from compbet.matching.normalize import category_tokens, is_category_word, normalize_name, split_initials
 
 AUTO_MIN = 90.0
 AUTO_MARGIN = 10.0
 PENDING_MIN = 70.0
 # Subset names ("Trnava" vs "Spartak Trnava") may reach "pending" but never "auto".
 SUBSET_FACTOR = 0.8
+# Women / reserve / youth variants of a team may be pending at most, never auto.
+CATEGORY_CAP = 75.0
 
 
 @dataclass
@@ -36,10 +38,17 @@ def _tolerance(sport: str) -> timedelta:
 
 
 def _text_score(a: str, b: str) -> float:
+    differ = category_tokens(a) != category_tokens(b)
     na, nb = normalize_name(a), normalize_name(b)
+    if not differ:  # same category on both sides: compare the cores only
+        na = " ".join(w for w in na.split() if not is_category_word(w)) or na
+        nb = " ".join(w for w in nb.split() if not is_category_word(w)) or nb
     if not na or not nb:
         return 0.0
-    return max(fuzz.token_sort_ratio(na, nb), SUBSET_FACTOR * fuzz.token_set_ratio(na, nb))
+    score = max(fuzz.token_sort_ratio(na, nb), SUBSET_FACTOR * fuzz.token_set_ratio(na, nb))
+    if differ:
+        score = min(score, CATEGORY_CAP)
+    return score
 
 
 def _single_player_score(a: str, b: str) -> float:
@@ -86,10 +95,11 @@ def score_candidate(
     return direct, False
 
 
-def ensure_canonical_events(session: Session) -> int:
+def ensure_canonical_events(session: Session, now: datetime | None = None) -> int:
     pin = session.scalar(select(Bookmaker.id).where(Bookmaker.code == PINNACLE))
     if pin is None:
         return 0
+    now = now or datetime.now(UTC)
     teams: dict[tuple[str, str], Team] = {}
 
     def team(sport: str, name: str) -> Team:
@@ -128,7 +138,10 @@ def ensure_canonical_events(session: Session) -> int:
     synced = session.execute(
         select(BookmakerEvent, Event)
         .join(Event, Event.id == BookmakerEvent.event_id)
-        .where(BookmakerEvent.bookmaker_id == pin)
+        .where(
+            BookmakerEvent.bookmaker_id == pin,
+            BookmakerEvent.start_time > now - timedelta(days=1),
+        )
     )
     for be, ev in synced:
         if ev.start_time != be.start_time:
@@ -254,20 +267,15 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
             if score >= AUTO_MIN and (second is None or score - second >= AUTO_MARGIN):
                 be.match_status = "auto"
                 stats.auto += 1
-                learn = True
             elif score >= PENDING_MIN:
                 be.match_status = "pending"
                 stats.pending += 1
-                learn = False
             else:
                 stats.unmatched += 1
                 continue
             be.event_id = best.event.id
             be.match_confidence = score / 100.0
             be.swapped = swapped
-            if learn:
-                _learn(session, be, best.event, swapped)
-                aliases = _alias_map(session, bm.id, sport)
     session.commit()
     return stats
 
@@ -291,6 +299,8 @@ def confirm_match(
     event = session.get(Event, event_id)
     if be is None or event is None:
         raise ValueError("unknown bookmaker event or event")
+    if event.sport != be.sport:
+        raise ValueError("sport mismatch between bookmaker event and event")
     be.event_id = event_id
     be.match_status = "manual"
     be.match_confidence = 1.0
@@ -303,6 +313,14 @@ def reject_match(session: Session, bookmaker_event_id: int) -> None:
     be = session.get(BookmakerEvent, bookmaker_event_id)
     if be is None:
         raise ValueError("unknown bookmaker event")
+    for alias in session.scalars(
+        select(TeamAlias).where(
+            TeamAlias.bookmaker_id == be.bookmaker_id,
+            TeamAlias.sport == be.sport,
+            TeamAlias.alias.in_([be.home_raw, be.away_raw]),
+        )
+    ):
+        session.delete(alias)
     be.match_status = "rejected"
     be.event_id = None
     be.match_confidence = None
