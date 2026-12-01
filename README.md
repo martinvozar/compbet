@@ -46,6 +46,12 @@ docker compose exec app python -m compbet.cli reject <bookmaker_event_id>
 
 Služba `backup` spraví prvú zálohu pri štarte kontajnera a potom každých 24 hodín
 `pg_dump -Fc` do `./backups/compbet-RRRRMMDD.dump`; súbory staršie ako 14 dní maže.
+
+Zálohy by nemali ležať na tom istom disku ako dáta databázy. Nastav premennú `BACKUP_DIR`
+(v `.env`, napr. `BACKUP_DIR=D:/compbet-backups`) na iný disk alebo na synchronizovaný
+priečinok (OneDrive a pod.); predvolene je to `./backups`. V ďalších príkazoch nahraď
+`backups/` svojím adresárom.
+
 Neúspešný dump sa zopakuje až 3-krát s odstupom 60 s. Jednorazová záloha:
 
 ```
@@ -68,5 +74,8 @@ docker compose exec db rm /tmp/restore.dump
 docker compose start app backup
 ```
 
-Tento postup funguje v každom shelli (PowerShell, cmd aj Git Bash). V PowerShelli
+Tento postup funguje v PowerShelli a cmd. V Git Bash Windows prepíše cesty začínajúce `/`
+(napr. `/tmp/restore.dump`), preto pred príkazy `docker compose cp` a `docker compose exec`
+pridaj `MSYS_NO_PATHCONV=1` (napr. `MSYS_NO_PATHCONV=1 docker compose exec db pg_restore ...`),
+alebo použi PowerShell. V PowerShelli
 nepoužívaj presmerovanie `<` ani `Get-Content` - poškodili by binárny dump.

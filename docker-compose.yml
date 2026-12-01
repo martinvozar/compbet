@@ -37,7 +37,7 @@ services:
       PGDATABASE: compbet
     volumes:
       - ./docker/backup.sh:/backup.sh:ro
-      - ./backups:/backups
+      - ${BACKUP_DIR:-./backups}:/backups
     depends_on:
       db:
         condition: service_healthy
