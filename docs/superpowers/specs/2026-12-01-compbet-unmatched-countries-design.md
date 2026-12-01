@@ -46,7 +46,15 @@ tímov sa spárujú samy. Reprezentácie zlyhávajú na slovenských názvoch š
    czech republic, Severné Írsko, Južná Kórea, USA…). Použije sa, len keď
    celý názov tímu (bez značky kategórie ako „19“, „ž.“) je štát; značka
    kategórie ostáva. Pinnacle názvy sa porovnávajú cez rovnakú normalizáciu.
-3. **Poistky bez zmeny**: prahy auto 90 / náskok 10 / čakajúce 70, tolerancia
+3. **Záložka „Názvy“** (doplnené používateľom 2026-12-01): prehľad, ako sú
+   tímy spárované – Pinnacle názov ↔ Niké názov, zoskupené šport → štát →
+   liga. Štát = časť názvu ligy Pinnacle pred „ - “ („Germany - Cup“ →
+   Germany); ligy bez štátu („NHL“, „ITF …“) pod „Medzinárodné / ostatné“.
+   Zdroj: spárované zápasy (auto aj ručne, aj minulé), každá dvojica názvov
+   raz za ligu. Stĺpec „ako“: rovnaký názov / naučený alias (ručne
+   potvrdený) / podobnosť (auto). Filter šport (predvolený futbal) a hľadanie
+   textu. Len na čítanie (mazanie aliasov z webu – neskôr, ak bude treba).
+4. **Poistky bez zmeny**: prahy auto 90 / náskok 10 / čakajúce 70, tolerancia
    času, strop 75 pre rozdielnu kategóriu v názve tímu (Niké „Švédsko 19“ vs
    Pinnacle „Sweden“ → najviac čakajúce, nikdy auto).
 

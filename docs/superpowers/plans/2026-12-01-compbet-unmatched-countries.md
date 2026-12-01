@@ -89,7 +89,54 @@
     - Empty text "Žiadne nespárované zápasy s kandidátom."
 - [ ] **Step 4:** Run `.venv/Scripts/python -m pytest -q`. Everything must pass.
 - [ ] **Step 5:** Commit `feat: unmatched pairings tab and keep aliases when rejecting unpaired rows`.
-- [ ] **Step 6: Live check.**
+- [ ] **Step 6:** Live check moved to Task 3 Step 5 (one rebuild for the whole branch).
+
+### Task 3: "Názvy" tab – how team names are paired
+
+**Files:**
+- Create: `src/compbet/web/names.py`, `src/compbet/web/templates/names.html`
+- Modify: `src/compbet/web/app.py` (route `GET /names`), `src/compbet/web/templates/base.html` (nav link "Názvy" next to Párovanie), `src/compbet/web/templates/matching.html` (link to `/names`)
+- Test: `tests/web/test_names.py`
+
+**Interfaces:**
+- Produces:
+  - `NameRow(country: str, league: str, pin_name: str, sk_name: str, bookmaker: str, how: str)`, where `how` is one of `"rovnaký"`, `"alias"` or `"podobnosť"`.
+  - `team_names(session: Session, sport: str, q: str | None = None) -> list[NameRow]`, sorted by country, league and pin_name. The country `"Medzinárodné / ostatné"` sorts last.
+  - `country_of(league: str) -> str`.
+
+- [ ] **Step 1: Failing tests**
+  - `test_country_of`:
+    - `country_of("Germany - Cup") == "Germany"`;
+    - `country_of("Russia - Junior Hockey League (MHL)") == "Russia"`;
+    - `country_of("NHL") == "Medzinárodné / ostatné"`;
+    - `country_of("ITF Men Madrid - R1") == "Medzinárodné / ostatné"`. Only a prefix without digits and without the words ITF, ATP, WTA, Challenger or International counts as a country.
+  - `test_names_from_paired_events`:
+    - Data: a Niké row "Slovan Bratislava – Spartak Trnava" paired `auto` to the same Pinnacle names, and a `manual` row "Čerepovec – Ak Bars Kazan" confirmed to "Severstal Cherepovets – Ak Bars Kazan" (hockey, alias learned).
+    - Football: both teams have `how == "rovnaký"`.
+    - Hockey: "Čerepovec" ↔ "Severstal Cherepovets" has `how == "alias"`.
+  - `test_names_swapped`: a `manual` row with `swapped=True` maps Niké home to the Pinnacle away team.
+  - `test_names_dedup_and_excludes_unpaired`: two events with the same teams produce one row per team. `pending`, `unmatched` and `rejected` rows contribute nothing.
+  - `test_names_search`: with `q="cherep"` (case-insensitive, matches either name) only the Čerepovec row is returned.
+  - `test_names_page`: `GET /names?sport=hockey` returns 200 and shows "Severstal Cherepovets" and "Čerepovec". An invalid sport value falls back to football.
+- [ ] **Step 2:** Run `.venv/Scripts/python -m pytest tests/web/test_names.py -v`. The new tests must FAIL.
+- [ ] **Step 3: Implement.**
+  - **Data:** take BookmakerEvent rows with `match_status in ("auto", "manual")` and a non-null `event_id`, excluding Pinnacle's own rows, joined to Event and Team. Ignore the time window, so past events count.
+  - **Pairing names:** pair each side, `home_raw` with `away_raw`, against the Event's teams, honouring `swapped`. Deduplicate on (league, pin team id, sk raw name, bookmaker).
+  - **How:**
+    - `"rovnaký"` when raw == team name;
+    - `"alias"` when a TeamAlias exists for (bookmaker, sport, raw) pointing to that team;
+    - otherwise `"podobnosť"`.
+  - **Page:**
+    - sport filter (football, hockey, tennis) plus a text box `q`;
+    - one `<h2>` per country, one `<h3>` per league;
+    - a table with the columns Pinnacle, Niké and ako. Show `ako` as "rovnaký", "naučený" or "podobnosť".
+    - No auto-refresh.
+- [ ] **Step 4:** Run `.venv/Scripts/python -m pytest -q`. Everything must pass.
+- [ ] **Step 5:** Commit `feat: names overview of paired team names by country and league`.
+- [ ] **Step 6: Live check** of the whole branch.
+  - Record the counts query before and after: `docker compose exec -T db psql -U compbet -d compbet -tc "select match_status, count(*) from bookmaker_event be join bookmaker b on b.id=be.bookmaker_id where b.code<>'pinnacle' and start_time>now() group by 1"`.
+  - Rebuild with `docker compose up -d --build app web`.
+  - After about 2 min, check with GET only: `curl -s -o NUL -w "%{http_code} %{time_total}" "http://localhost:8080/matching?view=unmatched"` and the same for `/names?sport=football`. Both must return 200; report the times and the number of listed rows.
   - Record the counts query before and after: `docker compose exec -T db psql -U compbet -d compbet -tc "select match_status, count(*) from bookmaker_event be join bookmaker b on b.id=be.bookmaker_id where b.code<>'pinnacle' and start_time>now() group by 1"`.
   - Rebuild with `docker compose up -d --build app web`.
   - After about 2 min, `curl -s "http://localhost:8080/matching?view=unmatched"` returns 200 (GET only). Report the number of listed rows and the page time (`curl -w "%{time_total}"`).
