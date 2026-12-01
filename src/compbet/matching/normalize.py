@@ -8,7 +8,7 @@ SYNONYMS = {"utd": "united"}
 _INITIALS = re.compile(r"^(?:[a-z]\.)+$")
 
 
-def _fold(name: str) -> str:
+def fold(name: str) -> str:
     decomposed = unicodedata.normalize("NFKD", name.lower())
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
@@ -21,7 +21,7 @@ def split_initials(name: str) -> tuple[list[str], list[str]]:
     """(name tokens without initials, initials) for 'Djokovic N.' style names."""
     tokens: list[str] = []
     initials: list[str] = []
-    for raw in _fold(name).split():
+    for raw in fold(name).split():
         if _INITIALS.match(raw):
             initials.extend(raw.replace(".", ""))
         else:
@@ -67,7 +67,7 @@ def is_category_word(w: str) -> bool:
 def category_tokens(name: str) -> frozenset[str]:
     """Women / reserve / youth markers; differing sets mean different teams."""
     found: set[str] = set()
-    for w in _youth_number(_words(_fold(name))):
+    for w in _youth_number(_words(fold(name))):
         if w in _WOMEN:
             found.add("women")
         elif w in _RESERVE:

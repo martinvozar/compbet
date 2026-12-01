@@ -33,6 +33,8 @@ def test_country_of():
     assert country_of("Russia - Junior Hockey League (MHL)") == "Russia"
     assert country_of("NHL") == OTHER
     assert country_of("ITF Men Madrid - R1") == OTHER
+    assert country_of("UEFA - Champions League") == OTHER
+    assert country_of("Europe - Friendlies") == OTHER
 
 
 def test_names_from_paired_events(session_factory):
@@ -88,6 +90,13 @@ def test_names_search(session_factory):
         rows = team_names(s, "hockey", q="CHEREP")
         assert [r.sk_name for r in rows] == ["Čerepovec"]
         assert len(team_names(s, "hockey")) == 2
+
+
+def test_names_search_diacritic_insensitive(session_factory):
+    with session_factory() as s:
+        seed_names(s)
+        rows = team_names(s, "hockey", q="cerepovec")
+        assert [r.sk_name for r in rows] == ["Čerepovec"]
 
 
 def test_names_page(client, session_factory):

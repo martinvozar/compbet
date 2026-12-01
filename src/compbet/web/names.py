@@ -5,9 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from compbet.db.models import PINNACLE, Bookmaker, BookmakerEvent, Event, Team, TeamAlias
+from compbet.matching.normalize import fold
 
 OTHER = "Medzinárodné / ostatné"
-_NOT_COUNTRY = re.compile(r"\d|\b(ITF|ATP|WTA|Challenger|International)\b", re.IGNORECASE)
+_NOT_COUNTRY = re.compile(r"\d|\b(ITF|ATP|WTA|Challenger|International|FIFA|UEFA|AFC|CAF|CONCACAF|CONMEBOL|OFC|Europe)\b", re.IGNORECASE)
 
 
 @dataclass
@@ -44,7 +45,7 @@ def team_names(session: Session, sport: str, q: str | None = None) -> list[NameR
         (a.bookmaker_id, a.alias): a.team_id
         for a in session.scalars(select(TeamAlias).where(TeamAlias.sport == sport))
     }
-    needle = q.strip().casefold() if q else ""
+    needle = fold(q.strip()) if q else ""
     seen: set[tuple] = set()
     out: list[NameRow] = []
     for be, event, bm in rows:
@@ -57,7 +58,7 @@ def team_names(session: Session, sport: str, q: str | None = None) -> list[NameR
                 continue
             seen.add(key)
             pin = teams.get(team_id, "")
-            if needle and needle not in pin.casefold() and needle not in raw.casefold():
+            if needle and needle not in fold(pin) and needle not in fold(raw):
                 continue
             if raw == pin:
                 how = "rovnaký"

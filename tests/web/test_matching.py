@@ -39,6 +39,15 @@ def test_pending_lists_candidates(client, session_factory):
     assert "<script" not in body
 
 
+def test_pending_shows_candidate_league(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.")
+        league = s.scalars(select(Event.league)).one()
+    assert league
+    # the row header already shows the league once; the candidate line must add a second
+    assert client.get("/matching").text.count(f" · {league}") >= 2
+
+
 def test_confirm_sets_manual(client, session_factory):
     with session_factory() as s:
         be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")

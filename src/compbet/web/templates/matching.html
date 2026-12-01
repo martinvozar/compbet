@@ -17,7 +17,7 @@
   <table>
     {% for c in r.candidates %}
     <tr>
-      <td>{{ c.name }}{% if c.swapped %} <span class="muted">(otočené)</span>{% endif %}<br><span class="muted">{{ c.start|local_time }}</span></td>
+      <td>{{ c.name }}{% if c.swapped %} <span class="muted">(otočené)</span>{% endif %}<br><span class="muted">{{ c.start|local_time }} · {{ c.league }}</span></td>
       <td>{{ (c.score / 100)|pct }}</td>
       <td>
         {% if view in ('pending', 'unmatched') %}
