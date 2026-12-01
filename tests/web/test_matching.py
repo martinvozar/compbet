@@ -109,3 +109,96 @@ def test_past_events_hidden(client, session_factory):
     with session_factory() as s:
         seed_pending(s, home="Slovan BA", away="Spartak T.", start=NOW - timedelta(hours=1))
     assert "Slovan BA" not in client.get("/matching").text
+
+
+def _paired(session_factory, status="auto"):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.", status=status)
+        event_id = s.scalars(select(Event.id)).one()
+        row = s.get(BookmakerEvent, be_id)
+        row.event_id, row.match_confidence = event_id, 0.9
+        s.commit()
+    return be_id
+
+
+def test_unpair_from_detail_returns_to_pending(client, session_factory):
+    from compbet.db.models import Alert, TeamAlias
+    from tests.web.test_alerts import treffers
+    alert_id, be_id = treffers(session_factory)
+    with session_factory() as s:
+        row = s.get(BookmakerEvent, be_id)
+        s.add(TeamAlias(bookmaker_id=row.bookmaker_id, sport=row.sport,
+                        alias=row.home_raw, team_id=1))
+        s.commit()
+    r = client.post(f"/be/{be_id}/reject", data={"next": f"/a/{alert_id}", "mode": "unpair"},
+                    follow_redirects=False)
+    assert r.status_code == 303
+    with session_factory() as s:
+        row = s.get(BookmakerEvent, be_id)
+        assert row.match_status == "pending" and row.event_id is None
+        assert s.scalars(select(TeamAlias)).all() == []
+        assert len(s.scalars(select(Alert)).all()) == 1
+    body = client.get("/matching").text
+    assert f'action="/be/{be_id}/confirm"' in body
+
+
+def test_pending_tab_reject_is_terminal(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+    client.post(f"/be/{be_id}/reject", data={"mode": "reject"})
+    with session_factory() as s:
+        assert s.get(BookmakerEvent, be_id).match_status == "rejected"
+    assert "Slovan BA" not in client.get("/matching").text
+
+
+def test_auto_tab_uses_unpair_pending_tab_uses_reject(client, session_factory):
+    _paired(session_factory)
+    assert 'name="mode" value="unpair"' in client.get("/matching?view=auto").text
+
+
+def test_pending_tab_form_mode_reject(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.")
+    assert 'name="mode" value="reject"' in client.get("/matching").text
+
+
+def test_matching_has_no_auto_refresh(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.")
+    assert 'http-equiv="refresh"' not in client.get("/matching").text
+
+
+def test_confirm_swapped_button_opposite(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+    body = client.get("/matching").text
+    assert "Potvrdiť (otočené)" in body
+    # detected not swapped -> swapped button posts swapped=1
+    assert 'name="swapped" value="1"' in body
+
+
+def test_confirm_errors_slovak(client, session_factory):
+    r = client.post("/be/999/confirm", data={"event_id": 1})
+    assert r.status_code == 400 and "Zápas alebo udalosť neexistuje." in r.text
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        put(s, PINNACLE, [ev("p2", q((X12, 2.0, 3.0, 3.0)), "Kosice", "Zilina",
+                             Sport.HOCKEY, START)], NOW)
+        ensure_canonical_events(s, now=NOW)
+        hockey_id = s.scalars(select(Event.id).where(Event.sport == "hockey")).one()
+    r = client.post(f"/be/{be_id}/confirm", data={"event_id": hockey_id})
+    assert "Iný šport – párovanie nie je možné." in r.text
+
+
+def test_confirm_integrity_error_409(client, session_factory, monkeypatch):
+    from sqlalchemy.exc import IntegrityError
+    import compbet.web.app as webapp
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        event_id = s.scalars(select(Event.id)).one()
+
+    def boom(*a, **k):
+        raise IntegrityError("x", {}, Exception("dup"))
+    monkeypatch.setattr(webapp, "confirm_match", boom)
+    r = client.post(f"/be/{be_id}/confirm", data={"event_id": event_id})
+    assert r.status_code == 409 and "Skúste to znova" in r.text

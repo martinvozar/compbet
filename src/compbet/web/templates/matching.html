@@ -25,6 +25,12 @@
           <input type="hidden" name="next" value="{{ next_url }}">
           <button type="submit" class="btn primary">Potvrdiť</button>
         </form>
+        <form method="post" action="/be/{{ r.be_id }}/confirm">
+          <input type="hidden" name="event_id" value="{{ c.event_id }}">
+          {% if not c.swapped %}<input type="hidden" name="swapped" value="1">{% endif %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <button type="submit" class="btn">Potvrdiť (otočené)</button>
+        </form>
         {% endif %}
       </td>
     </tr>
@@ -35,7 +41,8 @@
   {% endif %}
   <form method="post" action="/be/{{ r.be_id }}/reject">
     <input type="hidden" name="next" value="{{ next_url }}">
-    <button type="submit" class="btn danger">Zamietnuť</button>
+    <input type="hidden" name="mode" value="{{ 'reject' if view == 'pending' else 'unpair' }}">
+    <button type="submit" class="btn danger">{{ 'Zamietnuť' if view == 'pending' else 'Zlé párovanie – zrušiť' }}</button>
   </form>
 </div>
 {% else %}

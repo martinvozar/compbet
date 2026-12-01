@@ -168,3 +168,9 @@ def test_format_alert_link_last():
     text = format_alert(make_edge(), NOW, alert_id=11, web_base_url="http://192.168.1.5:8080")
     assert text.splitlines()[-1] == "http://192.168.1.5:8080/a/11"
     assert "/a/" not in format_alert(make_edge(), NOW, alert_id=11, web_base_url="")
+
+
+def test_format_alert_sharp_suppresses_move_line():
+    edge = make_edge(sharp=PinnacleMove(D("12.41"), D("9.94"), NOW - timedelta(minutes=8)))
+    text = format_alert(edge, NOW)
+    assert "📉" in text and "Pinnacle pohyb pred" not in text

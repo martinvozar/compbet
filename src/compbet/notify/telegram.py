@@ -44,7 +44,7 @@ def format_alert(
         f" | +{pct(edge.edge)}",
     ]
     move = edge.pinnacle_move
-    if move is not None:
+    if move is not None and edge.sharp is None:
         minutes = max(0, int((now - move.at).total_seconds() // 60))
         lines.append(
             f"Pinnacle pohyb pred {minutes} min "

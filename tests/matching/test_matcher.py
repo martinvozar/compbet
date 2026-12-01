@@ -278,3 +278,16 @@ def test_nike_youth_number_matches_pinnacle_u_category(session):
 def test_nike_youth_number_does_not_match_senior_team(session):
     setup(session, [ev("p1", "Lecce", "Cremonese")], [ev("n1", "Lecce 20", "Cremonese 19")])
     assert match_unmatched(session, NIKE_SK, NOW).auto == 0
+
+
+def test_reject_back_to_pending_unpairs_and_rematches(session):
+    setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
+          [ev("n1", "Trnava", "Slovan Bratislava")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    confirm_match(session, n.id, n.event_id)
+    reject_match(session, n.id, back_to_pending=True)
+    n = be(session, "n1")
+    assert n.match_status == "pending" and n.event_id is None
+    assert n.match_confidence is None and n.swapped is False
+    assert session.scalars(select(TeamAlias)).all() == []

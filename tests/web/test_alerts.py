@@ -267,3 +267,13 @@ def test_markets_page(client, session_factory):
     assert r.status_code == 200
     assert "1X2" in r.text and "nad 2,5" in r.text and "nad 3,5" not in r.text
     assert client.get("/e/999/markets").status_code == 404
+
+
+def test_non_http_url_has_no_button(client, session_factory):
+    alert_id, be_id = treffers(session_factory)
+    with session_factory() as s:
+        s.get(BookmakerEvent, be_id).url = "javascript:alert(1)"
+        s.commit()
+    for path in (f"/a/{alert_id}", f"/e/{be_id}/markets"):
+        body = client.get(path).text
+        assert "javascript:" not in body and "Otvoriť na Niké" not in body

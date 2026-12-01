@@ -48,13 +48,14 @@
 {% endif %}
 
 <div class="btns">
-  {% if d.sk_url %}<a class="btn primary" href="{{ d.sk_url }}" target="_blank" rel="noopener">Otvoriť na {{ d.bookmaker }}</a>{% endif %}
+  {% if d.sk_url and d.sk_url.lower().startswith(('http://', 'https://')) %}<a class="btn primary" href="{{ d.sk_url }}" target="_blank" rel="noopener">Otvoriť na {{ d.bookmaker }}</a>{% endif %}
   <a class="btn" href="/e/{{ d.bookmaker_event_id }}/markets">Ostatné trhy</a>
 </div>
 
 {% if not d.pairing_rejected %}
 <form class="danger-zone" method="post" action="/be/{{ d.bookmaker_event_id }}/reject">
   <input type="hidden" name="next" value="/a/{{ d.alert_id }}">
+  <input type="hidden" name="mode" value="unpair">
   <button type="submit" class="btn danger">Zlé párovanie – zrušiť</button>
   <p class="muted">Párovanie sa vráti medzi čakajúce, kurzy ani upozornenia sa nemažú.</p>
 </form>

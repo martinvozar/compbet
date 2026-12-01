@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -152,7 +153,7 @@ def create_app(
             request,
             "matching.html",
             {"active": "matching", "view": view, "rows": rows, "n_pending": n_pending,
-             "n_auto": n_auto, "refresh": 60},
+             "n_auto": n_auto},
         )
 
     @app.get("/stats")
@@ -179,14 +180,25 @@ def create_app(
             try:
                 confirm_match(s, be_id, event_id, swapped == "1")
             except ValueError as exc:
-                raise HTTPException(400, str(exc)) from None
+                if "sport mismatch" in str(exc):
+                    raise HTTPException(400, "Iný šport – párovanie nie je možné.") from None
+                raise HTTPException(400, "Zápas alebo udalosť neexistuje.") from None
+            except IntegrityError:
+                s.rollback()
+                raise HTTPException(
+                    409, "Párovanie sa práve zmenilo. Skúste to znova."
+                ) from None
         return RedirectResponse(safe_next(next), status_code=303)
 
     @app.post("/be/{be_id}/reject")
-    def reject(be_id: int, next: str | None = Form(None)):  # noqa: A002 - form field name
+    def reject(
+        be_id: int,
+        next: str | None = Form(None),  # noqa: A002 - form field name
+        mode: str | None = Form(None),
+    ):
         with session_factory() as s:
             try:
-                reject_match(s, be_id)
+                reject_match(s, be_id, back_to_pending=mode == "unpair")
             except ValueError:
                 raise HTTPException(404) from None
         return RedirectResponse(safe_next(next), status_code=303)
