@@ -18,6 +18,7 @@ from sqlalchemy.types import TypeDecorator
 
 PINNACLE = "pinnacle"
 TIPSPORT_SK = "tipsport_sk"
+NIKE_SK = "nike_sk"
 
 
 class UTCDateTime(TypeDecorator):
