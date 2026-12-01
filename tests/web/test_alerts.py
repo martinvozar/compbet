@@ -150,6 +150,47 @@ def test_detail_started(session_factory):
     assert "Výhoda +" not in r.text
 
 
+def test_detail_edge_gone(client, session_factory):
+    alert_id, _ = treffers(session_factory)
+    with session_factory() as s:  # Niké reacts 18.00 -> 16.00, still fresh
+        put(s, NIKE_SK, [ev("n1", q((X12, 1.10, 8.80, 16.00)))], NOW - 2 * SEC)
+    body = client.get(f"/a/{alert_id}").text
+    assert "Výhoda zanikla" in body
+    assert "Výhoda +" not in body
+
+
+def test_detail_stale_sk(session_factory):
+    alert_id, _ = treffers(session_factory)
+    later = NOW + 2 * MIN
+    with session_factory() as s:  # Pinnacle still fresh, Niké last seen NOW-5 s
+        put(s, PINNACLE, [ev("p1", q(PIN_AFTER))], later - 5 * SEC)
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: later))
+    body = client.get(f"/a/{alert_id}").text
+    assert "Kurzy neaktuálne" in body
+    assert "Výhoda +" not in body and 'class="verdict good"' not in body
+
+
+def test_detail_pinnacle_margin_over_move_cap(client, session_factory):
+    alert_id, _ = treffers(session_factory)
+    with session_factory() as s:  # margin 14.2 % > max_overround_move 12 %
+        put(s, PINNACLE, [ev("p1", q((X12, 1.10, 7.53, 9.94)))], NOW - 30 * SEC)
+    body = client.get(f"/a/{alert_id}").text
+    assert "Referencia Pinnacle nespoľahlivá" in body
+    assert "Výhoda +" not in body
+
+
+def test_detail_muted_high_odds(client, session_factory):
+    with session_factory() as s:
+        seed(s, [ev("p1", q(PIN_BEFORE))], [ev("n1", q(SK_TREFFERS))])
+        (alert,) = make_alerts(s)
+        assert alert.muted
+        alert_id = alert.id
+    body = client.get(f"/a/{alert_id}").text
+    assert "Tiché – kurz nad 10, výhoda pod 10 %" in body
+    assert 'class="verdict amber"' in body
+    assert "Výhoda +" not in body
+
+
 def test_detail_unknown_404(client):
     r = client.get("/a/999")
     assert r.status_code == 404 and "Chyba 404" in r.text

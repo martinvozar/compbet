@@ -17,7 +17,7 @@ from compbet.db.models import (
     OddsChange,
     Team,
 )
-from compbet.detector import PinnacleMove, sharp_move, sk_outcome, sk_unchanged_since
+from compbet.detector import PinnacleMove, evaluate_outcome, fresh_after, sk_outcome
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
 from compbet.fairodds import REQUIRED_OUTCOMES, edge, fair_odds, overround
 from compbet.storage import LatestValue, QuoteKey, latest_quotes
@@ -393,12 +393,16 @@ class AlertDetail:
     live: MarketView | None
     live_edge: float | None
     threshold: float
-    verdict: str  # "rejected" | "started" | "unavailable" | "good" | "gone"
+    # "rejected" | "started" | "unavailable" | "stale" | "unreliable" | "gone" | "muted" | "good"
+    verdict: str
     sharp: PinnacleMove | None
     sharp_minutes: int | None
     sk_unchanged_minutes: int | None
     history: ChartData
     sk_url: str | None
+
+
+_VERDICTS = {"unreliable": "unreliable", "below": "gone", "muted": "muted", "loud": "good"}
 
 
 def alert_detail(
@@ -415,10 +419,11 @@ def alert_detail(
     header = _header(session, sk_be, alert.event_id)
     threshold = settings.threshold_for(Sport(event.sport))
     rejected = sk_be.event_id != alert.event_id or sk_be.match_status not in PAIRED
-    started = event.start_time <= now
+    started = event.start_time <= now or sk_be.start_time <= now  # as the detector
     history = ChartData(start=now - HISTORY, end=now)
 
     live = live_edge = sharp = sharp_minutes = sk_unchanged_minutes = None
+    verdict = "rejected"
     if not rejected:  # never show live numbers of a pairing that no longer holds
         pin_be = _pinnacle_event(session, alert.event_id)
         sk_q = latest_quotes(session, sk_be.id)
@@ -431,27 +436,36 @@ def alert_detail(
         if pin_be is not None:
             history.series["Pinnacle"] = _history(session, pin_be.id, market, outcome,
                                                   history.start, now)
-            sharp = sharp_move(session, pin_be.id, market, outcome, now, settings)
-            if sharp is not None and not sk_unchanged_since(
-                session, sk_be.id, market, sk_out, sharp.at
-            ):
-                sharp = None
+        cutoff = fresh_after(now, settings)
+        if started:
+            verdict = "started"
+        elif pin_be is None or live_edge is None:
+            verdict = "unavailable"
+        elif sk_be.last_seen_at < cutoff or pin_be.last_seen_at < cutoff:
+            verdict = "stale"
+        else:
+            # the detector's own rules: green only when it would alert loudly right now
+            ev = evaluate_outcome(
+                session,
+                sk_be_id=sk_be.id,
+                pin_be_id=pin_be.id,
+                market=market,
+                outcome=outcome,
+                sk_out=sk_out,
+                sk_odds=row.sk_odds,
+                fair=row.fair,
+                pin_overround=live.pin_margin,
+                threshold=threshold,
+                now=now,
+                settings=settings,
+            )
+            verdict = _VERDICTS[ev.status]
+            sharp = ev.sharp
             if sharp is not None:
                 sharp_minutes = _age(now, sharp.at) // 60
                 last_sk = sk_q.get((market.type, market.line, sk_out))
                 if last_sk is not None:
                     sk_unchanged_minutes = _age(now, last_sk[1]) // 60
-
-    if rejected:
-        verdict = "rejected"
-    elif started:
-        verdict = "started"
-    elif live_edge is None:
-        verdict = "unavailable"
-    elif live_edge >= threshold - 1e-9:  # same epsilon as the detector
-        verdict = "good"
-    else:
-        verdict = "gone"
 
     return AlertDetail(
         alert_id=alert.id,

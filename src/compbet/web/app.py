@@ -121,7 +121,9 @@ def create_app(
         return templates.TemplateResponse(
             request,
             "alert_detail.html",
-            {"active": "alerts", "d": detail, "chart": Markup(svg), "now": now, "refresh": 15},
+            {"active": "alerts", "d": detail, "chart": Markup(svg), "now": now, "refresh": 15,
+             "high_odds_cutoff": settings.high_odds_cutoff,
+             "high_odds_edge": settings.high_odds_edge},
         )
 
     @app.get("/e/{be_id}/markets")

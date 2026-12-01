@@ -8,7 +8,7 @@
 <p class="muted">{{ d.header.sport }} · {{ d.header.league }} · {{ d.header.start|local_time }}</p>
 <h1>{{ d.header.home }} – {{ d.header.away }}</h1>
 
-<section class="verdict {{ 'good' if d.verdict == 'good' }}">
+<section class="verdict {{ {'good': 'good', 'muted': 'amber'}.get(d.verdict, '') }}">
   <div>{{ d.market_label }}: <b>{{ d.outcome_label }}</b></div>
   {% if d.verdict == 'rejected' %}
   <div class="big">{{ d.bookmaker }} {{ d.alert_sk_odds|num(2) }}</div>
@@ -18,6 +18,9 @@
   {% if d.verdict == 'good' %}<div class="big">Výhoda +{{ d.live_edge|pct }}</div>
   {% elif d.verdict == 'gone' %}<div class="big">Výhoda zanikla</div>
   {% elif d.verdict == 'unavailable' %}<div class="big">Kurz nedostupný</div>
+  {% elif d.verdict == 'stale' %}<div class="big">Kurzy neaktuálne</div>
+  {% elif d.verdict == 'unreliable' %}<div class="big">Referencia Pinnacle nespoľahlivá</div>
+  {% elif d.verdict == 'muted' %}<div class="big">Tiché – kurz nad {{ '%g' % high_odds_cutoff }}, výhoda pod {{ '%g' % (high_odds_edge * 100) }} %</div>
   {% else %}<div class="big">Bez odporúčania</div>{% endif %}
   <div>{{ d.bookmaker }} {{ m.odds(row.sk_odds) }} · férový {{ m.opt_num(row.fair) }}{% if row.edge is not none and d.verdict != 'good' %} · aktuálne {{ m.opt_pct(row.edge, true) }}{% endif %}</div>
   <div class="muted">Pri upozornení: {{ d.alert_sk_odds|num(2) }} / férový {{ d.alert_fair_odds|num(2) }} (+{{ d.alert_edge|pct }})</div>
