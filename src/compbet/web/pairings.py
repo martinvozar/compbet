@@ -20,6 +20,8 @@ class PairingCandidate:
     score: float  # 0-100
     swapped: bool
     league: str
+    home: str = ""  # Pinnacle home team
+    away: str = ""  # Pinnacle away team
 
 
 @dataclass
@@ -72,6 +74,7 @@ def _with_candidates(session: Session, rows: list[tuple]) -> list[PairingRow]:
             PairingCandidate(
                 e.id, f"{names[e.home_team_id]} – {names[e.away_team_id]}",
                 e.start_time, score, swapped, e.league,
+                names[e.home_team_id], names[e.away_team_id],
             )
             for e, score, swapped in found[be.id]
         ])
@@ -117,6 +120,7 @@ def auto_pairings(session: Session, now: datetime, limit: int = 300) -> list[Pai
             cands.append(PairingCandidate(
                 e.id, f"{names[e.home_team_id]} – {names[e.away_team_id]}", e.start_time,
                 (be.match_confidence or 0.0) * 100, be.swapped, e.league,
+                names[e.home_team_id], names[e.away_team_id],
             ))
         out.append(_row(be, bm, cands))
     return out
