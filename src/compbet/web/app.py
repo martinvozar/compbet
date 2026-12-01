@@ -13,8 +13,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from compbet import fmt
 from compbet.config import Settings
 from compbet.db.session import make_engine, make_session_factory
-from compbet.matching.matcher import reject_match
-from compbet.web import chart, queries
+from compbet.matching.matcher import confirm_match, reject_match
+from compbet.web import chart, pairings, queries
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 SPORTS = (("football", "futbal"), ("hockey", "hokej"), ("tennis", "tenis"))
@@ -138,6 +138,35 @@ def create_app(
             "markets.html",
             {"active": "alerts", "p": page, "now": now, "refresh": 15},
         )
+
+    @app.get("/matching")
+    def matching(request: Request, view: str = "pending"):
+        now = clock()
+        view = "auto" if view == "auto" else "pending"
+        with session_factory() as s:
+            n_pending, n_auto = pairings.counts(s, now)
+            fetch = pairings.auto_pairings if view == "auto" else pairings.pending_pairings
+            rows = fetch(s, now)
+        return templates.TemplateResponse(
+            request,
+            "matching.html",
+            {"active": "matching", "view": view, "rows": rows, "n_pending": n_pending,
+             "n_auto": n_auto, "refresh": 60},
+        )
+
+    @app.post("/be/{be_id}/confirm")
+    def confirm(
+        be_id: int,
+        event_id: int = Form(...),
+        swapped: str | None = Form(None),
+        next: str | None = Form(None),  # noqa: A002 - form field name
+    ):
+        with session_factory() as s:
+            try:
+                confirm_match(s, be_id, event_id, swapped == "1")
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from None
+        return RedirectResponse(safe_next(next), status_code=303)
 
     @app.post("/be/{be_id}/reject")
     def reject(be_id: int, next: str | None = Form(None)):  # noqa: A002 - form field name

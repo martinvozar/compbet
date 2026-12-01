@@ -1,0 +1,111 @@
+from datetime import timedelta
+
+from sqlalchemy import select
+
+from compbet.db.models import NIKE_SK, PINNACLE, BookmakerEvent, Event, ensure_bookmaker
+from compbet.domain import Sport
+from compbet.matching.matcher import ensure_canonical_events
+from tests.web.conftest import NOW
+from tests.web.test_alerts import X12, be, ev, put, q
+
+START = NOW + timedelta(hours=5)
+ODDS = q((X12, 2.20, 3.40, 3.30))
+
+
+def seed_pending(s, *, sport=Sport.FOOTBALL, start=START, home="Slovan Bratislava",
+                 away="Spartak Trnava", ext="n1", status="pending"):
+    put(s, PINNACLE, [ev("p1", ODDS, "Slovan Bratislava", "Spartak Trnava", sport, start)], NOW)
+    ensure_canonical_events(s, now=NOW)
+    ensure_bookmaker(s, NIKE_SK, "Niké")
+    put(s, NIKE_SK, [ev(ext, ODDS, home, away, sport, start)], NOW)
+    row = be(s, ext)
+    row.match_status = status
+    s.commit()
+    return row.id
+
+
+def test_pending_lists_candidates(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        event_id = s.scalars(select(Event.id)).one()
+    body = client.get("/matching").text
+    assert "Slovan BA" in body and "Spartak T." in body
+    assert "Slovan Bratislava – Spartak Trnava" in body
+    assert "%" in body
+    assert f'action="/be/{be_id}/confirm"' in body
+    assert f'name="event_id" value="{event_id}"' in body
+    assert f'action="/be/{be_id}/reject"' in body
+    assert "<script" not in body
+
+
+def test_confirm_sets_manual(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        event_id = s.scalars(select(Event.id)).one()
+    r = client.post(f"/be/{be_id}/confirm", data={"event_id": event_id, "next": "/matching"},
+                    follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/matching"
+    with session_factory() as s:
+        row = s.get(BookmakerEvent, be_id)
+        assert row.match_status == "manual" and row.event_id == event_id and not row.swapped
+    assert "Slovan BA" not in client.get("/matching").text
+
+
+def test_confirm_swapped_flag(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        event_id = s.scalars(select(Event.id)).one()
+    client.post(f"/be/{be_id}/confirm", data={"event_id": event_id, "swapped": "1"})
+    with session_factory() as s:
+        assert s.get(BookmakerEvent, be_id).swapped
+
+
+def test_confirm_sport_mismatch_400(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        put(s, PINNACLE, [ev("p2", q((X12, 2.0, 3.0, 3.0)), "Kosice", "Zilina",
+                             Sport.HOCKEY, START)], NOW)
+        ensure_canonical_events(s, now=NOW)
+        hockey_id = s.scalars(select(Event.id).where(Event.sport == "hockey")).one()
+    r = client.post(f"/be/{be_id}/confirm", data={"event_id": hockey_id})
+    assert r.status_code == 400 and "Chyba 400" in r.text
+    with session_factory() as s:
+        assert s.get(BookmakerEvent, be_id).match_status == "pending"
+
+
+def test_confirm_unknown_and_bad_next(client, session_factory):
+    with session_factory() as s:
+        be_id = seed_pending(s, home="Slovan BA", away="Spartak T.")
+        event_id = s.scalars(select(Event.id)).one()
+    assert client.post("/be/999/confirm", data={"event_id": event_id}).status_code == 400
+    r = client.post(f"/be/{be_id}/confirm", data={"event_id": event_id, "next": "//evil.example"},
+                    follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/matching"
+
+
+def test_auto_view_lists_low_confidence_first(client, session_factory):
+    with session_factory() as s:
+        a = seed_pending(s, ext="n1", status="auto", home="Slovan BA", away="Spartak T.")
+        put(s, NIKE_SK, [ev("n2", ODDS, "Slovan Bratislava", "Spartak Trnava", start=START)], NOW)
+        b = be(s, "n2")
+        event_id = s.scalars(select(Event.id)).one()
+        for row, conf in ((s.get(BookmakerEvent, a), 0.91), (b, 1.0)):
+            row.match_status, row.match_confidence, row.event_id = "auto", conf, event_id
+        s.commit()
+    body = client.get("/matching?view=auto").text
+    assert body.index("<b>Slovan BA") < body.index("<b>Slovan Bratislava")
+    assert f'action="/be/{a}/reject"' in body
+    assert "91,0 %" in body
+
+
+def test_tab_counts(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.")
+    body = client.get("/matching").text
+    assert "Čakajúce (1)" in body and "Automatické (0)" in body
+
+
+def test_past_events_hidden(client, session_factory):
+    with session_factory() as s:
+        seed_pending(s, home="Slovan BA", away="Spartak T.", start=NOW - timedelta(hours=1))
+    assert "Slovan BA" not in client.get("/matching").text

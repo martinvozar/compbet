@@ -1,0 +1,116 @@
+from dataclasses import dataclass, field
+from datetime import datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from compbet.db.models import PINNACLE, Bookmaker, BookmakerEvent, Event, Team
+from compbet.matching.matcher import candidates
+
+TOP_CANDIDATES = 3
+
+
+@dataclass
+class PairingCandidate:
+    event_id: int
+    name: str  # "Home – Away"
+    start: datetime
+    score: float  # 0-100
+    swapped: bool
+
+
+@dataclass
+class PairingRow:
+    be_id: int
+    bookmaker: str
+    sport: str
+    league: str
+    home: str
+    away: str
+    start: datetime
+    confidence: float | None
+    candidates: list[PairingCandidate] = field(default_factory=list)
+
+
+def _team_names(session: Session, events: list[Event]) -> dict[int, str]:
+    ids = {e.home_team_id for e in events} | {e.away_team_id for e in events}
+    if not ids:
+        return {}
+    return dict(session.execute(select(Team.id, Team.name).where(Team.id.in_(ids))).all())
+
+
+def _rows(session: Session, status: str, now: datetime, limit: int, order) -> list[tuple]:
+    return session.execute(
+        select(BookmakerEvent, Bookmaker.name)
+        .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
+        .where(BookmakerEvent.match_status == status,
+            BookmakerEvent.start_time >= now,
+            Bookmaker.code != PINNACLE,  # Pinnacle's own rows are canonical, not pairings
+        )
+        .order_by(*order)
+        .limit(limit)
+    ).all()
+
+
+def _row(be: BookmakerEvent, bookmaker: str, cands: list[PairingCandidate]) -> PairingRow:
+    return PairingRow(
+        be.id, bookmaker, be.sport, be.league_raw, be.home_raw, be.away_raw,
+        be.start_time, be.match_confidence, cands,
+    )
+
+
+def pending_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:
+    rows = _rows(session, "pending", now, limit, (BookmakerEvent.start_time, BookmakerEvent.id))
+    found = {be.id: candidates(session, be.id, limit=TOP_CANDIDATES) for be, _ in rows}
+    names = _team_names(session, [e for c in found.values() for e, _s, _w in c])
+    return [
+        _row(be, bm, [
+            PairingCandidate(
+                e.id, f"{names[e.home_team_id]} – {names[e.away_team_id]}",
+                e.start_time, score, swapped,
+            )
+            for e, score, swapped in found[be.id]
+        ])
+        for be, bm in rows
+    ]
+
+
+def auto_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:
+    rows = _rows(
+        session, "auto", now, limit,
+        (BookmakerEvent.match_confidence, BookmakerEvent.start_time, BookmakerEvent.id),
+    )
+    events = {
+        e.id: e
+        for e in session.scalars(
+            select(Event).where(Event.id.in_({be.event_id for be, _ in rows if be.event_id}))
+        )
+    }
+    names = _team_names(session, list(events.values()))
+    out = []
+    for be, bm in rows:
+        e = events.get(be.event_id)
+        cands = []
+        if e is not None:
+            cands.append(PairingCandidate(
+                e.id, f"{names[e.home_team_id]} – {names[e.away_team_id]}", e.start_time,
+                (be.match_confidence or 0.0) * 100, be.swapped,
+            ))
+        out.append(_row(be, bm, cands))
+    return out
+
+
+def counts(session: Session, now: datetime) -> tuple[int, int]:
+    def n(status: str) -> int:
+        return session.scalar(
+            select(func.count())
+            .select_from(BookmakerEvent)
+            .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
+            .where(
+                BookmakerEvent.match_status == status,
+                BookmakerEvent.start_time >= now,
+                Bookmaker.code != PINNACLE,
+            )
+        ) or 0
+
+    return n("pending"), n("auto")
