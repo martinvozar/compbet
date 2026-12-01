@@ -62,6 +62,11 @@ do nej zapisujú:
 
 ```
 docker compose stop app backup
-docker compose exec -T db pg_restore -U compbet -d compbet --clean --if-exists < backups/compbet-RRRRMMDD.dump
+docker compose cp backups/compbet-RRRRMMDD.dump db:/tmp/restore.dump
+docker compose exec db pg_restore -U compbet -d compbet --clean --if-exists /tmp/restore.dump
+docker compose exec db rm /tmp/restore.dump
 docker compose start app backup
 ```
+
+Tento postup funguje v každom shelli (PowerShell, cmd aj Git Bash). V PowerShelli
+nepoužívaj presmerovanie `<` ani `Get-Content` - poškodili by binárny dump.
