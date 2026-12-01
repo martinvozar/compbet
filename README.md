@@ -15,7 +15,9 @@ a posiela upozornenia cez Telegram, keď slovenský bookmaker zaostáva za Pinna
    - Bez nich sa upozornenia ukladajú do databázy, ale neodosielajú sa.
 3. Voliteľne `EDGE_THRESHOLD` (predvolene `0.03` = 3 % výhoda) v `.env`.
 
-`DATABASE_URL` v `.env` slúži pre lokálny beh; v Dockeri ho `docker-compose.yml`
+`DATABASE_URL` v `.env` slúži pre lokálny beh (použi `127.0.0.1`, nie `localhost` - port
+databázy je publikovaný iba na IPv4 loopback a `localhost` sa na Windows rieši cez IPv6, čo spôsobí
+výrazné oneskorenie pripojenia); v Dockeri ho `docker-compose.yml`
 prepíše na hostiteľa `db`.
 
 ## Spustenie
@@ -42,15 +44,24 @@ docker compose exec app python -m compbet.cli reject <bookmaker_event_id>
 
 ## Zálohy
 
-Služba `backup` robí raz denne `pg_dump -Fc` do `./backups/compbet-RRRRMMDD.dump`
-a maže súbory staršie ako 14 dní. Jednorazová záloha:
+Služba `backup` spraví prvú zálohu pri štarte kontajnera a potom každých 24 hodín
+`pg_dump -Fc` do `./backups/compbet-RRRRMMDD.dump`; súbory staršie ako 14 dní maže.
+Neúspešný dump sa zopakuje až 3-krát s odstupom 60 s. Jednorazová záloha:
 
 ```
-docker compose exec backup /backup.sh --once
+docker compose exec backup bash /backup.sh --once
 ```
 
-Obnova (do bežiacej databázy):
+V Git Bash môže byť potrebné pridať `MSYS_NO_PATHCONV=1` pred príkaz
+(inak Git Bash prepíše cestu `/backup.sh`).
+
+### Obnova zo zálohy
+
+VAROVANIE: obnova prepíše aktuálne dáta v databáze. Najprv zastav služby, ktoré
+do nej zapisujú:
 
 ```
+docker compose stop app backup
 docker compose exec -T db pg_restore -U compbet -d compbet --clean --if-exists < backups/compbet-RRRRMMDD.dump
+docker compose start app backup
 ```
