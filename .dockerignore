@@ -1,0 +1,13 @@
+.venv
+.git
+.gitattributes
+.gitignore
+backups
+.superpowers
+.worktrees
+.env
+tests
+docs
+__pycache__
+*.pyc
+.pytest_cache

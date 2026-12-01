@@ -1,0 +1,313 @@
+{
+ "items": [
+  {
+   "itemId": 164,
+   "parentId": 0,
+   "boxId": "bi-1-null-null",
+   "slug": "/futbal",
+   "label": "Futbal",
+   "layout": "futbal",
+   "sportId": 1,
+   "top": false,
+   "items": [
+    {
+     "itemId": 9064,
+     "parentId": 164,
+     "boxId": "bi-1-809-30",
+     "slug": "/futbal/slovensko/nike-liga",
+     "label": "Niké liga",
+     "allowMarketCombinations": false,
+     "statisticsId": 92,
+     "sportId": 1,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    },
+    {
+     "itemId": 17535,
+     "parentId": 164,
+     "boxId": "bi-1-97-953",
+     "slug": "/futbal/liga-majstrov/liga-majstrov",
+     "label": "Liga majstrov",
+     "allowMarketCombinations": false,
+     "statisticsId": 151665,
+     "sportId": 1,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    },
+    {
+     "itemId": 17536,
+     "parentId": 164,
+     "boxId": "bi-1-98-3851",
+     "slug": "/futbal/europska-liga/europska-liga",
+     "label": "Európska liga",
+     "allowMarketCombinations": false,
+     "statisticsId": 151681,
+     "sportId": 1,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    },
+    {
+     "itemId": 19839,
+     "parentId": 164,
+     "boxId": "bi-1-443-22633",
+     "slug": "/futbal/europska-konferencna-liga/konferencna-liga",
+     "label": "Konferenčná liga",
+     "allowMarketCombinations": false,
+     "statisticsId": 151677,
+     "sportId": 1,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    }
+   ]
+  },
+  {
+   "itemId": 415,
+   "parentId": 0,
+   "boxId": "bi-3-null-null",
+   "slug": "/hokej",
+   "label": "Hokej",
+   "layout": "hokej",
+   "sportId": 3,
+   "top": false,
+   "items": [
+    {
+     "itemId": 15599,
+     "parentId": 415,
+     "boxId": "bi-3-292-400",
+     "slug": "/hokej/ms-20/ms-20-cesko",
+     "label": "MS 20  Kanada",
+     "allowMarketCombinations": false,
+     "statisticsId": 11959,
+     "sportId": 3,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    },
+    {
+     "itemId": 22767,
+     "parentId": 415,
+     "boxId": "bi-3-292-400",
+     "slug": "/hokej/ms-20/ms-20-kanada",
+     "label": "MS 20 Kanada",
+     "allowMarketCombinations": false,
+     "statisticsId": 11959,
+     "sportId": 3,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    },
+    {
+     "itemId": 22775,
+     "parentId": 415,
+     "boxId": "bi-3-293-347",
+     "slug": "/hokej/spengler-cup/spengler-cup-davos",
+     "label": "Spengler Cup Davos",
+     "allowMarketCombinations": false,
+     "statisticsId": 14348,
+     "sportId": 3,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    },
+    {
+     "itemId": 15169,
+     "parentId": 415,
+     "boxId": "bi-3-318-11",
+     "slug": "/hokej/nhl/nhl",
+     "label": "NHL ",
+     "tournamentNote": "Rozšírená ponuka LIVE",
+     "allowMarketCombinations": false,
+     "statisticsId": 142,
+     "sportId": 3,
+     "top": false,
+     "allowedBetBuilderPrematch": true,
+     "allowedBetBuilderLive": true,
+     "items": []
+    }
+   ]
+  },
+  {
+   "itemId": 604,
+   "parentId": 0,
+   "boxId": "bi-7-null-null",
+   "slug": "/tenis",
+   "label": "Tenis",
+   "layout": "tenis",
+   "sportId": 7,
+   "top": false,
+   "items": [
+    {
+     "itemId": 620,
+     "parentId": 604,
+     "boxId": "bi-7-21-null",
+     "slug": "/tenis/wta",
+     "label": "WTA",
+     "sportId": 7,
+     "top": false,
+     "items": [
+      {
+       "itemId": 20766,
+       "parentId": 620,
+       "boxId": "bi-7-21-23531",
+       "slug": "/tenis/wta/wta-angers",
+       "label": "WTA Angers",
+       "tournamentNote": "tvrdý povrch, WTA 125",
+       "allowMarketCombinations": false,
+       "statisticsId": 198052,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": true,
+       "allowedBetBuilderLive": true,
+       "items": []
+      },
+      {
+       "itemId": 28234,
+       "parentId": 620,
+       "boxId": "bi-7-21-29888",
+       "slug": "/tenis/wta/wta-quito",
+       "label": "WTA Quito",
+       "tournamentNote": "antuka, WTA 125",
+       "allowMarketCombinations": false,
+       "statisticsId": 198060,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": true,
+       "allowedBetBuilderLive": true,
+       "items": []
+      }
+     ]
+    },
+    {
+     "itemId": 607,
+     "parentId": 604,
+     "boxId": "bi-7-1298-null",
+     "slug": "/tenis/challenger",
+     "label": "Challenger",
+     "sportId": 7,
+     "top": false,
+     "items": [
+      {
+       "itemId": 5224,
+       "parentId": 607,
+       "boxId": "bi-7-1298-173",
+       "slug": "/tenis/challenger/challenger-bogota",
+       "label": "Challenger Bogota",
+       "tournamentNote": "antuka, Challenger 75",
+       "allowMarketCombinations": false,
+       "statisticsId": 195526,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": false,
+       "allowedBetBuilderLive": false,
+       "items": []
+      },
+      {
+       "itemId": 5226,
+       "parentId": 607,
+       "boxId": "bi-7-1298-7941",
+       "slug": "/tenis/challenger/challenger-bogota-stvorhra",
+       "label": "Challenger Bogota - štvorhra",
+       "tournamentNote": "antuka",
+       "allowMarketCombinations": false,
+       "statisticsId": 195528,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": false,
+       "allowedBetBuilderLive": false,
+       "items": []
+      }
+     ]
+    },
+    {
+     "itemId": 611,
+     "parentId": 604,
+     "boxId": "bi-7-95-null",
+     "slug": "/tenis/itf-muzi",
+     "label": "ITF muži",
+     "sportId": 7,
+     "top": false,
+     "items": [
+      {
+       "itemId": 5762,
+       "parentId": 611,
+       "boxId": "bi-7-95-5673",
+       "slug": "/tenis/itf-muzi/itf-muzi-antalya",
+       "label": "ITF muži Antalya",
+       "tournamentNote": "antuka",
+       "allowMarketCombinations": false,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": false,
+       "allowedBetBuilderLive": false,
+       "items": []
+      },
+      {
+       "itemId": 5763,
+       "parentId": 611,
+       "boxId": "bi-7-95-14600",
+       "slug": "/tenis/itf-muzi/itf-muzi-antalya-kvalifikacia",
+       "label": "ITF muži Antalya - kvalifikácia",
+       "tournamentNote": "antuka",
+       "allowMarketCombinations": false,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": false,
+       "allowedBetBuilderLive": false,
+       "items": []
+      }
+     ]
+    },
+    {
+     "itemId": 614,
+     "parentId": 604,
+     "boxId": "bi-7-26-null",
+     "slug": "/tenis/itf-zeny",
+     "label": "ITF ženy",
+     "sportId": 7,
+     "top": false,
+     "items": [
+      {
+       "itemId": 6825,
+       "parentId": 614,
+       "boxId": "bi-7-26-5730",
+       "slug": "/tenis/itf-zeny/itf-zeny-antalya",
+       "label": "ITF ženy Antalya",
+       "tournamentNote": "antuka",
+       "allowMarketCombinations": false,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": false,
+       "allowedBetBuilderLive": false,
+       "items": []
+      },
+      {
+       "itemId": 6826,
+       "parentId": 614,
+       "boxId": "bi-7-26-14567",
+       "slug": "/tenis/itf-zeny/itf-zeny-antalya-kvalifikacia",
+       "label": "ITF ženy Antalya - kvalifikácia",
+       "tournamentNote": "antuka",
+       "allowMarketCombinations": false,
+       "sportId": 7,
+       "top": false,
+       "allowedBetBuilderPrematch": false,
+       "allowedBetBuilderLive": false,
+       "items": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

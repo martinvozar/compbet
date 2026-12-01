@@ -1,0 +1,450 @@
+{
+ "boxes": [
+  {
+   "boxId": "bi-7-1298-173",
+   "sportId": "7",
+   "name": "Challenger Bogota",
+   "sportEventIds": [
+    "1020505780"
+   ]
+  },
+  {
+   "boxId": "bi-7-1298-29802",
+   "sportId": "7",
+   "name": "Challenger Soma Bay",
+   "sportEventIds": [
+    "1020560940"
+   ]
+  },
+  {
+   "boxId": "bi-7-95-31183",
+   "sportId": "7",
+   "name": "ITF muži Monastir - štvorhra",
+   "sportEventIds": [
+    "1020561366",
+    "1020564310",
+    "1020564312"
+   ]
+  }
+ ],
+ "bets": [
+  {
+   "betId": "1000514159233",
+   "marketId": "367",
+   "sportEventId": "1020564310",
+   "header": "Víťaz zápasu",
+   "headerDetail": "Víťaz zápasu",
+   "headerFull": "Víťaz zápasu",
+   "betNumber": "1000514159233",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 3.61,
+   "participantOrder": "Jamji A./Shah K.S. - Echeverria J./Lagutin P.",
+   "expirationTime": "2026-12-01T15:30:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 3.61,
+      "enabled": true,
+      "locked": false,
+      "flags": [],
+      "selected": false,
+      "type": "selection",
+      "name": "Jamji A./Shah K.S."
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": true,
+      "tip": "50",
+      "odds": 1.21,
+      "enabled": true,
+      "locked": false,
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "selection",
+      "name": "Echeverria J./Lagutin P."
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "section": "Prematch",
+   "bettingState": "RUNNING",
+   "result": {
+    "homeScore": "",
+    "awayScore": "",
+    "scoreToShow": ""
+   },
+   "participants": [
+    "Jamji A./Shah K.S.",
+    "Echeverria J./Lagutin P."
+   ],
+   "tournamentNote": "tvrdý povrch",
+   "sportId": "7",
+   "betParams": []
+  },
+  {
+   "betId": "1000514287689",
+   "marketId": "367",
+   "sportEventId": "1020561366",
+   "header": "Víťaz zápasu",
+   "headerDetail": "Víťaz zápasu",
+   "headerFull": "Víťaz zápasu",
+   "betNumber": "1000514287689",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 1.06,
+   "participantOrder": "de Carvalho V./Tepmahc N. - Huggins S./Pimenta J.",
+   "expirationTime": "2026-12-01T12:30:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 1.06,
+      "enabled": true,
+      "locked": false,
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "selection",
+      "name": "de Carvalho V./Tepmahc N."
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": true,
+      "tip": "50",
+      "odds": 6.7,
+      "enabled": true,
+      "locked": false,
+      "flags": [],
+      "selected": false,
+      "type": "selection",
+      "name": "Huggins S./Pimenta J."
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "section": "Prematch",
+   "bettingState": "RUNNING",
+   "result": {
+    "homeScore": "",
+    "awayScore": "",
+    "scoreToShow": ""
+   },
+   "participants": [
+    "de Carvalho V./Tepmahc N.",
+    "Huggins S./Pimenta J."
+   ],
+   "tournamentNote": "tvrdý povrch",
+   "sportId": "7",
+   "betParams": []
+  },
+  {
+   "betId": "1000514484495",
+   "marketId": "367",
+   "sportEventId": "1020564312",
+   "header": "Víťaz zápasu",
+   "headerDetail": "Víťaz zápasu",
+   "headerFull": "Víťaz zápasu",
+   "betNumber": "1000514484495",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 1,
+   "participantOrder": "Omarkhanov A./Rahmani K. - Custodio Wagner D./Lewis-Kelly A.",
+   "expirationTime": "2026-12-01T12:30:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 1,
+      "enabled": false,
+      "locked": true,
+      "flags": [],
+      "selected": false,
+      "type": "selection",
+      "name": "Omarkhanov A./Rahmani K."
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": true,
+      "tip": "50",
+      "odds": 10.4,
+      "enabled": true,
+      "locked": false,
+      "flags": [],
+      "selected": false,
+      "type": "selection",
+      "name": "Custodio Wagner D./Lewis-Kelly A."
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "section": "Prematch",
+   "bettingState": "RUNNING",
+   "result": {
+    "homeScore": "",
+    "awayScore": "",
+    "scoreToShow": ""
+   },
+   "participants": [
+    "Omarkhanov A./Rahmani K.",
+    "Custodio Wagner D./Lewis-Kelly A."
+   ],
+   "tournamentNote": "tvrdý povrch",
+   "sportId": "7",
+   "betParams": []
+  },
+  {
+   "betId": "966682597",
+   "marketId": "367",
+   "sportEventId": "1020505780",
+   "header": "Víťaz zápasu",
+   "headerDetail": "Víťaz zápasu",
+   "headerFull": "Víťaz zápasu",
+   "betNumber": "343810",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 2.7,
+   "participantOrder": "Nikles J. - Kozlov S.",
+   "expirationTime": "2026-12-01T16:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 2.7,
+      "enabled": true,
+      "locked": false,
+      "flags": [],
+      "selected": false,
+      "type": "selection",
+      "name": "Nikles J."
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": true,
+      "tip": "50",
+      "odds": 1.4,
+      "enabled": true,
+      "locked": false,
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "selection",
+      "name": "Kozlov S."
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "section": "Prematch",
+   "bettingState": "RUNNING",
+   "result": {
+    "homeScore": "",
+    "awayScore": "",
+    "scoreToShow": ""
+   },
+   "participants": [
+    "Nikles J.",
+    "Kozlov S."
+   ],
+   "tournamentNote": "antuka, Challenger 75",
+   "sportId": "7",
+   "betParams": []
+  },
+  {
+   "betId": "967160980",
+   "marketId": "367",
+   "sportEventId": "1020560940",
+   "header": "Víťaz zápasu",
+   "headerDetail": "Víťaz zápasu",
+   "headerFull": "Víťaz zápasu",
+   "betNumber": "12758",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 1.29,
+   "participantOrder": "Hussey G. - Marek W.",
+   "expirationTime": "2026-12-01T11:10:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 1.29,
+      "enabled": true,
+      "locked": false,
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "selection",
+      "name": "Hussey G."
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": true,
+      "tip": "50",
+      "odds": 3.3,
+      "enabled": true,
+      "locked": false,
+      "flags": [],
+      "selected": false,
+      "type": "selection",
+      "name": "Marek W."
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "section": "Prematch",
+   "bettingState": "RUNNING",
+   "result": {
+    "homeScore": "",
+    "awayScore": "",
+    "scoreToShow": ""
+   },
+   "participants": [
+    "Hussey G.",
+    "Marek W."
+   ],
+   "tournamentNote": "tvrdý povrch, Challenger 50",
+   "sportId": "7",
+   "betParams": []
+  }
+ ],
+ "markets": [
+  {
+   "marketId": "367",
+   "name": "Víťaz zápasu"
+  }
+ ],
+ "sportEvents": [
+  {
+   "tournamentId": "29802",
+   "sportEventId": "1020560940",
+   "betCount": 39,
+   "statisticsId": "77361804",
+   "sportId": "7",
+   "isLive": false,
+   "participants": [
+    "Hussey G.",
+    "Marek W."
+   ],
+   "expiration": "2026-12-01T11:10:00+01:00",
+   "sportName": "Tenis",
+   "tournamentName": "Challenger Soma Bay",
+   "matchHeaders": [
+    "Hussey G.",
+    "Marek W."
+   ],
+   "externalReference": "1020560940",
+   "matchTemplate": "H2H"
+  },
+  {
+   "tournamentId": "31183",
+   "sportEventId": "1020564312",
+   "betCount": 1,
+   "sportId": "7",
+   "isLive": false,
+   "participants": [
+    "Omarkhanov A./Rahmani K.",
+    "Custodio Wagner D./Lewis-Kelly A."
+   ],
+   "expiration": "2026-12-01T12:30:00+01:00",
+   "sportName": "Tenis",
+   "tournamentName": "ITF muži Monastir - štvorhra",
+   "matchHeaders": [
+    "Omarkhanov A./Rahmani K.",
+    "Custodio Wagner D./Lewis-Kelly A."
+   ],
+   "externalReference": "1020564312",
+   "matchTemplate": "H2H"
+  },
+  {
+   "tournamentId": "31183",
+   "sportEventId": "1020561366",
+   "betCount": 1,
+   "sportId": "7",
+   "isLive": false,
+   "participants": [
+    "de Carvalho V./Tepmahc N.",
+    "Huggins S./Pimenta J."
+   ],
+   "expiration": "2026-12-01T12:30:00+01:00",
+   "sportName": "Tenis",
+   "tournamentName": "ITF muži Monastir - štvorhra",
+   "matchHeaders": [
+    "de Carvalho V./Tepmahc N.",
+    "Huggins S./Pimenta J."
+   ],
+   "externalReference": "1020561366",
+   "matchTemplate": "H2H"
+  },
+  {
+   "tournamentId": "31183",
+   "sportEventId": "1020564310",
+   "betCount": 1,
+   "sportId": "7",
+   "isLive": false,
+   "participants": [
+    "Jamji A./Shah K.S.",
+    "Echeverria J./Lagutin P."
+   ],
+   "expiration": "2026-12-01T15:30:00+01:00",
+   "sportName": "Tenis",
+   "tournamentName": "ITF muži Monastir - štvorhra",
+   "matchHeaders": [
+    "Jamji A./Shah K.S.",
+    "Echeverria J./Lagutin P."
+   ],
+   "externalReference": "1020564310",
+   "matchTemplate": "H2H"
+  },
+  {
+   "tournamentId": "173",
+   "sportEventId": "1020505780",
+   "betCount": 39,
+   "statisticsId": "77286030",
+   "sportId": "7",
+   "isLive": false,
+   "participants": [
+    "Nikles J.",
+    "Kozlov S."
+   ],
+   "expiration": "2026-12-01T16:00:00+01:00",
+   "sportName": "Tenis",
+   "tournamentName": "Challenger Bogota",
+   "matchHeaders": [
+    "Nikles J.",
+    "Kozlov S."
+   ],
+   "externalReference": "1020505780",
+   "matchTemplate": "H2H"
+  }
+ ]
+}

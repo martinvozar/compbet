@@ -1,0 +1,328 @@
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from itertools import permutations
+
+from rapidfuzz import fuzz
+from sqlalchemy import select
+from sqlalchemy.orm import Session, aliased
+
+from compbet.db.models import (
+    PINNACLE,
+    Bookmaker,
+    BookmakerEvent,
+    Event,
+    Team,
+    TeamAlias,
+)
+from compbet.domain import Sport
+from compbet.matching.normalize import category_tokens, is_category_word, normalize_name, split_initials
+
+AUTO_MIN = 90.0
+AUTO_MARGIN = 10.0
+PENDING_MIN = 70.0
+# Subset names ("Trnava" vs "Spartak Trnava") may reach "pending" but never "auto".
+SUBSET_FACTOR = 0.8
+# Women / reserve / youth variants of a team may be pending at most, never auto.
+CATEGORY_CAP = 75.0
+
+
+@dataclass
+class MatchStats:
+    auto: int = 0
+    pending: int = 0
+    unmatched: int = 0
+
+
+def _tolerance(sport: str) -> timedelta:
+    return timedelta(hours=6) if sport == Sport.TENNIS else timedelta(minutes=15)
+
+
+def _text_score(a: str, b: str) -> float:
+    differ = category_tokens(a) != category_tokens(b)
+    na, nb = normalize_name(a), normalize_name(b)
+    if not differ:  # same category on both sides: compare the cores only
+        na = " ".join(w for w in na.split() if not is_category_word(w)) or na
+        nb = " ".join(w for w in nb.split() if not is_category_word(w)) or nb
+    if not na or not nb:
+        return 0.0
+    score = max(fuzz.token_sort_ratio(na, nb), SUBSET_FACTOR * fuzz.token_set_ratio(na, nb))
+    if differ:
+        score = min(score, CATEGORY_CAP)
+    return score
+
+
+def _single_player_score(a: str, b: str) -> float:
+    ta, ia = split_initials(a)
+    tb, ib = split_initials(b)
+    if ia and ib:
+        return _text_score(a, b) if ia[0] == ib[0] else 0.0
+    if not ia and not ib:
+        return _text_score(a, b)
+    # one side abbreviated ("Djokovic N."), the other full ("Novak Djokovic")
+    abbr, initial, full = (ta, ia[0], tb) if ia else (tb, ib[0], ta)
+    if not abbr or not full:
+        return 0.0
+    if len(full) > 1 and full[0][0] != initial:
+        return 0.0
+    surname = " ".join(abbr)
+    cands = {full[-1], " ".join(full[1:]) or full[0]}
+    return max(fuzz.token_sort_ratio(surname, c) for c in cands)
+
+
+def _player_score(a: str, b: str) -> float:
+    pa, pb = a.split("/"), b.split("/")
+    if len(pa) != len(pb):
+        return 0.0
+    return max(
+        min(_single_player_score(x, y) for x, y in zip(pa, perm, strict=True))
+        for perm in permutations(pb)
+    )
+
+
+def _name_score(a: str, b: str, sport: str) -> float:
+    return _player_score(a, b) if sport == Sport.TENNIS else _text_score(a, b)
+
+
+def score_candidate(
+    home: str, away: str, ev_home: str, ev_away: str, sport: Sport
+) -> tuple[float, bool]:
+    direct = min(_name_score(home, ev_home, sport), _name_score(away, ev_away, sport))
+    if sport != Sport.TENNIS:
+        return direct, False
+    swapped = min(_name_score(home, ev_away, sport), _name_score(away, ev_home, sport))
+    if swapped > direct:
+        return swapped, True
+    return direct, False
+
+
+def ensure_canonical_events(session: Session, now: datetime | None = None) -> int:
+    pin = session.scalar(select(Bookmaker.id).where(Bookmaker.code == PINNACLE))
+    if pin is None:
+        return 0
+    now = now or datetime.now(UTC)
+    teams: dict[tuple[str, str], Team] = {}
+
+    def team(sport: str, name: str) -> Team:
+        t = teams.get((sport, name))
+        if t is None:
+            t = session.scalar(select(Team).where(Team.sport == sport, Team.name == name))
+            if t is None:
+                t = Team(sport=sport, name=name)
+                session.add(t)
+                session.flush()
+            teams[(sport, name)] = t
+        return t
+
+    created = 0
+    rows = session.scalars(
+        select(BookmakerEvent).where(
+            BookmakerEvent.bookmaker_id == pin, BookmakerEvent.event_id.is_(None)
+        )
+    ).all()
+    for be in rows:
+        ev = Event(
+            sport=be.sport,
+            league=be.league_raw,
+            home_team_id=team(be.sport, be.home_raw).id,
+            away_team_id=team(be.sport, be.away_raw).id,
+            start_time=be.start_time,
+            status="scheduled",
+        )
+        session.add(ev)
+        session.flush()
+        be.event_id = ev.id
+        be.match_status = "auto"
+        be.match_confidence = 1.0
+        created += 1
+
+    synced = session.execute(
+        select(BookmakerEvent, Event)
+        .join(Event, Event.id == BookmakerEvent.event_id)
+        .where(
+            BookmakerEvent.bookmaker_id == pin,
+            BookmakerEvent.start_time > now - timedelta(days=1),
+        )
+    )
+    for be, ev in synced:
+        if ev.start_time != be.start_time:
+            ev.start_time = be.start_time
+    session.commit()
+    return created
+
+
+@dataclass
+class _Cand:
+    event: Event
+    home: str
+    away: str
+
+
+def _load_candidates(session: Session, sport: str, lo: datetime, hi: datetime) -> list[_Cand]:
+    th, ta = aliased(Team), aliased(Team)
+    rows = session.execute(
+        select(Event, th.name, ta.name)
+        .join(th, th.id == Event.home_team_id)
+        .join(ta, ta.id == Event.away_team_id)
+        .where(Event.sport == sport, Event.start_time >= lo, Event.start_time <= hi)
+    )
+    return [_Cand(e, h, a) for e, h, a in rows]
+
+
+def _alias_map(session: Session, bookmaker_id: int, sport: str) -> dict[str, int]:
+    return {
+        a.alias: a.team_id
+        for a in session.scalars(
+            select(TeamAlias).where(
+                TeamAlias.bookmaker_id == bookmaker_id, TeamAlias.sport == sport
+            )
+        )
+    }
+
+
+def _is_team(raw: str, team_id: int, team_name: str, aliases: dict[str, int]) -> bool:
+    return raw == team_name or aliases.get(raw) == team_id
+
+
+def _score(be: BookmakerEvent, c: _Cand, aliases: dict[str, int]) -> tuple[float, bool]:
+    ev = c.event
+    if _is_team(be.home_raw, ev.home_team_id, c.home, aliases) and _is_team(
+        be.away_raw, ev.away_team_id, c.away, aliases
+    ):
+        return 100.0, False
+    if be.sport == Sport.TENNIS and _is_team(
+        be.home_raw, ev.away_team_id, c.away, aliases
+    ) and _is_team(be.away_raw, ev.home_team_id, c.home, aliases):
+        return 100.0, True
+    return score_candidate(be.home_raw, be.away_raw, c.home, c.away, Sport(be.sport))
+
+
+def _ranked(
+    be: BookmakerEvent, pool: list[_Cand], aliases: dict[str, int]
+) -> list[tuple[_Cand, float, bool]]:
+    tol = _tolerance(be.sport)
+    out = []
+    for c in pool:
+        if abs(c.event.start_time - be.start_time) <= tol:
+            s, sw = _score(be, c, aliases)
+            out.append((c, s, sw))
+    out.sort(key=lambda t: -t[1])
+    return out
+
+
+def _learn(session: Session, be: BookmakerEvent, event: Event, swapped: bool) -> None:
+    home_id, away_id = event.home_team_id, event.away_team_id
+    if swapped:
+        home_id, away_id = away_id, home_id
+    for raw, team_id in ((be.home_raw, home_id), (be.away_raw, away_id)):
+        exists = session.scalar(
+            select(TeamAlias.id).where(
+                TeamAlias.bookmaker_id == be.bookmaker_id,
+                TeamAlias.sport == be.sport,
+                TeamAlias.alias == raw,
+            )
+        )
+        if exists is not None:
+            continue  # never overwrite an existing alias
+        team = session.get(Team, team_id)
+        if team is not None and team.name != raw:
+            session.add(
+                TeamAlias(
+                    bookmaker_id=be.bookmaker_id, sport=be.sport, alias=raw, team_id=team_id
+                )
+            )
+            session.flush()
+
+
+def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> MatchStats:
+    stats = MatchStats()
+    bm = session.scalar(select(Bookmaker).where(Bookmaker.code == bookmaker_code))
+    if bm is None:
+        return stats
+    todo = session.scalars(
+        select(BookmakerEvent).where(
+            BookmakerEvent.bookmaker_id == bm.id,
+            BookmakerEvent.match_status == "unmatched",
+            BookmakerEvent.start_time > now,
+        )
+    ).all()
+    by_sport: dict[str, list[BookmakerEvent]] = {}
+    for be in todo:
+        by_sport.setdefault(be.sport, []).append(be)
+    for sport, bes in by_sport.items():
+        tol = _tolerance(sport)
+        pool = _load_candidates(
+            session,
+            sport,
+            min(b.start_time for b in bes) - tol,
+            max(b.start_time for b in bes) + tol,
+        )
+        aliases = _alias_map(session, bm.id, sport)
+        for be in bes:
+            ranked = _ranked(be, pool, aliases)
+            if not ranked:
+                stats.unmatched += 1
+                continue
+            best, score, swapped = ranked[0]
+            second = ranked[1][1] if len(ranked) > 1 else None
+            if score >= AUTO_MIN and (second is None or score - second >= AUTO_MARGIN):
+                be.match_status = "auto"
+                stats.auto += 1
+            elif score >= PENDING_MIN:
+                be.match_status = "pending"
+                stats.pending += 1
+            else:
+                stats.unmatched += 1
+                continue
+            be.event_id = best.event.id
+            be.match_confidence = score / 100.0
+            be.swapped = swapped
+    session.commit()
+    return stats
+
+
+def candidates(
+    session: Session, bookmaker_event_id: int, limit: int = 5
+) -> list[tuple[Event, float, bool]]:
+    be = session.get(BookmakerEvent, bookmaker_event_id)
+    if be is None:
+        return []
+    tol = _tolerance(be.sport)
+    pool = _load_candidates(session, be.sport, be.start_time - tol, be.start_time + tol)
+    aliases = _alias_map(session, be.bookmaker_id, be.sport)
+    return [(c.event, s, sw) for c, s, sw in _ranked(be, pool, aliases)[:limit]]
+
+
+def confirm_match(
+    session: Session, bookmaker_event_id: int, event_id: int, swapped: bool = False
+) -> None:
+    be = session.get(BookmakerEvent, bookmaker_event_id)
+    event = session.get(Event, event_id)
+    if be is None or event is None:
+        raise ValueError("unknown bookmaker event or event")
+    if event.sport != be.sport:
+        raise ValueError("sport mismatch between bookmaker event and event")
+    be.event_id = event_id
+    be.match_status = "manual"
+    be.match_confidence = 1.0
+    be.swapped = swapped
+    _learn(session, be, event, swapped)
+    session.commit()
+
+
+def reject_match(session: Session, bookmaker_event_id: int) -> None:
+    be = session.get(BookmakerEvent, bookmaker_event_id)
+    if be is None:
+        raise ValueError("unknown bookmaker event")
+    for alias in session.scalars(
+        select(TeamAlias).where(
+            TeamAlias.bookmaker_id == be.bookmaker_id,
+            TeamAlias.sport == be.sport,
+            TeamAlias.alias.in_([be.home_raw, be.away_raw]),
+        )
+    ):
+        session.delete(alias)
+    be.match_status = "rejected"
+    be.event_id = None
+    be.match_confidence = None
+    be.swapped = False
+    session.commit()

@@ -1,0 +1,815 @@
+[
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641025212,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "featureOrder": -1,
+   "group": "Vietnam",
+   "id": 201256,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 4,
+   "matchupCountSE": 4,
+   "name": "Vietnam - V League 2",
+   "sequence": 12,
+   "sport": {
+    "featureOrder": 0,
+    "id": 29,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 857,
+    "matchupCountSE": 833,
+    "name": "Soccer",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "forbidden",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Long An",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Lam Dong",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T08:30:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T08:30:00Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 3974,
+  "startTime": "2026-12-01T08:30:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 8,
+  "type": "matchup",
+  "units": "Regular",
+  "version": 715075032
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641025213,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "featureOrder": -1,
+   "group": "Vietnam",
+   "id": 201256,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 4,
+   "matchupCountSE": 4,
+   "name": "Vietnam - V League 2",
+   "sequence": 12,
+   "sport": {
+    "featureOrder": 0,
+    "id": 29,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 857,
+    "matchupCountSE": 833,
+    "name": "Soccer",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "forbidden",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Hue FC",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "PVF-CAND",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T08:30:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T08:30:00Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 3976,
+  "startTime": "2026-12-01T08:30:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 7,
+  "type": "matchup",
+  "units": "Regular",
+  "version": 715074729
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641007660,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "featureOrder": -1,
+   "group": "France",
+   "id": 2027,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 9,
+   "matchupCountSE": 9,
+   "name": "France - Ligue 3",
+   "sequence": 8,
+   "sport": {
+    "featureOrder": 0,
+    "id": 29,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 857,
+    "matchupCountSE": 833,
+    "name": "Soccer",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "unique_matchups",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Aubagne",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Orleans",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-05T13:45:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-05T13:45:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 844,
+  "startTime": "2026-12-05T13:45:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 13,
+  "type": "matchup",
+  "units": "Regular",
+  "version": 715091188
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1639488953,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": true,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "featureOrder": 1,
+   "group": "England",
+   "id": 1982,
+   "isFeatured": true,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 4,
+   "matchupCountSE": 4,
+   "name": "England - EFL Cup",
+   "sequence": 3,
+   "sport": {
+    "featureOrder": 0,
+    "id": 29,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 857,
+    "matchupCountSE": 833,
+    "name": "Soccer",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": null,
+  "parentId": null,
+  "parlayRestriction": "unique_matchups",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Manchester City",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Bradford City",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-15T20:00:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-15T20:00:00Z",
+    "hasMoneyline": true,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 22612,
+  "startTime": "2026-12-15T20:00:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 13,
+  "type": "matchup",
+  "units": "Regular",
+  "version": 715020585
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641463597,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": true,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "featureOrder": -1,
+   "group": "India",
+   "id": 192535,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 1,
+   "matchupCountSE": 1,
+   "name": "India - Mumbai Premier League",
+   "sequence": 13,
+   "sport": {
+    "featureOrder": 0,
+    "id": 29,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 857,
+    "matchupCountSE": 833,
+    "name": "Soccer",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": "danger_zone",
+  "parent": {
+   "hasMarkets": false,
+   "id": 1641388160,
+   "isLive": false,
+   "participants": [
+    {
+     "alignment": "home",
+     "name": "KSA Hope United",
+     "order": 0,
+     "state": {
+      "corners": 0,
+      "score": 0,
+      "yellowCards": 0
+     },
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    },
+    {
+     "alignment": "away",
+     "name": "CFCI",
+     "order": 1,
+     "state": {
+      "corners": 8,
+      "score": 5,
+      "yellowCards": 0
+     },
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    }
+   ],
+   "startTime": "2026-12-01T06:54:00Z",
+   "state": {}
+  },
+  "parentId": 1641388160,
+  "parlayRestriction": "forbidden",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "KSA Hope United",
+    "order": 0,
+    "state": {
+     "redCards": 0,
+     "score": 0
+    },
+    "stats": [
+     {
+      "period": 0,
+      "redCards": 0,
+      "score": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "CFCI",
+    "order": 1,
+    "state": {
+     "redCards": 0,
+     "score": 5
+    },
+    "stats": [
+     {
+      "period": 0,
+      "redCards": 0,
+      "score": 5
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T10:54:24Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T07:41:08Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 1,
+    "status": "closed"
+   }
+  ],
+  "rotation": 4278,
+  "startTime": "2026-12-01T06:54:00Z",
+  "state": {
+   "minutes": 20,
+   "state": 3
+  },
+  "status": "started",
+  "totalMarketCount": 4,
+  "type": "matchup",
+  "units": "Regular",
+  "version": 715095816
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": false,
+  "hasAltTotal": false,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641418355,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "featureOrder": 1,
+   "group": "Brazil",
+   "id": 1834,
+   "isFeatured": true,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 10,
+   "matchupCountSE": 10,
+   "name": "Brazil - Serie A",
+   "sequence": 4,
+   "sport": {
+    "featureOrder": 0,
+    "id": 29,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 857,
+    "matchupCountSE": 833,
+    "name": "Soccer",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": {
+   "hasMarkets": true,
+   "id": 1640973627,
+   "isLive": false,
+   "participants": [
+    {
+     "alignment": "home",
+     "name": "Bragantino",
+     "order": 0,
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    },
+    {
+     "alignment": "away",
+     "name": "Fluminense",
+     "order": 1,
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    }
+   ],
+   "startTime": "2026-12-03T00:30:00Z",
+   "state": {}
+  },
+  "parentId": 1640973627,
+  "parlayRestriction": null,
+  "participants": [
+   {
+    "alignment": "neutral",
+    "id": 1641418363,
+    "name": "Yes",
+    "order": 0,
+    "rotation": 12408
+   },
+   {
+    "alignment": "neutral",
+    "id": 1641418364,
+    "name": "No",
+    "order": 0,
+    "rotation": 12409
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-03T00:30:00Z",
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 12408,
+  "special": {
+   "category": "Team Props",
+   "description": "Bragantino To Win To Nil 1st Half"
+  },
+  "startTime": "2026-12-03T00:30:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 1,
+  "type": "special",
+  "units": "Regular",
+  "version": 670957934
+ },
+ {
+  "ageLimit": 0,
+  "altTeaser": false,
+  "featureOrder": -1,
+  "hasAltSpread": true,
+  "hasAltTotal": true,
+  "hasBetshare": false,
+  "hasLive": true,
+  "hasMarkets": true,
+  "id": 1641364387,
+  "isBetshareEnabled": false,
+  "isFeatured": false,
+  "isHighlighted": false,
+  "isLive": false,
+  "isPromoted": false,
+  "league": {
+   "ageLimit": 0,
+   "featureOrder": -1,
+   "group": "England",
+   "id": 42016,
+   "isFeatured": false,
+   "isHidden": false,
+   "isPromoted": false,
+   "isSticky": false,
+   "matchupCount": 0,
+   "matchupCountSE": 0,
+   "name": "England - League 2 Corners",
+   "sequence": 7,
+   "sport": {
+    "featureOrder": 0,
+    "id": 29,
+    "isFeatured": true,
+    "isHidden": false,
+    "isSticky": false,
+    "matchupCount": 857,
+    "matchupCountSE": 833,
+    "name": "Soccer",
+    "primaryMarketType": "moneyline"
+   }
+  },
+  "liveMode": null,
+  "parent": {
+   "hasMarkets": true,
+   "id": 1641065504,
+   "isLive": false,
+   "participants": [
+    {
+     "alignment": "home",
+     "name": "Newport County",
+     "order": 0,
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    },
+    {
+     "alignment": "away",
+     "name": "Walsall",
+     "order": 1,
+     "stats": [
+      {
+       "period": 0
+      },
+      {
+       "period": 1
+      }
+     ]
+    }
+   ],
+   "startTime": "2026-12-01T19:45:00Z",
+   "state": {}
+  },
+  "parentId": 1641065504,
+  "parlayRestriction": "unique_matchups",
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Newport County (Corners)",
+    "order": 0,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   },
+   {
+    "alignment": "away",
+    "name": "Walsall (Corners)",
+    "order": 1,
+    "stats": [
+     {
+      "period": 0
+     },
+     {
+      "period": 1
+     }
+    ]
+   }
+  ],
+  "periods": [
+   {
+    "cutoffAt": "2026-12-01T19:45:00Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": true,
+    "hasTotal": true,
+    "period": 0,
+    "status": "open"
+   },
+   {
+    "cutoffAt": "2026-12-01T19:45:00Z",
+    "hasMoneyline": false,
+    "hasSpread": true,
+    "hasTeamTotal": false,
+    "hasTotal": true,
+    "period": 1,
+    "status": "open"
+   }
+  ],
+  "rotation": 53850,
+  "startTime": "2026-12-01T19:45:00Z",
+  "state": {},
+  "status": "pending",
+  "totalMarketCount": 6,
+  "type": "matchup",
+  "units": "Corners",
+  "version": 715021160
+ }
+]

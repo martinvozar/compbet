@@ -1,0 +1,294 @@
+import asyncio
+import logging
+import random
+import signal
+import sys
+from datetime import UTC, datetime, timedelta
+
+import httpx
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from compbet.collectors.base import Collector, CollectorError
+from compbet.collectors.nike import NikeCollector
+from compbet.collectors.pinnacle import PinnacleCollector
+from compbet.config import Settings
+from compbet.db.models import (
+    PINNACLE,
+    Alert,
+    Bookmaker,
+    BookmakerEvent,
+    Event,
+    Team,
+    ensure_bookmaker,
+)
+from compbet.db.session import make_engine, make_session_factory
+from compbet.detector import Edge, find_edges, record_new_alerts
+from compbet.domain import MarketKey, MarketType, Outcome, Sport
+from compbet.health import HealthTracker, stale_collectors
+from compbet.matching.matcher import ensure_canonical_events, match_unmatched
+from compbet.notify.telegram import NotifyError, TelegramNotifier, format_alert
+from compbet.storage import persist_snapshot, record_failed_run
+
+log = logging.getLogger(__name__)
+
+BACKOFF_START = 60
+BACKOFF_MAX = 600
+PIPELINE_INTERVAL = 15
+HEALTH_INTERVAL = 60
+RESEND_WINDOW = timedelta(minutes=5)
+NEAR_JITTER = 10
+FAR_JITTER = 60
+
+_warned_disabled = False
+
+SessionFactory = sessionmaker[Session]
+
+
+def configure_logging() -> None:
+    logging.basicConfig(
+        stream=sys.stdout,
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    # httpx logs full request URLs at INFO; the Telegram URL contains the bot token
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def next_backoff(current: int) -> int:
+    return BACKOFF_START if current <= 0 else min(current * 2, BACKOFF_MAX)
+
+
+async def run_collector_once(
+    collector: Collector,
+    window_hours: int,
+    session_factory: SessionFactory,
+    client: httpx.AsyncClient,
+    now: datetime,
+) -> bool:
+    started = datetime.now(UTC)
+    try:
+        events = await collector.fetch(client, now, window_hours)
+        with session_factory() as session:
+            persist_snapshot(
+                session,
+                collector.code,
+                events,
+                started_at=started,
+                finished_at=datetime.now(UTC),
+            )
+        return True
+    except (CollectorError, httpx.HTTPError) as exc:
+        log.warning("%s: fetch failed: %s", collector.code, exc)
+        error = f"{type(exc).__name__}: {exc}"
+    except Exception as exc:  # a 24/7 loop must not die, but never fail silently
+        log.exception("%s: unexpected error", collector.code)
+        error = f"unexpected {type(exc).__name__}: {exc}"
+    try:
+        with session_factory() as session:
+            record_failed_run(
+                session,
+                collector.code,
+                started_at=started,
+                finished_at=datetime.now(UTC),
+                error=error,
+            )
+    except Exception:
+        log.exception("%s: could not record failed run", collector.code)
+    return False
+
+
+def _edge_from_alert(session: Session, alert: Alert) -> Edge | None:
+    be = session.get(BookmakerEvent, alert.bookmaker_event_id)
+    event = session.get(Event, alert.event_id)
+    if be is None or event is None:
+        return None
+    bm = session.get(Bookmaker, be.bookmaker_id)
+    home = session.get(Team, event.home_team_id)
+    away = session.get(Team, event.away_team_id)
+    return Edge(
+        bookmaker_event_id=be.id,
+        event_id=event.id,
+        bookmaker_name=bm.name,
+        sport=Sport(event.sport),
+        league=event.league,
+        home=home.name,
+        away=away.name,
+        start_time=event.start_time,
+        url=be.url or None,
+        market=MarketKey(MarketType(alert.market_type), alert.line),
+        outcome=Outcome(alert.outcome),
+        sk_odds=alert.sk_odds,
+        fair_odds=alert.fair_odds,
+        edge=alert.edge,
+        pinnacle_move=None,
+    )
+
+
+async def pipeline_once(
+    session_factory: SessionFactory,
+    notifier: TelegramNotifier,
+    settings: Settings,
+    now: datetime,
+) -> int:
+    global _warned_disabled
+    sent = 0
+    with session_factory() as session:
+        ensure_canonical_events(session, now=now)
+        codes = session.scalars(select(Bookmaker.code).where(Bookmaker.code != PINNACLE)).all()
+        for code in codes:
+            match_unmatched(session, code, now)
+        edges = find_edges(session, now, settings)
+        new_edges = {
+            alert.id: edge
+            for edge, alert in record_new_alerts(session, edges, now, settings.realert_step)
+        }
+        if not notifier.enabled:
+            if not _warned_disabled:
+                log.warning("Telegram not configured; alerts are recorded but not sent")
+                _warned_disabled = True
+            return 0
+        # new alerts plus recent unsent ones (failed earlier) for events not yet started
+        pending = session.scalars(
+            select(Alert)
+            .join(Event, Event.id == Alert.event_id)
+            .where(
+                Alert.sent.is_(False),
+                Alert.created_at >= now - RESEND_WINDOW,
+                Event.start_time > now,
+            )
+            .order_by(Alert.id)
+        ).all()
+        current = {
+            (e.bookmaker_event_id, e.market.type.value, e.market.line, e.outcome.value)
+            for e in edges
+        }
+        for alert in pending:
+            alert_id = alert.id
+            if (alert.bookmaker_event_id, alert.market_type, alert.line, alert.outcome) not in current:
+                continue  # edge no longer exists: do not send a stale alert
+            edge = new_edges.get(alert_id) or _edge_from_alert(session, alert)
+            if edge is None:
+                continue
+            try:
+                await notifier.send(format_alert(edge, now))
+            except NotifyError as exc:
+                log.error("alert %s not sent: %s", alert_id, exc)
+                continue
+            session.get(Alert, alert_id).sent = True
+            session.commit()
+            sent += 1
+    return sent
+
+
+def compute_delay(interval: int, jitter: int, rng: random.Random | None = None) -> float:
+    return interval + (rng or random).uniform(-jitter, jitter)
+
+
+async def _collector_loop(
+    collector: Collector,
+    window_hours: int,
+    interval: int,
+    jitter: int,
+    lock: asyncio.Lock,
+    session_factory: SessionFactory,
+    client: httpx.AsyncClient,
+) -> None:
+    await asyncio.sleep(random.uniform(0, jitter))
+    backoff = 0
+    while True:
+        async with lock:  # near and far loops of one collector never overlap
+            ok = await run_collector_once(
+                collector, window_hours, session_factory, client, datetime.now(UTC)
+            )
+        if ok:
+            backoff = 0
+            delay = compute_delay(interval, jitter)
+        else:
+            backoff = next_backoff(backoff)
+            delay = backoff
+        await asyncio.sleep(delay)
+
+
+async def _pipeline_loop(
+    session_factory: SessionFactory, notifier: TelegramNotifier, settings: Settings
+) -> None:
+    while True:
+        try:
+            await pipeline_once(session_factory, notifier, settings, datetime.now(UTC))
+        except Exception:
+            log.exception("pipeline failed")
+        await asyncio.sleep(PIPELINE_INTERVAL)
+
+
+async def _health_loop(
+    session_factory: SessionFactory,
+    notifier: TelegramNotifier,
+    settings: Settings,
+    collectors: list[Collector],
+) -> None:
+    tracker = HealthTracker({c.code: c.name for c in collectors}, settings.stale_minutes)
+    codes = [c.code for c in collectors]
+    while True:
+        await asyncio.sleep(HEALTH_INTERVAL)
+        try:
+            with session_factory() as session:
+                stale = stale_collectors(session, codes, datetime.now(UTC), settings.stale_minutes)
+            for message in tracker.transitions(stale):
+                log.warning(message)
+                if not notifier.enabled:
+                    continue
+                try:
+                    await notifier.send(message)
+                except NotifyError as exc:
+                    log.error("health message not sent: %s", exc)
+        except Exception:
+            log.exception("health check failed")
+
+
+async def main() -> None:
+    configure_logging()
+    settings = Settings()
+    engine = make_engine(settings.database_url)
+    session_factory = make_session_factory(engine)
+    collectors: list[Collector] = [
+        PinnacleCollector(api_key=settings.pinnacle_api_key),
+        NikeCollector(),
+    ]
+    with session_factory() as session:
+        for c in collectors:
+            ensure_bookmaker(session, c.code, c.name)
+        session.commit()
+    async with httpx.AsyncClient(timeout=20) as client:
+        notifier = TelegramNotifier(settings.telegram_bot_token, settings.telegram_chat_id, client)
+        tasks = []
+        for c in collectors:
+            lock = asyncio.Lock()
+            for hours, interval, jitter in (
+                (settings.near_window_hours, settings.near_interval_seconds, NEAR_JITTER),
+                (settings.far_window_hours, settings.far_interval_seconds, FAR_JITTER),
+            ):
+                tasks.append(
+                    _collector_loop(c, hours, interval, jitter, lock, session_factory, client)
+                )
+        tasks.append(_pipeline_loop(session_factory, notifier, settings))
+        tasks.append(_health_loop(session_factory, notifier, settings, collectors))
+        runner = asyncio.gather(*tasks)
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            try:
+                loop.add_signal_handler(sig, runner.cancel)
+            except NotImplementedError:  # Windows event loops
+                pass
+        try:
+            await runner
+        except asyncio.CancelledError:
+            log.info("shutting down")
+        finally:
+            runner.cancel()
+            engine.dispose()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

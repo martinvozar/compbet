@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "compbet"
+version = "0.1.0"
+description = "Bookmaker odds scraper, history store and Telegram alerts"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx",
+    "sqlalchemy>=2",
+    "alembic",
+    "psycopg[binary]",
+    "rapidfuzz",
+    "pydantic-settings",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "respx"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/compbet"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = [
+    'ignore:Dialect sqlite\+pysqlite does \*not\* support Decimal objects natively:sqlalchemy.exc.SAWarning',
+]
