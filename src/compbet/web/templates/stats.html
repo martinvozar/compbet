@@ -1,27 +1,65 @@
 {% extends "base.html" %}
+{% import "_macros.html" as m %}
 {% block title %}Štatistiky{% endblock %}
-{% block content %}
-<h1>Štatistiky</h1>
-<div class="btns">
-  {% for value, label in periods %}
-  <a class="btn {{ 'primary' if value == days }}" href="/stats?days={{ value }}">{{ label }}</a>
-  {% endfor %}
-</div>
-{% if rows %}
+{% macro group_table(title, groups, first) %}
+{% set verdict_names = {'nike': 'Niké', 'pinnacle': 'Pinnacle', 'both': 'obe', 'none': 'nikto', 'diverged': 'rozišlo sa'} %}
+<h2>{{ title }}</h2>
 <div class="card table-wrap"><table>
-  <tr><th>Šport</th><th>Liga</th><th>Upozornení</th><th>Stlmených</th><th>Priem. hrana</th></tr>
-  {% for r in rows %}
-  <tr>
-    <td>{{ sport_names.get(r.sport, r.sport) }}</td>
-    <td>{{ r.league }}</td>
-    <td>{{ r.alerts }}</td>
-    <td>{{ r.muted }}</td>
-    <td>{% if r.avg_edge is none %}–{% else %}{{ r.avg_edge|pct }}{% endif %}</td>
+  <tr><th>{{ first }}</th><th>Stávok</th><th>Priem. CLV</th><th>CLV &gt; 0</th><th>Zisk</th><th>ROI</th><th>Kto koriguje</th><th>Niké reaguje</th></tr>
+  {% for g in groups %}
+  <tr{% if g.bets < 10 %} class="muted"{% endif %}>
+    <td>{{ g.label }}</td>
+    <td>{{ g.bets }}</td>
+    <td>{{ m.opt_pct(g.clv_avg, true) }}</td>
+    <td>{{ m.opt_pct(g.clv_pos) }}</td>
+    <td>{{ g.profit|num(2) }} j.</td>
+    <td>{{ m.opt_pct(g.roi, true) }}</td>
+    <td title="{% for k, v in g.verdicts.items() %}{{ verdict_names.get(k, k) }} {{ v|pct }}{% if not loop.last %} · {% endif %}{% endfor %}">
+      {%- if g.verdicts -%}
+      Niké {{ g.verdicts.get('nike', 0)|pct }} · Pin {{ g.verdicts.get('pinnacle', 0)|pct }} · nikto {{ g.verdicts.get('none', 0)|pct }}
+      {%- else -%}–{%- endif -%}
+    </td>
+    <td>{% if g.reaction_min is none %}–{% else %}~{{ g.reaction_min|round|int }} min{% endif %}</td>
   </tr>
   {% endfor %}
 </table></div>
+{% endmacro %}
+{% block content %}
+{% set extra = ('&sport=' ~ (sport|urlencode) if sport else '') ~ ('&muted=1' if show_muted else '') %}
+<h1>Štatistiky</h1>
+<div class="btns">
+  {% for value, label in periods %}
+  <a class="btn {{ 'primary' if value == days }}" href="/stats?days={{ value }}{{ extra }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<form class="filters" method="get" action="/stats">
+  <input type="hidden" name="days" value="{{ days }}">
+  <select name="sport">
+    <option value="">všetky športy</option>
+    {% for code, label in sports %}<option value="{{ code }}"{% if code == sport %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <label><input type="checkbox" name="muted" value="1"{% if show_muted %} checked{% endif %}> aj tiché</label>
+  <button type="submit" class="btn">Filtrovať</button>
+</form>
+{% set s = page.summary %}
+{% if s.bets %}
+<div class="card">
+  <p>
+    <strong>Stávok</strong> {{ s.bets }} ·
+    <strong>Vyhodnotené</strong> {{ s.settled }} ·
+    <strong>Priem. CLV</strong> {{ m.opt_pct(s.clv_avg, true) }} ·
+    <strong>CLV &gt; 0</strong> {{ m.opt_pct(s.clv_pos) }} ·
+    <strong>Zisk</strong> {{ s.profit|num(2) }} j. ·
+    <strong>ROI</strong> {{ m.opt_pct(s.roi, true) }} ·
+    <strong>bez výsledku</strong> {{ s.unresolved }}
+  </p>
+</div>
+{{ group_table('Podľa ligy', page.by_league, 'Liga') }}
+{{ group_table('Podľa športu', page.by_sport, 'Šport') }}
+{{ group_table('Podľa trhu', page.by_market, 'Trh') }}
+{{ group_table('Podľa výhody', page.by_edge, 'Výhoda') }}
+<p class="muted">Jedna virtuálna stávka na kľúč (zápas, trh, výsledok): prvé upozornenie v období. ROI = zisk / vyhodnotené stávky, 1 jednotka na stávku.</p>
 {% else %}
 <p class="muted">V tomto období nie sú žiadne upozornenia.</p>
 {% endif %}
-<p class="muted">Vyhodnotenie (výsledky, CLV) pribudne s druhou etapou.</p>
 {% endblock %}
