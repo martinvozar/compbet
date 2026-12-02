@@ -73,3 +73,89 @@ def test_country_keeps_category():
 )
 def test_club_with_country_word_unchanged(name, expected):
     assert normalize_name(name) == expected
+
+
+from compbet.matching.normalize import event_categories, league_categories  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "name,cats",
+    [
+        ("Valerenga ž.", {"women"}),
+        ("CA Penarol Montevideo ž.", {"women"}),
+        ("Sheffield W.", set()),  # dotted initial, not "women"
+        ("Szabo B.", set()),  # dotted initial, not "reserve"
+        ("Donald M.W.", set()),
+        ("W-B/Scranton", set()),  # a leading letter is not a marker
+        ("Manchester United W", {"women"}),
+        ("Real Madrid B", {"reserve"}),
+        ("Liberec jun.", {"youth"}),
+    ],
+)
+def test_category_markers(name, cats):
+    assert category_tokens(name) == frozenset(cats)
+
+
+def test_women_marker_not_an_initial():
+    assert normalize_name("Valerenga ž.") == "valerenga zeny"
+
+
+@pytest.mark.parametrize(
+    "league,cats",
+    [
+        ("Norway - Eliteserien Women", {"women"}),
+        ("Nórsko ženy", {"women"}),
+        ("ITF ženy Lima", {"women"}),
+        ("UEFA - U19 Euro Championship Women Qualifiers", {"women", "youth"}),
+        ("Kvalifikácia ME 19 ženy sk. A4", {"women", "youth"}),
+        ("Czech Republic - Extraliga U20", {"youth"}),
+        ("Česko Extraliga juniorov", {"youth"}),
+        ("Russia - Junior Hockey League (MHL)", {"youth"}),
+        ("MHL", {"youth"}),
+        ("Portugalsko liga 23", {"youth"}),
+        ("Argentina - Primera B Nacional", set()),
+        ("England - League 1", set()),
+        ("WTA 125k Quito - R1", set()),
+        ("Taliansko Primavera pohár", {"youth"}),
+    ],
+)
+def test_league_categories(league, cats):
+    assert league_categories(league) == frozenset(cats)
+
+
+def test_event_categories_merge_league_and_teams():
+    assert event_categories("Valerenga ž.", "Lillehammer ž.", "Nórsko ženy", "football") == {"women"}
+    assert event_categories("Valerenga", "Lillehammer IK", "Norway - Eliteserien Women", "football") == {"women"}
+    assert event_categories("Čierna Hora ž.", "Moldavsko ž.", "Medzištátny ženy", "football") == {"women"}
+    assert event_categories("Montenegro", "Moldova", "International - Friendlies", "football") == frozenset()
+    # Niké ages are unreliable ("AC Milan 20 – Como 19" is U20 on Pinnacle): only youth yes/no
+    assert event_categories("AC Milan 20", "Como 19", "Taliansko Primavera pohár", "football") == {"youth"}
+    assert event_categories("AC Milan U20", "Como U20", "Italy - Primavera Cup", "football") == {"youth"}
+    # reserve stays a per-team property
+    assert event_categories("Dinamo Zagreb II", "X", "L", "football") == frozenset()
+    # tennis: player names carry no category, only the league does
+    assert event_categories("Szabo B.", "Mazzoni J.", "ITF ženy Heraklion", "tennis") == {"women"}
+    assert event_categories("Milko M.", "Donald M.W.", "Challenger Trnava", "tennis") == frozenset()
+
+
+@pytest.mark.parametrize(
+    "nike,pinnacle",
+    [
+        ("Turecko", "Turkiye"),
+        ("Turecko", "Turkey"),
+        ("Česko", "Czechia"),
+        ("Česko", "Czech Republic"),
+        ("Bosna a Hercegovina", "Bosnia & Herzegovina"),
+        ("Južná Kórea", "Korea Republic"),
+        ("Kórea 17", "South Korea U17"),
+        ("JAR", "South Africa"),
+        ("Sev. Írsko 19", "Northern Ireland U19"),
+        ("Luxembursko 19", "Luxembourg U19"),
+        ("Pobrežie Slonoviny", "Côte d'Ivoire"),
+        ("Spojené arabské emiráty", "UAE"),
+        ("Taiwan", "Chinese Taipei"),
+        ("Ekvádor", "Ecuador"),
+    ],
+)
+def test_country_spellings_meet(nike, pinnacle):
+    assert normalize_name(nike) == normalize_name(pinnacle)

@@ -504,3 +504,80 @@ def test_reject_unpaired_row_keeps_aliases(session):
     reject_match(session, n2.id)
     assert be(session, "n2").match_status == "rejected"
     assert {a.alias for a in session.scalars(select(TeamAlias))} == {"Trnava"}
+
+
+def test_nike_women_not_auto_with_men(session):
+    # Pinnacle marks women only in the league, Niké with "ž." on each team
+    setup(session, [ev("p1", "Montenegro", "Moldova", league="International - Friendlies")],
+          [ev("n1", "Čierna Hora ž.", "Moldavsko ž.", league="Medzištátny ženy")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status != "auto"
+    assert n.match_confidence is None or n.match_confidence <= 0.75
+
+
+def test_nike_women_auto_with_pinnacle_women_league(session):
+    setup(session, [ev("p1", "Valerenga", "Lillehammer IK", league="Norway - Eliteserien Women")],
+          [ev("n1", "Valerenga ž.", "Lillehammer IK ž.", league="Nórsko ženy")])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status == "auto"
+
+
+def test_alias_does_not_override_category(session):
+    # the women's team learned an alias to Pinnacle's shared team row; a men's match must not auto-pair
+    setup(session, [ev("p1", "Valerenga", "Lillehammer IK", league="Norway - Eliteserien Women")],
+          [ev("n1", "Valerenga ž.", "Lillehammer ž.", league="Nórsko ženy")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    confirm_match(session, n.id, be(session, "p1").event_id)
+    week = START + timedelta(days=7)
+    put(session, PINNACLE, [ev("p2", "Valerenga", "Lillehammer IK", start=week, league="Norway - Eliteserien")], 5)
+    ensure_canonical_events(session)
+    put(session, NIKE_SK, [ev("n2", "Valerenga ž.", "Lillehammer ž.", start=week, league="Nórsko ženy")], 6)
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n2").match_status != "auto"
+
+
+def test_youth_league_pairs_despite_unreliable_nike_ages(session):
+    setup(session, [ev("p1", "AC Milan U20", "Como U20", league="Italy - Primavera Cup")],
+          [ev("n1", "AC Milan 20", "Como 19", league="Taliansko Primavera pohár")])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status == "auto"
+
+
+def test_youth_league_without_team_age_on_pinnacle(session):
+    setup(session, [ev("p1", "Portugal", "Turkiye", league="UEFA - U19 Euro Championship Women Qualifiers")],
+          [ev("n1", "Portugalsko 19", "Turecko 19", league="Kvalifikácia ME 19 ženy sk. A4")])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status == "auto"
+
+
+def test_sheffield_wednesday_initial_not_women(session):
+    setup(session, [ev("p1", "Oxford United", "Sheffield Wednesday")],
+          [ev("n1", "Oxford Utd.", "Sheffield W.")])
+    match_unmatched(session, NIKE_SK, NOW)
+    n = be(session, "n1")
+    assert n.match_status == "pending" and n.match_confidence > 0.75
+
+
+def test_tennis_initial_b_not_reserve(session):
+    t = Sport.TENNIS
+    setup(session, [ev("p1", "Briana Szabo", "Juliette Mazzoni", sport=t, league="ITF Women Heraklion - R1")],
+          [ev("n1", "Szabo B.", "Mazzoni J.", sport=t, league="ITF ženy Heraklion")])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status == "auto"
+
+
+def test_candidates_bulk_equals_single(session):
+    from compbet.matching.matcher import candidates_bulk
+    setup(session, [ev("p1", "Slovan Bratislava", "Spartak Trnava"),
+                    ev("p2", "Dukla Praha", "Sparta Praha", start=START + timedelta(hours=3)),
+                    ev("p3", "Ivan Petrov", "Karel Novak", sport=Sport.TENNIS)],
+          [ev("n1", "Slovan BA", "Spartak T."),
+           ev("n2", "Dukla", "Sparta Praha", start=START + timedelta(hours=3)),
+           ev("n3", "Novak K.", "Petrov I.", sport=Sport.TENNIS)])
+    rows = [be(session, x) for x in ("n1", "n2", "n3")]
+    bulk = candidates_bulk(session, rows, limit=3)
+    for r in rows:
+        single = candidates(session, r.id, limit=3)
+        assert [(e.id, s, sw) for e, s, sw in bulk[r.id]] == [(e.id, s, sw) for e, s, sw in single]

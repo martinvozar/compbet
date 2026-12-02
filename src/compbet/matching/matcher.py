@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from itertools import permutations
 
 from rapidfuzz import fuzz
@@ -15,7 +16,13 @@ from compbet.db.models import (
     TeamAlias,
 )
 from compbet.domain import Sport
-from compbet.matching.normalize import category_tokens, is_category_word, normalize_name, split_initials
+from compbet.matching.normalize import (
+    category_tokens,
+    event_categories,
+    is_category_word,
+    normalize_name,
+    split_initials,
+)
 
 AUTO_MIN = 90.0
 AUTO_MARGIN = 10.0
@@ -40,17 +47,24 @@ def _tolerance(sport: str) -> timedelta:
 
 
 def _text_score(a: str, b: str) -> float:
-    differ = category_tokens(a) != category_tokens(b)
+    """Name similarity of the cores; a reserve team ("B", "II") vs the first team is capped.
+
+    Women / youth are checked per match (``event_categories``), not per team name.
+    """
+    reserve_differs = ("reserve" in category_tokens(a)) != ("reserve" in category_tokens(b))
     na, nb = normalize_name(a), normalize_name(b)
-    if not differ:  # same category on both sides: compare the cores only
-        na = " ".join(w for w in na.split() if not is_category_word(w)) or na
-        nb = " ".join(w for w in nb.split() if not is_category_word(w)) or nb
+    na = " ".join(w for w in na.split() if not is_category_word(w)) or na
+    nb = " ".join(w for w in nb.split() if not is_category_word(w)) or nb
     if not na or not nb:
         return 0.0
     score = max(fuzz.token_sort_ratio(na, nb), SUBSET_FACTOR * fuzz.token_set_ratio(na, nb))
-    if differ:
+    if reserve_differs:
         score = min(score, CATEGORY_CAP)
     return score
+
+
+def _category_cap(score: float, a: frozenset[str], b: frozenset[str]) -> float:
+    return score if a == b else min(score, CATEGORY_CAP)
 
 
 def _single_player_score(a: str, b: str) -> float:
@@ -81,20 +95,24 @@ def _player_score(a: str, b: str) -> float:
     )
 
 
+@lru_cache(maxsize=65536)
 def _name_score(a: str, b: str, sport: str) -> float:
     return _player_score(a, b) if sport == Sport.TENNIS else _text_score(a, b)
 
 
 def score_candidate(
-    home: str, away: str, ev_home: str, ev_away: str, sport: Sport
+    home: str, away: str, ev_home: str, ev_away: str, sport: Sport,
+    league: str = "", ev_league: str = "",
 ) -> tuple[float, bool]:
+    cats = event_categories(home, away, league, sport)
+    ev_cats = event_categories(ev_home, ev_away, ev_league, sport)
     direct = min(_name_score(home, ev_home, sport), _name_score(away, ev_away, sport))
     if sport != Sport.TENNIS:
-        return direct, False
+        return _category_cap(direct, cats, ev_cats), False
     swapped = min(_name_score(home, ev_away, sport), _name_score(away, ev_home, sport))
     if swapped > direct:
-        return swapped, True
-    return direct, False
+        return _category_cap(swapped, cats, ev_cats), True
+    return _category_cap(direct, cats, ev_cats), False
 
 
 def ensure_canonical_events(session: Session, now: datetime | None = None) -> int:
@@ -192,17 +210,21 @@ def _score(be: BookmakerEvent, c: _Cand, aliases: dict[str, int]) -> tuple[float
     def side(raw: str, team_id: int, name: str) -> float:
         return 100.0 if _is_team(raw, team_id, name, aliases) else _name_score(raw, name, sport)
 
+    # women / youth must agree even when a learned alias says "same team" (Pinnacle uses one
+    # team row for a club's men and women)
+    cats = event_categories(be.home_raw, be.away_raw, be.league_raw, sport)
+    ev_cats = event_categories(c.home, c.away, ev.league, sport)
     direct = min(
         side(be.home_raw, ev.home_team_id, c.home), side(be.away_raw, ev.away_team_id, c.away)
     )
     if sport != Sport.TENNIS:
-        return direct, False
+        return _category_cap(direct, cats, ev_cats), False
     swapped = min(
         side(be.home_raw, ev.away_team_id, c.away), side(be.away_raw, ev.home_team_id, c.home)
     )
     if swapped > direct:
-        return swapped, True
-    return direct, False
+        return _category_cap(swapped, cats, ev_cats), True
+    return _category_cap(direct, cats, ev_cats), False
 
 
 def _ranked(
@@ -324,6 +346,26 @@ def candidates(
     pool = _load_candidates(session, be.sport, be.start_time - tol, be.start_time + tol)
     aliases = _alias_map(session, be.bookmaker_id, be.sport)
     return [(c.event, s, sw) for c, s, sw in _ranked(be, pool, aliases)[:limit]]
+
+
+def candidates_bulk(
+    session: Session, rows: list[BookmakerEvent], limit: int = 5
+) -> dict[int, list[tuple[Event, float, bool]]]:
+    """``candidates`` for many rows: one pool and alias query per (bookmaker, sport)."""
+    groups: dict[tuple[int, str], list[BookmakerEvent]] = {}
+    for be in rows:
+        groups.setdefault((be.bookmaker_id, be.sport), []).append(be)
+    out: dict[int, list[tuple[Event, float, bool]]] = {}
+    for (bookmaker_id, sport), bes in groups.items():
+        tol = _tolerance(sport)
+        pool = _load_candidates(
+            session, sport,
+            min(b.start_time for b in bes) - tol, max(b.start_time for b in bes) + tol,
+        )
+        aliases = _alias_map(session, bookmaker_id, sport)
+        for be in bes:
+            out[be.id] = [(c.event, s, sw) for c, s, sw in _ranked(be, pool, aliases)[:limit]]
+    return out
 
 
 def confirm_match(
