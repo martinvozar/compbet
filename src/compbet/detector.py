@@ -57,7 +57,7 @@ def sk_outcome(outcome: Outcome, swapped: bool) -> Outcome:
     return _SWAP.get(outcome, outcome) if swapped else outcome
 
 
-def _key_clause(be_id: int, market: MarketKey, outcome: Outcome):
+def key_clause(be_id: int, market: MarketKey, outcome: Outcome):
     return (
         OddsChange.bookmaker_event_id == be_id,
         OddsChange.market_type == market.type.value,
@@ -79,7 +79,7 @@ def sharp_move(
     The reference considers rows inside the window plus the last row before it
     (the value in force at window start). `at` is the first row after the reference.
     """
-    key = _key_clause(pin_be_id, market, outcome)
+    key = key_clause(pin_be_id, market, outcome)
     start = now - timedelta(minutes=settings.move_window_minutes)
     before = session.scalar(
         select(OddsChange)
@@ -116,7 +116,7 @@ def sk_unchanged_since(
 ) -> bool:
     changed = session.scalar(
         select(OddsChange.id)
-        .where(*_key_clause(sk_be_id, market, sk_outcome), OddsChange.observed_at > since)
+        .where(*key_clause(sk_be_id, market, sk_outcome), OddsChange.observed_at > since)
         .limit(1)
     )
     return changed is None

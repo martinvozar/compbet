@@ -1,0 +1,3848 @@
+{
+ "boxes": [
+  {
+   "hasNikeStatistics": true,
+   "boxId": "bi-3-318-11",
+   "sportId": "3",
+   "name": "NHL ",
+   "betIds": [],
+   "resultBetIds": [
+    "967176340",
+    "967176339",
+    "967365898",
+    "967176337",
+    "967176330",
+    "967176331",
+    "967498939",
+    "967176289",
+    "967176291",
+    "967176354",
+    "967176348",
+    "967176283",
+    "967176465",
+    "967010130",
+    "967365880",
+    "967365881",
+    "967365884",
+    "967365885",
+    "967365873",
+    "967365874",
+    "967365876",
+    "967365878",
+    "967365879",
+    "967365896",
+    "967365899",
+    "967365900",
+    "967365901",
+    "967365902",
+    "967365903",
+    "967365888",
+    "967365890",
+    "967365891",
+    "967365893",
+    "967365894",
+    "967365895",
+    "967365906",
+    "967365907",
+    "967365908",
+    "967365801",
+    "967365866",
+    "967365802",
+    "967365803",
+    "967365805",
+    "967365806",
+    "967365822",
+    "967365810",
+    "967365839",
+    "967365825",
+    "967365826",
+    "967365849",
+    "967365850",
+    "967365852",
+    "967365840",
+    "967365842",
+    "967365845",
+    "967176463",
+    "967176350",
+    "967176346",
+    "967176292",
+    "967010146",
+    "967365869",
+    "967365871",
+    "967365856",
+    "967176302",
+    "967365861",
+    "967176299",
+    "967365862",
+    "967176317",
+    "967176312",
+    "967365830",
+    "967365848",
+    "967176279",
+    "967176286",
+    "967176280",
+    "967010141",
+    "967176282",
+    "967365847",
+    "967365807",
+    "967365817",
+    "967365815",
+    "967496202",
+    "967176326",
+    "967176322",
+    "967176328",
+    "967176301",
+    "967365858",
+    "967365859",
+    "967365860",
+    "967176305",
+    "967176306",
+    "967365872",
+    "967176315",
+    "967365838",
+    "967365824",
+    "967176276",
+    "967365853",
+    "967365855",
+    "967365843",
+    "967176281",
+    "967010140",
+    "967365875",
+    "967176294",
+    "967176353",
+    "967176288",
+    "967176290",
+    "967176296",
+    "967498936",
+    "967498937",
+    "967498935",
+    "967495688",
+    "967176327",
+    "967176323",
+    "967176335",
+    "967010135",
+    "967565661",
+    "967176351",
+    "967010136",
+    "967176347",
+    "967176320",
+    "967365819",
+    "967176311",
+    "967477360",
+    "967176266",
+    "967494473",
+    "967477356",
+    "967567865",
+    "967477343",
+    "967477357",
+    "967477344",
+    "967567870",
+    "967567869",
+    "967507954",
+    "967477365",
+    "967176269",
+    "967176268",
+    "967176265",
+    "967176267",
+    "967176272",
+    "967477350",
+    "967477351",
+    "967477349",
+    "967516282",
+    "967567868",
+    "967507958",
+    "967507957",
+    "967494475",
+    "967481155",
+    "967481153",
+    "967567879",
+    "967477338",
+    "967477339",
+    "967477336",
+    "967477330",
+    "967477331",
+    "967365886",
+    "967477359",
+    "967477363",
+    "967477364",
+    "967477361",
+    "967516281",
+    "967176307",
+    "967477358",
+    "967365887",
+    "967494474",
+    "967477340",
+    "967176352",
+    "967176332",
+    "967176336",
+    "967176313",
+    "967176333",
+    "967176270",
+    "967176273",
+    "967176466",
+    "967477348",
+    "967565660",
+    "967176298",
+    "967477347",
+    "967477342",
+    "967567876",
+    "967567867",
+    "967516278",
+    "967176343",
+    "967176342",
+    "967481152",
+    "967567864",
+    "967567874",
+    "967477333",
+    "967176293",
+    "967176295",
+    "967010133",
+    "967176297",
+    "967496203",
+    "967176308",
+    "967176329",
+    "967176324",
+    "967176464",
+    "967176338",
+    "967176345",
+    "967010145",
+    "967176300",
+    "967176310",
+    "967176304",
+    "967176318",
+    "967010134",
+    "967176285",
+    "967010137",
+    "967176287",
+    "967494472",
+    "967714602",
+    "967176334",
+    "967567873",
+    "967176341",
+    "967586329",
+    "967586330",
+    "967176344",
+    "967477352",
+    "967477355",
+    "967176303",
+    "967477345",
+    "967516283",
+    "967567871",
+    "967477362",
+    "967516279",
+    "967507956",
+    "967176314",
+    "967494477",
+    "967481154",
+    "967176277",
+    "967477337",
+    "967176274",
+    "967477329",
+    "967176284",
+    "967477334",
+    "967477332",
+    "967477353",
+    "967477346",
+    "967567866",
+    "967516280",
+    "967567875",
+    "967567878",
+    "967567877",
+    "967176278",
+    "967481151",
+    "967567880",
+    "967567872",
+    "967176349",
+    "967477354",
+    "967507955",
+    "967176316",
+    "967494476",
+    "967176271",
+    "967176275",
+    "967477328",
+    "967477341",
+    "967477335",
+    "967176325",
+    "967176321",
+    "967176319",
+    "967365818",
+    "967365804",
+    "967365816",
+    "967365820",
+    "967365808",
+    "967365811",
+    "967365814",
+    "967365897",
+    "967365905",
+    "967365892",
+    "967365865",
+    "967010147",
+    "967365867",
+    "967010144",
+    "967365870",
+    "967010148",
+    "967365857",
+    "967565665",
+    "967365863",
+    "967176309",
+    "967365882",
+    "967365832",
+    "967365833",
+    "967365834",
+    "967365836",
+    "967365837",
+    "967365829",
+    "967365851",
+    "967565663",
+    "967365854",
+    "967565662",
+    "967365841",
+    "967010138",
+    "967010142",
+    "967365813",
+    "967565664",
+    "967365864",
+    "967365868",
+    "967365883",
+    "967365821",
+    "967365809",
+    "967365823",
+    "967365877",
+    "967365812",
+    "967365835",
+    "967365889",
+    "967365827",
+    "967365828",
+    "967365831",
+    "967010131",
+    "967365904",
+    "967010139",
+    "967365846",
+    "967365844",
+    "967498938",
+    "967498934",
+    "967010132",
+    "967495687",
+    "967010143"
+   ],
+   "marketIds": [
+    "10550",
+    "10879",
+    "10549",
+    "10548",
+    "5652",
+    "621",
+    "10553",
+    "10552",
+    "459",
+    "660",
+    "324",
+    "5323",
+    "326",
+    "622",
+    "4133",
+    "2510",
+    "4135",
+    "3184",
+    "389",
+    "4132",
+    "391",
+    "2553",
+    "5650",
+    "633",
+    "816",
+    "3182",
+    "11237",
+    "328",
+    "11235",
+    "331",
+    "330",
+    "327",
+    "329",
+    "334",
+    "3115",
+    "3185",
+    "332",
+    "384",
+    "661",
+    "349",
+    "10551",
+    "363",
+    "3116",
+    "659",
+    "636",
+    "654",
+    "3134",
+    "383",
+    "4131",
+    "385",
+    "333",
+    "390",
+    "4134",
+    "634",
+    "10448",
+    "2476",
+    "3121",
+    "817",
+    "404",
+    "357",
+    "5651",
+    "358",
+    "632"
+   ],
+   "liveSportEventIds": [],
+   "sportEventIds": [
+    "1016365968"
+   ],
+   "title": "NHL ",
+   "subtitle": "Hokej",
+   "selectedMarketIds": [],
+   "selectedSportEventId": "1016365968",
+   "order": 100034.0,
+   "special": false,
+   "behavior": {
+    "showMarkets": true,
+    "supportsExpandedBets": true
+   },
+   "statisticsId": "142",
+   "layout": "hokej",
+   "prematchHierarchy": [],
+   "selectedBetsHierarchy": {
+    "1016365968": [
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Zápas",
+         "headerDetail": "Zápas",
+         "headerFull": "Zápas",
+         "sportEvents": [
+          {
+           "marketId": "363",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010133"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Víťaz zápasu do rozhodnutia",
+         "headerDetail": "Víťaz zápasu do rozhodnutia",
+         "headerFull": "Víťaz zápasu do rozhodnutia",
+         "sportEvents": [
+          {
+           "marketId": "324",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010130"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Stávka bez remízy",
+         "headerDetail": "Stávka bez remízy",
+         "headerFull": "Stávka bez remízy",
+         "sportEvents": [
+          {
+           "marketId": "636",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010145"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas Počet gólov",
+         "headerDetail": "Počet gólov v zápase",
+         "headerFull": "Počet gólov v zápase",
+         "sportEvents": [
+          {
+           "marketId": "4135",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176316",
+            "967176317",
+            "967176318",
+            "967176319",
+            "967176320",
+            "967176321",
+            "967176322",
+            "967176323",
+            "967176324",
+            "967176325",
+            "967176326",
+            "967176327",
+            "967176328",
+            "967176329"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas Počet gólov do rozhodnutia",
+         "headerDetail": "Počet gólov do rozhodnutia",
+         "headerFull": "Počet gólov do rozhodnutia",
+         "sportEvents": [
+          {
+           "marketId": "2510",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176301",
+            "967176302",
+            "967176303",
+            "967176304",
+            "967176305",
+            "967176306"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Los Angeles počet gólov",
+         "headerDetail": "Los Angeles počet gólov",
+         "headerFull": "Los Angeles počet gólov",
+         "sportEvents": [
+          {
+           "marketId": "621",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176284",
+            "967176285",
+            "967176286",
+            "967176287",
+            "967176288",
+            "967176289",
+            "967176290",
+            "967176291"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Vegas počet gólov",
+         "headerDetail": "Vegas počet gólov",
+         "headerFull": "Vegas počet gólov",
+         "sportEvents": [
+          {
+           "marketId": "622",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176292",
+            "967176293",
+            "967176294",
+            "967176295",
+            "967176296",
+            "967176297",
+            "967176298",
+            "967176299",
+            "967496202"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Kaźdý z tímov strelí aspoň jeden gól",
+         "headerDetail": "Každý z tímov strelí aspoň jeden gól",
+         "headerFull": "Každý z tímov strelí aspoň jeden gól",
+         "sportEvents": [
+          {
+           "marketId": "654",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176300"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas Každý z tímov strelí aspoň 2 góly",
+         "headerDetail": "Každý z tímov strelí aspoň 2 góly",
+         "headerFull": "Každý z tímov strelí aspoň 2 góly",
+         "sportEvents": [
+          {
+           "marketId": "4133",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010146"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas Každý z tímov strelí aspoň 3 góly",
+         "headerDetail": "Každý z tímov strelí aspoň 3 góly",
+         "headerFull": "Každý z tímov strelí aspoň 3 góly",
+         "sportEvents": [
+          {
+           "marketId": "4134",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010147"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles-Vegas:Výsledok a počet gólov v zápase",
+         "headerDetail": "Výsledok a počet gólov v zápase",
+         "headerFull": "Výsledok a počet gólov v zápase",
+         "sportEvents": [
+          {
+           "marketId": "3134",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176310"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Handicap",
+         "headerDetail": "Handicap",
+         "headerFull": "Handicap",
+         "sportEvents": [
+          {
+           "marketId": "459",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176277",
+            "967176278",
+            "967176279",
+            "967176280",
+            "967176281",
+            "967176282",
+            "967176283"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "1.tretina",
+         "headerDetail": "1.tretina",
+         "headerFull": "1.tretina",
+         "sportEvents": [
+          {
+           "marketId": "383",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010134"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "2.tretina",
+         "headerDetail": "2.tretina",
+         "headerFull": "2.tretina",
+         "sportEvents": [
+          {
+           "marketId": "384",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176273"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "3.tretina",
+         "headerDetail": "3.tretina",
+         "headerFull": "3.tretina",
+         "sportEvents": [
+          {
+           "marketId": "385",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176274"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "V ktorej tretine padne najviac gólov",
+         "headerDetail": "V ktorej tretine padne najviac gólov",
+         "headerFull": "V ktorej tretine padne najviac gólov",
+         "sportEvents": [
+          {
+           "marketId": "3182",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176311"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Stávka bez remízy 1.tretina",
+         "headerDetail": "Stávka bez remízy 1.tretina",
+         "headerFull": "Stávka bez remízy 1.tretina",
+         "sportEvents": [
+          {
+           "marketId": "659",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176464"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Stávka bez remízy 2.tretina",
+         "headerDetail": "Stávka bez remízy 2.tretina",
+         "headerFull": "Stávka bez remízy 2.tretina",
+         "sportEvents": [
+          {
+           "marketId": "660",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176465"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Stávka bez remízy 3.tretina",
+         "headerDetail": "Stávka bez remízy 3.tretina",
+         "headerFull": "Stávka bez remízy 3.tretina",
+         "sportEvents": [
+          {
+           "marketId": "661",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176466"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles-Vegas Góly 1.tretina",
+         "headerDetail": "Počet gólov v 1.tretine",
+         "headerFull": "Počet gólov v 1.tretine",
+         "sportEvents": [
+          {
+           "marketId": "389",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010135",
+            "967010136",
+            "967010137",
+            "967010138",
+            "967010139",
+            "967010140",
+            "967010141"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet gólov v 2.tretine",
+         "headerDetail": "Počet gólov v 2.tretine",
+         "headerFull": "Počet gólov v 2.tretine",
+         "sportEvents": [
+          {
+           "marketId": "390",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176275"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet gólov v 3.tretine",
+         "headerDetail": "Počet gólov v 3.tretine",
+         "headerFull": "Počet gólov v 3.tretine",
+         "sportEvents": [
+          {
+           "marketId": "391",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176276"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles počet gólov 1.tretina",
+         "headerDetail": "Los Angeles počet gólov 1.tretina",
+         "headerFull": "Los Angeles počet gólov 1.tretina",
+         "sportEvents": [
+          {
+           "marketId": "10548",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176330",
+            "967176331",
+            "967176332",
+            "967176333"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Vegas počet gólov 1.tretina",
+         "headerDetail": "Vegas počet gólov 1.tretina",
+         "headerFull": "Vegas počet gólov 1.tretina",
+         "sportEvents": [
+          {
+           "marketId": "10549",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176334",
+            "967176335",
+            "967176336",
+            "967176337"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles počet gólov 2.tretina",
+         "headerDetail": "Los Angeles počet gólov 2.tretina",
+         "headerFull": "Los Angeles počet gólov 2.tretina",
+         "sportEvents": [
+          {
+           "marketId": "10550",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176338",
+            "967176339",
+            "967176340",
+            "967176341"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Vegas počet gólov 2.tretina",
+         "headerDetail": "Vegas počet gólov 2.tretina",
+         "headerFull": "Vegas počet gólov 2.tretina",
+         "sportEvents": [
+          {
+           "marketId": "10551",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176342",
+            "967176343",
+            "967176344",
+            "967496203",
+            "967176345"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles počet gólov 3.tretina",
+         "headerDetail": "Los Angeles počet gólov 3.tretina",
+         "headerFull": "Los Angeles počet gólov 3.tretina",
+         "sportEvents": [
+          {
+           "marketId": "10552",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176346",
+            "967176347",
+            "967176348",
+            "967176349"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Vegas počet gólov 3.tretina",
+         "headerDetail": "Vegas počet gólov 3.tretina",
+         "headerFull": "Vegas počet gólov 3.tretina",
+         "sportEvents": [
+          {
+           "marketId": "10553",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176350",
+            "967176351",
+            "967176352",
+            "967176353",
+            "967176354"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "1.gól",
+         "headerDetail": "1.gól",
+         "headerFull": "1.gól",
+         "sportEvents": [
+          {
+           "marketId": "327",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176265"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Prvý gól v 1.tretine",
+         "headerDetail": "Prvý gól v 1.tretine",
+         "headerFull": "Prvý gól v 1.tretine",
+         "sportEvents": [
+          {
+           "marketId": "329",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176267"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Prvý gól v 2 tretine",
+         "headerDetail": "Prvý gól v 2 tretine",
+         "headerFull": "Prvý gól v 2 tretine",
+         "sportEvents": [
+          {
+           "marketId": "330",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176268"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Prvý gól v 3.tretine",
+         "headerDetail": "Prvý gól v 3.tretine",
+         "headerFull": "Prvý gól v 3.tretine",
+         "sportEvents": [
+          {
+           "marketId": "331",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176269"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Posledný gól",
+         "headerDetail": "Posledný gól",
+         "headerFull": "Posledný gól",
+         "sportEvents": [
+          {
+           "marketId": "328",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176266"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Posledný gól v 1.tretine",
+         "headerDetail": "Posledný gól v 1.tretine",
+         "headerFull": "Posledný gól v 1.tretine",
+         "sportEvents": [
+          {
+           "marketId": "332",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176270"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Posledný gól v 2.tretine",
+         "headerDetail": "Posledný gól v 2.tretine",
+         "headerFull": "Posledný gól v 2.tretine",
+         "sportEvents": [
+          {
+           "marketId": "333",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176271"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Posledný gól v 3.tretine",
+         "headerDetail": "Posledný gól v 3.tretine",
+         "headerFull": "Posledný gól v 3.tretine",
+         "sportEvents": [
+          {
+           "marketId": "334",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176272"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Góly v presilovkách",
+         "headerDetail": "Góly v presilovkách",
+         "headerFull": "Góly v presilovkách",
+         "sportEvents": [
+          {
+           "marketId": "633",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967495687",
+            "967495688"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Obaja dajú gól v 1.tretine",
+         "headerDetail": "Obaja dajú gól v 1.tretine",
+         "headerFull": "Obaja dajú gól v 1.tretine",
+         "sportEvents": [
+          {
+           "marketId": "3184",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176312"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Obaja dajú gól v 2.tretine",
+         "headerDetail": "Obaja dajú gól v 2.tretine",
+         "headerFull": "Obaja dajú gól v 2.tretine",
+         "sportEvents": [
+          {
+           "marketId": "4131",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176314"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Obaja dajú gól v 3.tretine",
+         "headerDetail": "Obaja dajú gól v 3.tretine",
+         "headerFull": "Obaja dajú gól v 3.tretine",
+         "sportEvents": [
+          {
+           "marketId": "4132",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176315"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "V každej tretine padne aspoň jeden gól",
+         "headerDetail": "V každej tretine padne aspoň jeden gól",
+         "headerFull": "V každej tretine padne aspoň jeden gól",
+         "sportEvents": [
+          {
+           "marketId": "10448",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010148"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "1.tretina a zápas",
+         "headerDetail": "1.tretina a zápas",
+         "headerFull": "1.tretina a zápas",
+         "sportEvents": [
+          {
+           "marketId": "404",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010142"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "1.tretina alebo zápas",
+         "headerDetail": "1.tretina alebo zápas",
+         "headerFull": "1.tretina alebo zápas",
+         "sportEvents": [
+          {
+           "marketId": "357",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010131"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Pár+0:0/nepár",
+         "headerDetail": "Pár+0:0/nepár",
+         "headerFull": "Pár+0:0/nepár",
+         "sportEvents": [
+          {
+           "marketId": "326",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176463"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Víťazný rozdiel v zápase",
+         "headerDetail": "Víťazný rozdiel v zápase",
+         "headerFull": "Víťazný rozdiel v zápase",
+         "sportEvents": [
+          {
+           "marketId": "3185",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176313"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Presný výsledok",
+         "headerDetail": "Presný výsledok",
+         "headerFull": "Presný výsledok",
+         "sportEvents": [
+          {
+           "marketId": "3115",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176307"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Presný  výsledok",
+         "headerDetail": "Presný výsledok",
+         "headerFull": "Presný výsledok",
+         "sportEvents": [
+          {
+           "marketId": "3116",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176308"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Presný výsledok",
+         "headerDetail": "Presný výsledok",
+         "headerFull": "Presný výsledok",
+         "sportEvents": [
+          {
+           "marketId": "3121",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967176309"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet gólov hráča vrátane predĺženia",
+         "headerDetail": "Počet gólov hráča vrátane predĺženia",
+         "headerFull": "Počet gólov hráča vrátane predĺženia: Panarin A.",
+         "sportEvents": [
+          {
+           "marketId": "10879",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967365873",
+            "967365874",
+            "967365875",
+            "967365876",
+            "967365877",
+            "967365878",
+            "967365879",
+            "967365880",
+            "967365881",
+            "967365882",
+            "967365883",
+            "967365884",
+            "967365885",
+            "967365886",
+            "967365887",
+            "967365888",
+            "967365889",
+            "967365890",
+            "967365891",
+            "967365892",
+            "967365893",
+            "967365894",
+            "967365895",
+            "967365896",
+            "967365897",
+            "967365898",
+            "967365899",
+            "967365900",
+            "967365901",
+            "967365902",
+            "967365903",
+            "967365904",
+            "967365905",
+            "967365906",
+            "967365907",
+            "967365908"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet kanadských bodov vrátane predĺženia",
+         "headerDetail": "Počet kanadských bodov vrátane predĺženia",
+         "headerFull": "Počet kanadských bodov vrátane predĺženia: Panarin A.",
+         "sportEvents": [
+          {
+           "marketId": "5323",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967365801",
+            "967365802",
+            "967365803",
+            "967365804",
+            "967365807",
+            "967365808",
+            "967365809",
+            "967365810",
+            "967365805",
+            "967365806",
+            "967365811",
+            "967365812",
+            "967365825",
+            "967365826",
+            "967365821",
+            "967365822",
+            "967365827",
+            "967365828",
+            "967365815",
+            "967365816",
+            "967365817",
+            "967365818",
+            "967365823",
+            "967365824",
+            "967365813",
+            "967365814",
+            "967365819",
+            "967365820",
+            "967365829",
+            "967365830",
+            "967365831",
+            "967365832",
+            "967365833",
+            "967365834",
+            "967365835",
+            "967365836",
+            "967365837",
+            "967365838",
+            "967365845",
+            "967365846",
+            "967365841",
+            "967365842",
+            "967365839",
+            "967365840",
+            "967365843",
+            "967365844",
+            "967365851",
+            "967365852",
+            "967365861",
+            "967365862",
+            "967365849",
+            "967365850",
+            "967365847",
+            "967365848",
+            "967365863",
+            "967365864",
+            "967365853",
+            "967365854",
+            "967365869",
+            "967365870",
+            "967365859",
+            "967365860",
+            "967365865",
+            "967365866",
+            "967365855",
+            "967365856",
+            "967365857",
+            "967365858",
+            "967365867",
+            "967365868",
+            "967365871",
+            "967365872"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet striel na bránu",
+         "headerDetail": "Počet striel na bránu",
+         "headerFull": "Počet striel na bránu",
+         "sportEvents": [
+          {
+           "marketId": "2476",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967565663",
+            "967565664",
+            "967565665"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles strely na bránu ",
+         "headerDetail": "Los Angeles strely na bránu ",
+         "headerFull": "Los Angeles strely na bránu ",
+         "sportEvents": [
+          {
+           "marketId": "816",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967565661"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Vegas strely na bránu ",
+         "headerDetail": "Vegas strely na bránu ",
+         "headerFull": "Vegas strely na bránu ",
+         "sportEvents": [
+          {
+           "marketId": "817",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967565662"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Viac striel na bránu",
+         "headerDetail": "Viac striel na bránu",
+         "headerFull": "Viac striel na bránu",
+         "sportEvents": [
+          {
+           "marketId": "349",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967565660"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Trestné strieľanie",
+         "headerDetail": "Trestné strieľanie",
+         "headerFull": "Trestné strieľanie",
+         "sportEvents": [
+          {
+           "marketId": "358",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010132"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet trestov na 2 minúty",
+         "headerDetail": "Počet trestov na 2 minúty",
+         "headerFull": "Počet trestov na 2 minúty",
+         "sportEvents": [
+          {
+           "marketId": "2553",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967498934",
+            "967498935",
+            "967498936"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles počet 2-min. trestov ",
+         "headerDetail": "Los Angeles počet 2-min. trestov",
+         "headerFull": "Los Angeles počet 2-min. trestov",
+         "sportEvents": [
+          {
+           "marketId": "5650",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967498937"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Vegas počet 2-min. trestov ",
+         "headerDetail": "Vegas počet 2-min. trestov ",
+         "headerFull": "Vegas počet 2-min. trestov ",
+         "sportEvents": [
+          {
+           "marketId": "5651",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967498938"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Viac trestov na 2 minúty",
+         "headerDetail": "Viac trestov na 2 minúty",
+         "headerFull": "Viac trestov na 2 minúty",
+         "sportEvents": [
+          {
+           "marketId": "5652",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967498939"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Tím strelí gól v oslabení",
+         "headerDetail": "Tím strelí gól v oslabení",
+         "headerFull": "Tím strelí gól v oslabení",
+         "sportEvents": [
+          {
+           "marketId": "632",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010143"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Los Angeles - Vegas: Gól do prázd.brány",
+         "headerDetail": "Gól do prázd.brány",
+         "headerFull": "Gól do prázd.brány",
+         "sportEvents": [
+          {
+           "marketId": "634",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967010144"
+           ],
+           "first": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet striel na bránu hráča vrátane predĺženia",
+         "headerDetail": "Počet striel na bránu hráča vrátane predĺženia",
+         "headerFull": "Počet striel na bránu hráča vrátane predĺženia: Kempe A.",
+         "sportEvents": [
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967494473"
+           ],
+           "first": true
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967494474"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967494475"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967494476"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967494477"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477336"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477337"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477338"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477339"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477340"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967481151"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477328"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967494472"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477329"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477332"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477333"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477334"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477335"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477330"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477331"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967516278"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967516279"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967481152"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967481153"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967481154"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967481155"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567869"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567870"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567871"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967586329"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477341"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477342"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477343"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477344"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567872"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477345"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477346"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967516280"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567873"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967516281"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477355"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477356"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477357"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967507954"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967507955"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477358"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477359"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967507956"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967516282"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967586330"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477347"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477348"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477349"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477350"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477351"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477352"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477353"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477354"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477361"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477362"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477363"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477364"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477365"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967516283"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567877"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567878"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567879"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567880"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967477360"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967507957"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967507958"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567874"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567875"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11237",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567876"
+           ],
+           "first": false
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "date": "2026-12-02",
+       "betHeaders": [
+        {
+         "header": "Počet asistencií hráča vrátane predĺženia",
+         "headerDetail": "Počet asistencií hráča vrátane predĺženia",
+         "headerFull": "Počet asistencií hráča vrátane predĺženia: Byfield Q.",
+         "sportEvents": [
+          {
+           "marketId": "11235",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567864"
+           ],
+           "first": true
+          },
+          {
+           "marketId": "11235",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567865"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11235",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967714602"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11235",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567866"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11235",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567868"
+           ],
+           "first": false
+          },
+          {
+           "marketId": "11235",
+           "sportEventId": "1016365968",
+           "betIds": [
+            "967567867"
+           ],
+           "first": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   "resultBetsHierarchy": [],
+   "marketHierarchy": {
+    "shortcut": [
+     "363",
+     "324",
+     "4135"
+    ],
+    "other": [
+     "327",
+     "383",
+     "357",
+     "384",
+     "385",
+     "10548",
+     "10550",
+     "10552",
+     "459",
+     "10549",
+     "10551",
+     "10553",
+     "4133",
+     "4134",
+     "654",
+     "328",
+     "332",
+     "333",
+     "334",
+     "2510",
+     "622",
+     "10879",
+     "621",
+     "389",
+     "5323",
+     "3116",
+     "3115",
+     "3121",
+     "329",
+     "330",
+     "331",
+     "636",
+     "659",
+     "660",
+     "661",
+     "10448",
+     "3134"
+    ]
+   },
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "flags": {
+    "flag": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.svg",
+    "flagNative": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.png"
+   },
+   "icons": {
+    "flags": [
+     {
+      "flag": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.svg",
+      "flagNative": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.png"
+     },
+     {
+      "flag": "https://prod-static.nike.sk/nike/cake-cms/flags/Canada.svg",
+      "flagNative": "https://prod-static.nike.sk/nike/cake-cms/flags/Canada.png"
+     }
+    ],
+    "colorPrimary": "#4b99d6",
+    "colorSecondary": "#3c7aab"
+   },
+   "betBuilderEnabled": false,
+   "allowedBetBuilderPrematch": true,
+   "allowedBetBuilderLive": true
+  }
+ ],
+ "bets": [
+  {
+   "betId": "967010130",
+   "marketId": "324",
+   "sportEventId": "1016365968",
+   "header": "Víťaz zápasu do rozhodnutia",
+   "headerDetail": "Víťaz zápasu do rozhodnutia",
+   "headerFull": "Víťaz zápasu do rozhodnutia",
+   "betNumber": "432431",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 2.06,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 2.06,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "Los Angeles"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": true,
+      "tip": "50",
+      "odds": 1.74,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "Vegas"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "4",
+    "awayScore": "3",
+    "scoreToShow": "1"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "marketGroupId": 102,
+    "marketGroupCombinationMask": 10,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [],
+   "combinableToBetBuilder": true
+  },
+  {
+   "betId": "967010133",
+   "marketId": "363",
+   "sportEventId": "1016365968",
+   "header": "Zápas",
+   "headerDetail": "Zápas",
+   "headerFull": "Zápas",
+   "betNumber": "432434",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 2.85,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 2.85,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "Los Angeles"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "88",
+      "odds": 3.65,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "remíza"
+     },
+     {
+      "row": 0,
+      "col": 2,
+      "bold": true,
+      "tip": "50",
+      "odds": 2.3,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "Vegas"
+     }
+    ],
+    [
+     {
+      "row": 1,
+      "col": 0,
+      "bold": false,
+      "tip": "52",
+      "odds": 1.6,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "1X"
+     },
+     {
+      "row": 1,
+      "col": 1,
+      "bold": false,
+      "tip": "51",
+      "odds": 1.27,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "12"
+     },
+     {
+      "row": 1,
+      "col": 2,
+      "bold": false,
+      "tip": "53",
+      "odds": 1.41,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "X2"
+     }
+    ]
+   ],
+   "rows": 2,
+   "cols": 3,
+   "narrowCol": 1,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "3",
+    "awayScore": "3",
+    "scoreToShow": "X"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "marketGroupId": 102,
+    "marketGroupCombinationMask": 10,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [],
+   "combinableToBetBuilder": true
+  },
+  {
+   "betId": "967010135",
+   "marketId": "389",
+   "sportEventId": "1016365968",
+   "header": "Los Angeles-Vegas Góly 1.tretina",
+   "headerDetail": "Počet gólov v 1.tretine",
+   "headerFull": "Počet gólov v 1.tretine",
+   "betNumber": "432436",
+   "game": "Prematch",
+   "betOrder": 500000.0,
+   "oddsOrder": 5.09,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": false,
+      "tip": "49",
+      "odds": 5.09,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "menej ako 0.5"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "50",
+      "odds": 1.13,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "viac ako 0.5"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "1",
+    "awayScore": "0.5",
+    "scoreToShow": "2"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [
+    "0.5"
+   ],
+   "combinableToBetBuilder": true
+  },
+  {
+   "betId": "967010136",
+   "marketId": "389",
+   "sportEventId": "1016365968",
+   "header": "Los Angeles-Vegas Góly 1.tretina",
+   "headerDetail": "Počet gólov v 1.tretine",
+   "headerFull": "Počet gólov v 1.tretine",
+   "betNumber": "432437",
+   "game": "Prematch",
+   "betOrder": 1000000.0,
+   "oddsOrder": 3.71,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": false,
+      "tip": "49",
+      "odds": 3.71,
+      "enabled": true,
+      "locked": false,
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "menej ako 1.0"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "50",
+      "odds": 1.23,
+      "enabled": true,
+      "locked": false,
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "viac ako 1.0"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "1",
+    "awayScore": "1",
+    "scoreToShow": "X"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [
+    "1.0"
+   ],
+   "combinableToBetBuilder": false
+  },
+  {
+   "betId": "967010137",
+   "marketId": "389",
+   "sportEventId": "1016365968",
+   "header": "Los Angeles-Vegas Góly 1.tretina",
+   "headerDetail": "Počet gólov v 1.tretine",
+   "headerFull": "Počet gólov v 1.tretine",
+   "betNumber": "432438",
+   "game": "Prematch",
+   "betOrder": 1500000.0,
+   "oddsOrder": 2.04,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": false,
+      "tip": "49",
+      "odds": 2.04,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "menej ako 1.5"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "50",
+      "odds": 1.7,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "viac ako 1.5"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "1",
+    "awayScore": "1.5",
+    "scoreToShow": "1"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [
+    "1.5"
+   ],
+   "combinableToBetBuilder": true
+  },
+  {
+   "betId": "967010138",
+   "marketId": "389",
+   "sportEventId": "1016365968",
+   "header": "Los Angeles-Vegas Góly 1.tretina",
+   "headerDetail": "Počet gólov v 1.tretine",
+   "headerFull": "Počet gólov v 1.tretine",
+   "betNumber": "432439",
+   "game": "Prematch",
+   "betOrder": 2000000.0,
+   "oddsOrder": 1.54,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": false,
+      "tip": "49",
+      "odds": 1.54,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "menej ako 2.0"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "50",
+      "odds": 2.32,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "viac ako 2.0"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "1",
+    "awayScore": "2",
+    "scoreToShow": "1"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [
+    "2.0"
+   ],
+   "combinableToBetBuilder": false
+  },
+  {
+   "betId": "967010139",
+   "marketId": "389",
+   "sportEventId": "1016365968",
+   "header": "Los Angeles-Vegas Góly 1.tretina",
+   "headerDetail": "Počet gólov v 1.tretine",
+   "headerFull": "Počet gólov v 1.tretine",
+   "betNumber": "432440",
+   "game": "Prematch",
+   "betOrder": 2500000.0,
+   "oddsOrder": 1.33,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": false,
+      "tip": "49",
+      "odds": 1.33,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "menej ako 2.5"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "50",
+      "odds": 3.06,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "viac ako 2.5"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "1",
+    "awayScore": "2.5",
+    "scoreToShow": "1"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [
+    "2.5"
+   ],
+   "combinableToBetBuilder": true
+  },
+  {
+   "betId": "967010140",
+   "marketId": "389",
+   "sportEventId": "1016365968",
+   "header": "Los Angeles-Vegas Góly 1.tretina",
+   "headerDetail": "Počet gólov v 1.tretine",
+   "headerFull": "Počet gólov v 1.tretine",
+   "betNumber": "432441",
+   "game": "Prematch",
+   "betOrder": 3000000.0,
+   "oddsOrder": 1.14,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": false,
+      "tip": "49",
+      "odds": 1.14,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "menej ako 3.0"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "50",
+      "odds": 4.99,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "viac ako 3.0"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "1",
+    "awayScore": "3",
+    "scoreToShow": "1"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [
+    "3.0"
+   ],
+   "combinableToBetBuilder": false
+  },
+  {
+   "betId": "967010141",
+   "marketId": "389",
+   "sportEventId": "1016365968",
+   "header": "Los Angeles-Vegas Góly 1.tretina",
+   "headerDetail": "Počet gólov v 1.tretine",
+   "headerFull": "Počet gólov v 1.tretine",
+   "betNumber": "432442",
+   "game": "Prematch",
+   "betOrder": 3500000.0,
+   "oddsOrder": 1.1,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": false,
+      "tip": "49",
+      "odds": 1.1,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "menej ako 3.5"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "50",
+      "odds": 5.83,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "viac ako 3.5"
+     }
+    ]
+   ],
+   "rows": 1,
+   "cols": 2,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "1",
+    "awayScore": "3.5",
+    "scoreToShow": "1"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [
+    "3.5"
+   ],
+   "combinableToBetBuilder": true
+  }
+ ],
+ "markets": [],
+ "sportEvents": [
+  {
+   "tournamentId": "11",
+   "sportEventId": "1016365968",
+   "betCount": 317,
+   "statisticsId": "72909730",
+   "sportId": "3",
+   "isLive": false,
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "expiration": "2026-12-02T04:00:00+01:00",
+   "articleId": 2405170,
+   "articleIds": [
+    2405170,
+    2404987
+   ],
+   "articleNiceUrl": "Los-Angeles-Vegas",
+   "sportName": "Hokej",
+   "tournamentName": "NHL ",
+   "matchHeaders": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "externalReference": "1016365968",
+   "conflictingBetEvents": [],
+   "matchTemplate": "H2H",
+   "infoCentre": {
+    "liveTemplateId": 6,
+    "prematchTemplateId": 62
+   },
+   "streams": [
+    {
+     "id": "72909730",
+     "streamId": "72909730",
+     "streamParamId": "72909730",
+     "streamType": "LIVE_MATCH_TRACKER",
+     "streamState": "SCHEDULED",
+     "providerId": "25",
+     "providerName": "Betradar"
+    }
+   ]
+  }
+ ],
+ "marketCategories": [],
+ "mbm": {
+  "matchId": "1016365968",
+  "mbms": [
+   {
+    "id": "310727467",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "1. tretina",
+     "en": "Period 1",
+     "hu": "1. harmad"
+    },
+    "order": 2,
+    "timeSeconds": 965,
+    "type": "SCORE",
+    "score": {
+     "home": "0",
+     "away": "1"
+    },
+    "participant": "AWAY",
+    "player": "William Karlsson (Ivan Barbashev, Tomas Hertl)",
+    "periodOrder": 1
+   },
+   {
+    "id": "310727738",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "1. tretina",
+     "en": "Period 1",
+     "hu": "1. harmad"
+    },
+    "order": 3,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "0",
+     "away": "1"
+    },
+    "info": {
+     "sk": "Koniec 1. tretiny",
+     "en": "End of 1st Period",
+     "hu": "End of 1st Period"
+    },
+    "periodOrder": 1
+   },
+   {
+    "id": "310729106",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "2. tretina",
+     "en": "Period 2",
+     "hu": "2. harmad"
+    },
+    "order": 6,
+    "timeSeconds": 1453,
+    "type": "SCORE",
+    "score": {
+     "home": "1",
+     "away": "1"
+    },
+    "participant": "HOME",
+    "player": "Alex Laferriere (Adrian Kempe, Artemi Panarin)",
+    "periodOrder": 2
+   },
+   {
+    "id": "310729720",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "2. tretina",
+     "en": "Period 2",
+     "hu": "2. harmad"
+    },
+    "order": 8,
+    "timeSeconds": 1822,
+    "type": "SCORE",
+    "score": {
+     "home": "2",
+     "away": "1"
+    },
+    "participant": "HOME",
+    "player": "Scott Laughton (Joel Armia)",
+    "periodOrder": 2
+   },
+   {
+    "id": "310730650",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "2. tretina",
+     "en": "Period 2",
+     "hu": "2. harmad"
+    },
+    "order": 9,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "2",
+     "away": "1"
+    },
+    "info": {
+     "sk": "Koniec 2. tretiny",
+     "en": "End of 2nd Period",
+     "hu": "End of 2nd Period"
+    },
+    "periodOrder": 2
+   },
+   {
+    "id": "310731594",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 12,
+    "timeSeconds": 2490,
+    "type": "SCORE",
+    "score": {
+     "home": "3",
+     "away": "1"
+    },
+    "participant": "HOME",
+    "player": "Quinton Byfield (Brandt Clarke, Alex Laferriere)",
+    "periodOrder": 3
+   },
+   {
+    "id": "310732154",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 14,
+    "timeSeconds": 2829,
+    "type": "SCORE",
+    "score": {
+     "home": "3",
+     "away": "2"
+    },
+    "participant": "AWAY",
+    "player": "Victor Olofsson (Tomas Hertl, Mitchell Marner)",
+    "periodOrder": 3
+   },
+   {
+    "id": "310732354",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 16,
+    "timeSeconds": 3000,
+    "type": "SCORE",
+    "score": {
+     "home": "3",
+     "away": "3"
+    },
+    "participant": "AWAY",
+    "player": "William Karlsson (Dylan Coghlan, Rasmus Andersson)",
+    "periodOrder": 3
+   },
+   {
+    "id": "310733329",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 17,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "3",
+     "away": "3"
+    },
+    "info": {
+     "sk": "Koniec 3. tretiny",
+     "en": "End of 3rd Period",
+     "hu": "End of 3rd Period"
+    },
+    "periodOrder": 3
+   },
+   {
+    "id": "310733696",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "Predĺženie",
+     "en": "Overtime",
+     "hu": "Overtime"
+    },
+    "order": 19,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "3",
+     "away": "3"
+    },
+    "info": {
+     "sk": "Koniec predĺženia",
+     "en": "End of overtime",
+     "hu": "Koniec predĺženia"
+    },
+    "periodOrder": 4
+   },
+   {
+    "id": "310733993",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "Predĺženie",
+     "en": "Overtime",
+     "hu": "Overtime"
+    },
+    "order": 21,
+    "timeSeconds": 3900,
+    "type": "SCORE",
+    "score": {
+     "home": "4",
+     "away": "3"
+    },
+    "participant": "HOME",
+    "periodOrder": 4
+   },
+   {
+    "id": "310733994",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "Predĺženie",
+     "en": "Overtime",
+     "hu": "Overtime"
+    },
+    "order": 22,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "4",
+     "away": "3"
+    },
+    "info": {
+     "sk": "Koniec predĺženia",
+     "en": "End of overtime",
+     "hu": "Koniec predĺženia"
+    },
+    "periodOrder": 4
+   }
+  ]
+ },
+ "minBoxOrder": 0,
+ "maxBoxOrder": 0,
+ "primaryBetCount": 317
+}

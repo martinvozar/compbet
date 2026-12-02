@@ -25,6 +25,7 @@ from compbet.db.models import (
 from compbet.db.session import make_engine, make_session_factory
 from compbet.detector import Edge, find_edges, record_new_alerts
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
+from compbet.evaluation import EVAL_INTERVAL, close_alerts, settle_results
 from compbet.health import HealthTracker, stale_collectors
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
 from compbet.notify.telegram import NotifyError, TelegramNotifier, format_alert
@@ -233,6 +234,41 @@ async def _pipeline_loop(
         await asyncio.sleep(PIPELINE_INTERVAL)
 
 
+async def evaluate_once(
+    session_factory: SessionFactory,
+    collector: NikeCollector,
+    client: httpx.AsyncClient,
+    lock: asyncio.Lock,
+    settings: Settings,
+    now: datetime,
+) -> None:
+    with session_factory() as session:
+        close_alerts(session, now, settings)
+
+        async def fetch(external_id: str, needed: set[str]) -> list[dict]:
+            async with lock:  # shares the Niké rate limit with the collector loops
+                return await collector.fetch_result_bets(client, external_id, needed)
+
+        await settle_results(session, fetch, now)
+
+
+async def _evaluation_loop(
+    session_factory: SessionFactory,
+    collector: NikeCollector,
+    client: httpx.AsyncClient,
+    lock: asyncio.Lock,
+    settings: Settings,
+) -> None:
+    while True:
+        try:
+            await evaluate_once(
+                session_factory, collector, client, lock, settings, datetime.now(UTC)
+            )
+        except Exception:
+            log.exception("evaluation failed")
+        await asyncio.sleep(EVAL_INTERVAL)
+
+
 async def _health_loop(
     session_factory: SessionFactory,
     notifier: TelegramNotifier,
@@ -263,10 +299,8 @@ async def main() -> None:
     settings = Settings()
     engine = make_engine(settings.database_url)
     session_factory = make_session_factory(engine)
-    collectors: list[Collector] = [
-        PinnacleCollector(api_key=settings.pinnacle_api_key),
-        NikeCollector(),
-    ]
+    nike = NikeCollector()
+    collectors: list[Collector] = [PinnacleCollector(api_key=settings.pinnacle_api_key), nike]
     with session_factory() as session:
         for c in collectors:
             ensure_bookmaker(session, c.code, c.name)
@@ -274,8 +308,9 @@ async def main() -> None:
     async with httpx.AsyncClient(timeout=20) as client:
         notifier = TelegramNotifier(settings.telegram_bot_token, settings.telegram_chat_id, client)
         tasks = []
+        locks = {c.code: asyncio.Lock() for c in collectors}
         for c in collectors:
-            lock = asyncio.Lock()
+            lock = locks[c.code]
             for hours, interval, jitter in (
                 (settings.near_window_hours, settings.near_interval_seconds, NEAR_JITTER),
                 (settings.far_window_hours, settings.far_interval_seconds, FAR_JITTER),
@@ -284,6 +319,7 @@ async def main() -> None:
                     _collector_loop(c, hours, interval, jitter, lock, session_factory, client)
                 )
         tasks.append(_pipeline_loop(session_factory, notifier, settings))
+        tasks.append(_evaluation_loop(session_factory, nike, client, locks[nike.code], settings))
         tasks.append(_health_loop(session_factory, notifier, settings, collectors))
         runner = asyncio.gather(*tasks)
         loop = asyncio.get_running_loop()

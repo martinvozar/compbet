@@ -1,0 +1,1271 @@
+{
+ "boxes": [
+  {
+   "hasNikeStatistics": true,
+   "boxId": "bi-3-318-11",
+   "sportId": "3",
+   "name": "NHL ",
+   "betIds": [],
+   "resultBetIds": [
+    "967010133"
+   ],
+   "marketIds": [],
+   "liveSportEventIds": [],
+   "sportEventIds": [
+    "1016365968"
+   ],
+   "title": "NHL ",
+   "subtitle": "Hokej",
+   "selectedMarketIds": [],
+   "order": 100034.0,
+   "special": false,
+   "behavior": {
+    "showMarkets": true,
+    "supportsExpandedBets": true
+   },
+   "statisticsId": "142",
+   "layout": "hokej",
+   "prematchHierarchy": [],
+   "selectedBetsHierarchy": {},
+   "resultBetsHierarchy": [
+    {
+     "marketId": "363",
+     "sportEventId": "1016365968",
+     "betIds": [
+      "967010133"
+     ],
+     "first": false
+    }
+   ],
+   "marketHierarchy": {
+    "shortcut": [],
+    "other": []
+   },
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "allowMarketCombinations": false,
+   "flags": {
+    "flag": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.svg",
+    "flagNative": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.png"
+   },
+   "icons": {
+    "flags": [
+     {
+      "flag": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.svg",
+      "flagNative": "https://prod-static.nike.sk/nike/cake-cms/flags/United%20States.png"
+     },
+     {
+      "flag": "https://prod-static.nike.sk/nike/cake-cms/flags/Canada.svg",
+      "flagNative": "https://prod-static.nike.sk/nike/cake-cms/flags/Canada.png"
+     }
+    ],
+    "colorPrimary": "#4b99d6",
+    "colorSecondary": "#3c7aab"
+   },
+   "betBuilderEnabled": false,
+   "allowedBetBuilderPrematch": true,
+   "allowedBetBuilderLive": true
+  }
+ ],
+ "bets": [
+  {
+   "betId": "967010133",
+   "marketId": "363",
+   "sportEventId": "1016365968",
+   "header": "Zápas",
+   "headerDetail": "Zápas",
+   "headerFull": "Zápas",
+   "betNumber": "432434",
+   "game": "Prematch",
+   "betOrder": 0.0,
+   "oddsOrder": 2.85,
+   "participantOrder": "Los Angeles - Vegas",
+   "expirationTime": "2026-12-02T04:00:00+01:00",
+   "selectionGrid": [
+    [
+     {
+      "row": 0,
+      "col": 0,
+      "bold": true,
+      "tip": "49",
+      "odds": 2.85,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "Los Angeles"
+     },
+     {
+      "row": 0,
+      "col": 1,
+      "bold": false,
+      "tip": "88",
+      "odds": 3.65,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [
+       "Popular"
+      ],
+      "selected": false,
+      "type": "result",
+      "name": "remíza"
+     },
+     {
+      "row": 0,
+      "col": 2,
+      "bold": true,
+      "tip": "50",
+      "odds": 2.3,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "Vegas"
+     }
+    ],
+    [
+     {
+      "row": 1,
+      "col": 0,
+      "bold": false,
+      "tip": "52",
+      "odds": 1.6,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "1X"
+     },
+     {
+      "row": 1,
+      "col": 1,
+      "bold": false,
+      "tip": "51",
+      "odds": 1.27,
+      "enabled": true,
+      "locked": false,
+      "winState": "Losing",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "12"
+     },
+     {
+      "row": 1,
+      "col": 2,
+      "bold": false,
+      "tip": "53",
+      "odds": 1.41,
+      "enabled": true,
+      "locked": false,
+      "winState": "Win",
+      "flags": [],
+      "selected": false,
+      "type": "result",
+      "name": "X2"
+     }
+    ]
+   ],
+   "rows": 2,
+   "cols": 3,
+   "narrowCol": 1,
+   "visibleRows": 0,
+   "section": "Result",
+   "bettingState": "FINISHED",
+   "result": {
+    "homeScore": "3",
+    "awayScore": "3",
+    "scoreToShow": "X"
+   },
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "tournamentNote": "Rozšírená ponuka LIVE",
+   "sportId": "3",
+   "extras": [],
+   "validationRules": {
+    "marketCombinationNumber": 0,
+    "marketExclusionNumber": 0,
+    "maxMultiple": 0,
+    "maxStake": 0,
+    "minMultiple": 0,
+    "minStake": 0
+   },
+   "combinationRules": {
+    "marketCombinable": false,
+    "marketGroupId": 102,
+    "marketGroupCombinationMask": 10,
+    "tournamentAllowMarketCombinations": false,
+    "marketUniqueParticipantCheck": "none"
+   },
+   "betParticipants": [
+    {
+     "participantId": 82,
+     "participantType": "team"
+    },
+    {
+     "participantId": 39891,
+     "participantType": "team"
+    }
+   ],
+   "betParams": [],
+   "combinableToBetBuilder": true
+  }
+ ],
+ "markets": [
+  {
+   "marketId": "363",
+   "primary": true,
+   "isShortcutInBox": true,
+   "name": "Zápas",
+   "strategy": "V1",
+   "order": 142,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10550",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Domáci počet gólov v 2.tretine",
+   "strategy": "V1",
+   "order": 185,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10879",
+   "primary": false,
+   "isShortcutInBox": true,
+   "name": "Počet gólov hráča vrátane predĺženia",
+   "strategy": "V4",
+   "order": 477,
+   "groupBets": true,
+   "ticketShowParticipants": true,
+   "ticketCombinable": true,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10549",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Hostia počet gólov v 1.tretine",
+   "strategy": "V1",
+   "order": 184,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10548",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Domáci počet gólov v 1.tretine",
+   "strategy": "V1",
+   "order": 183,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "5652",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Viac trestov na 2 minúty",
+   "strategy": "V1",
+   "order": 872,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "621",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet gólov prvý tím",
+   "strategy": "V1",
+   "order": 159,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10553",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Hostia počet gólov v 3.tretine",
+   "strategy": "V1",
+   "order": 188,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10552",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Domáci počet gólov v 3.tretine",
+   "strategy": "V1",
+   "order": 187,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "459",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Handicap",
+   "strategy": "V1",
+   "order": 169,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "660",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Stávka bez remízy 2.tretina",
+   "strategy": "V1",
+   "order": 177,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "324",
+   "primary": false,
+   "isShortcutInBox": true,
+   "name": "Víťaz zápasu do rozhodnutia",
+   "strategy": "V1",
+   "order": 153,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "5323",
+   "primary": false,
+   "isShortcutInBox": true,
+   "name": "Počet kanadských bodov vrátane predĺženia",
+   "strategy": "V4",
+   "order": 478,
+   "groupBets": true,
+   "ticketShowParticipants": true,
+   "ticketCombinable": true,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "326",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Pár+0:0/nepár",
+   "strategy": "V1",
+   "order": 272,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "622",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet gólov druhý tím ",
+   "strategy": "V1",
+   "order": 160,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "4133",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Každý z tímov strelí aspoň 2 góly",
+   "strategy": "V1",
+   "order": 162,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "2510",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet gólov do rozhodnutia",
+   "strategy": "V1",
+   "order": 158,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "4135",
+   "primary": false,
+   "isShortcutInBox": true,
+   "name": "Počet gólov v zápase",
+   "strategy": "V1",
+   "order": 156,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "3184",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Obaja dajú gól v 1.tretine",
+   "strategy": "V1",
+   "order": 215,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "389",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet gólov v 1.tretine",
+   "strategy": "V1",
+   "order": 180,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "4132",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Obaja dajú gól v 3.tretine",
+   "strategy": "V1",
+   "order": 217,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "391",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet gólov v 3.tretine",
+   "strategy": "V1",
+   "order": 182,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "2553",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet trestov na 2 minúty",
+   "strategy": "V1",
+   "order": 864,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "5650",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet 2-min. trestov domáci",
+   "strategy": "V1",
+   "order": 866,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "633",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Góly v presilovkách",
+   "strategy": "V1",
+   "order": 200,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "816",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Strely na bránu(domáci)",
+   "strategy": "V1",
+   "order": 671,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "3182",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "V ktorej tretine padne najviac gólov",
+   "strategy": "V1",
+   "order": 173,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "11237",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet striel na bránu hráča vrátane predĺženia",
+   "strategy": "V4",
+   "order": 14474,
+   "groupBets": false,
+   "ticketShowParticipants": true,
+   "ticketCombinable": true,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "328",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Posledný gól",
+   "strategy": "V1",
+   "order": 195,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "11235",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet asistencií hráča vrátane predĺženia",
+   "strategy": "V2",
+   "order": 14477,
+   "groupBets": false,
+   "ticketShowParticipants": true,
+   "ticketCombinable": true,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "331",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Prvý gól v 3.tretine",
+   "strategy": "V1",
+   "order": 194,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "330",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Prvý gól v 2 tretine",
+   "strategy": "V1",
+   "order": 193,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "327",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "1.gól",
+   "strategy": "V1",
+   "order": 189,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "329",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Prvý gól v 1.tretine",
+   "strategy": "V1",
+   "order": 192,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "334",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Posledný gól v 3.tretine",
+   "strategy": "V1",
+   "order": 198,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "3115",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Presný výsledok",
+   "strategy": "V1",
+   "order": 471,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "3185",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Víťazný rozdiel v zápase",
+   "strategy": "V1",
+   "order": 470,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "332",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Posledný gól v 1.tretine",
+   "strategy": "V1",
+   "order": 196,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "384",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "2.tretina",
+   "strategy": "V1",
+   "order": 171,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "661",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Stávka bez remízy 3.tretina",
+   "strategy": "V1",
+   "order": 178,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "349",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Viac striel na bránu",
+   "strategy": "V1",
+   "order": 858,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10551",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Hostia počet gólov v 2.tretine",
+   "strategy": "V1",
+   "order": 186,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "3116",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Presný  výsledok",
+   "strategy": "V1",
+   "order": 472,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "659",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Stávka bez remízy 1.tretina",
+   "strategy": "V1",
+   "order": 176,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "636",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Stávka bez remízy",
+   "strategy": "V1",
+   "order": 154,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "654",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Obaja dajú gól",
+   "strategy": "V1",
+   "order": 161,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "3134",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Výsledok a počet gólov v zápase",
+   "strategy": "V1",
+   "order": 167,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "383",
+   "primary": false,
+   "isShortcutInBox": true,
+   "name": "1.tretina",
+   "strategy": "V1",
+   "order": 170,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "4131",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Obaja dajú gól v 2.tretine",
+   "strategy": "V1",
+   "order": 216,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "385",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "3.tretina",
+   "strategy": "V1",
+   "order": 172,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "333",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Posledný gól v 2.tretine",
+   "strategy": "V1",
+   "order": 197,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "390",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet gólov v 2.tretine",
+   "strategy": "V1",
+   "order": 181,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "4134",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Každý z tímov strelí aspoň 3 góly",
+   "strategy": "V1",
+   "order": 163,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "634",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Gól do prázd.brány",
+   "strategy": "V1",
+   "order": 874,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "10448",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "V každej tretine padne aspoň jeden gól",
+   "strategy": "V1",
+   "order": 222,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "2476",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "počet striel na bránu",
+   "strategy": "V1",
+   "order": 670,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "3121",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Presný výsledok",
+   "strategy": "V1",
+   "order": 473,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "817",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Strely na bránu (hostia)",
+   "strategy": "V1",
+   "order": 826,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "404",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "1.tretina a zápas",
+   "strategy": "V1",
+   "order": 227,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "357",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "1.tretina alebo zápas",
+   "strategy": "V1",
+   "order": 253,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "5651",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Počet 2-min. trestov hostia",
+   "strategy": "V1",
+   "order": 871,
+   "groupBets": true,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "358",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Trestné strieľanie",
+   "strategy": "V1",
+   "order": 862,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  },
+  {
+   "marketId": "632",
+   "primary": false,
+   "isShortcutInBox": false,
+   "name": "Tím strelí gól v oslabení",
+   "strategy": "V1",
+   "order": 873,
+   "groupBets": false,
+   "ticketShowParticipants": false,
+   "ticketCombinable": false,
+   "collapse": "NONE"
+  }
+ ],
+ "sportEvents": [
+  {
+   "tournamentId": "11",
+   "sportEventId": "1016365968",
+   "betCount": 317,
+   "statisticsId": "72909730",
+   "sportId": "3",
+   "isLive": false,
+   "participants": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "expiration": "2026-12-02T04:00:00+01:00",
+   "articleId": 2405170,
+   "articleIds": [
+    2405170,
+    2404987
+   ],
+   "articleNiceUrl": "Los-Angeles-Vegas",
+   "sportName": "Hokej",
+   "tournamentName": "NHL ",
+   "matchHeaders": [
+    "Los Angeles",
+    "Vegas"
+   ],
+   "externalReference": "1016365968",
+   "conflictingBetEvents": [],
+   "matchTemplate": "H2H",
+   "infoCentre": {
+    "liveTemplateId": 6,
+    "prematchTemplateId": 62
+   },
+   "streams": [
+    {
+     "id": "72909730",
+     "streamId": "72909730",
+     "streamParamId": "72909730",
+     "streamType": "LIVE_MATCH_TRACKER",
+     "streamState": "SCHEDULED",
+     "providerId": "25",
+     "providerName": "Betradar"
+    }
+   ]
+  }
+ ],
+ "mbm": {
+  "matchId": "1016365968",
+  "mbms": [
+   {
+    "id": "310727467",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "1. tretina",
+     "en": "Period 1",
+     "hu": "1. harmad"
+    },
+    "order": 2,
+    "timeSeconds": 965,
+    "type": "SCORE",
+    "score": {
+     "home": "0",
+     "away": "1"
+    },
+    "participant": "AWAY",
+    "player": "William Karlsson (Ivan Barbashev, Tomas Hertl)",
+    "periodOrder": 1
+   },
+   {
+    "id": "310727738",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "1. tretina",
+     "en": "Period 1",
+     "hu": "1. harmad"
+    },
+    "order": 3,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "0",
+     "away": "1"
+    },
+    "info": {
+     "sk": "Koniec 1. tretiny",
+     "en": "End of 1st Period",
+     "hu": "End of 1st Period"
+    },
+    "periodOrder": 1
+   },
+   {
+    "id": "310729106",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "2. tretina",
+     "en": "Period 2",
+     "hu": "2. harmad"
+    },
+    "order": 6,
+    "timeSeconds": 1453,
+    "type": "SCORE",
+    "score": {
+     "home": "1",
+     "away": "1"
+    },
+    "participant": "HOME",
+    "player": "Alex Laferriere (Adrian Kempe, Artemi Panarin)",
+    "periodOrder": 2
+   },
+   {
+    "id": "310729720",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "2. tretina",
+     "en": "Period 2",
+     "hu": "2. harmad"
+    },
+    "order": 8,
+    "timeSeconds": 1822,
+    "type": "SCORE",
+    "score": {
+     "home": "2",
+     "away": "1"
+    },
+    "participant": "HOME",
+    "player": "Scott Laughton (Joel Armia)",
+    "periodOrder": 2
+   },
+   {
+    "id": "310730650",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "2. tretina",
+     "en": "Period 2",
+     "hu": "2. harmad"
+    },
+    "order": 9,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "2",
+     "away": "1"
+    },
+    "info": {
+     "sk": "Koniec 2. tretiny",
+     "en": "End of 2nd Period",
+     "hu": "End of 2nd Period"
+    },
+    "periodOrder": 2
+   },
+   {
+    "id": "310731594",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 12,
+    "timeSeconds": 2490,
+    "type": "SCORE",
+    "score": {
+     "home": "3",
+     "away": "1"
+    },
+    "participant": "HOME",
+    "player": "Quinton Byfield (Brandt Clarke, Alex Laferriere)",
+    "periodOrder": 3
+   },
+   {
+    "id": "310732154",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 14,
+    "timeSeconds": 2829,
+    "type": "SCORE",
+    "score": {
+     "home": "3",
+     "away": "2"
+    },
+    "participant": "AWAY",
+    "player": "Victor Olofsson (Tomas Hertl, Mitchell Marner)",
+    "periodOrder": 3
+   },
+   {
+    "id": "310732354",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 16,
+    "timeSeconds": 3000,
+    "type": "SCORE",
+    "score": {
+     "home": "3",
+     "away": "3"
+    },
+    "participant": "AWAY",
+    "player": "William Karlsson (Dylan Coghlan, Rasmus Andersson)",
+    "periodOrder": 3
+   },
+   {
+    "id": "310733329",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "3.tretina",
+     "en": "3rd period",
+     "hu": "3. harmad"
+    },
+    "order": 17,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "3",
+     "away": "3"
+    },
+    "info": {
+     "sk": "Koniec 3. tretiny",
+     "en": "End of 3rd Period",
+     "hu": "End of 3rd Period"
+    },
+    "periodOrder": 3
+   },
+   {
+    "id": "310733696",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "Predĺženie",
+     "en": "Overtime",
+     "hu": "Overtime"
+    },
+    "order": 19,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "3",
+     "away": "3"
+    },
+    "info": {
+     "sk": "Koniec predĺženia",
+     "en": "End of overtime",
+     "hu": "Koniec predĺženia"
+    },
+    "periodOrder": 4
+   },
+   {
+    "id": "310733993",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "Predĺženie",
+     "en": "Overtime",
+     "hu": "Overtime"
+    },
+    "order": 21,
+    "timeSeconds": 3900,
+    "type": "SCORE",
+    "score": {
+     "home": "4",
+     "away": "3"
+    },
+    "participant": "HOME",
+    "periodOrder": 4
+   },
+   {
+    "id": "310733994",
+    "matchId": "1016365968",
+    "period": {
+     "sk": "Predĺženie",
+     "en": "Overtime",
+     "hu": "Overtime"
+    },
+    "order": 22,
+    "type": "END_OF_PERIOD",
+    "score": {
+     "home": "4",
+     "away": "3"
+    },
+    "info": {
+     "sk": "Koniec predĺženia",
+     "en": "End of overtime",
+     "hu": "Koniec predĺženia"
+    },
+    "periodOrder": 4
+   }
+  ]
+ },
+ "minBoxOrder": 0,
+ "maxBoxOrder": 100034.0,
+ "primaryBetCount": 1,
+ "hasMoreBets": false
+}

@@ -74,6 +74,8 @@ BOX_CHUNK = 60
 
 # Hockey total 4135 is labelled "Počet gólov v zápase" without saying "regulation time" (no
 # "základná hracia doba" / "bez predĺženia"), so it is not emitted until that is confirmed.
+# Enabling it also requires a (Sport.HOCKEY, MarketType.TOTAL) entry in RESULT_MARKETS,
+# otherwise its alerts could never be settled.
 HOCKEY_TOTALS_ENABLED = False
 
 # marketId -> (market type, three_way)
@@ -91,6 +93,22 @@ _HOCKEY_TOTAL_MARKET = "4135"
 
 _TIP_OUTCOME = {"49": Outcome.HOME, "88": Outcome.DRAW, "50": Outcome.AWAY}
 _TOTAL_TIP = {"49": (Outcome.UNDER, "menej"), "50": (Outcome.OVER, "viac")}
+
+# (sport, market type) -> Niké market id that settles it (regulation-time 1X2 where 3-way)
+RESULT_MARKETS: dict[tuple[Sport, MarketType], str] = {
+    (Sport.FOOTBALL, MarketType.ONE_X_TWO): "361",
+    (Sport.FOOTBALL, MarketType.TOTAL): "3675",
+    (Sport.HOCKEY, MarketType.ONE_X_TWO): "363",
+    (Sport.HOCKEY, MarketType.MONEYLINE): "324",
+    (Sport.TENNIS, MarketType.MONEYLINE): "367",
+}
+_OUTCOME_TIP = {
+    Outcome.HOME: "49",
+    Outcome.UNDER: "49",
+    Outcome.DRAW: "88",
+    Outcome.AWAY: "50",
+    Outcome.OVER: "50",
+}
 
 HEADERS = {
     "User-Agent": (
@@ -188,6 +206,40 @@ def parse_nike(payload: dict, sport: Sport) -> list[ScrapedEvent]:
             )
         )
     return events
+
+
+def result_tip(outcome: Outcome) -> str:
+    """Niké selection ``tip`` of an outcome; ValueError for an unmapped outcome."""
+    try:
+        return _OUTCOME_TIP[outcome]
+    except KeyError:
+        raise ValueError(f"No Niké tip for outcome {outcome!r}") from None
+
+
+def find_result(
+    bets: list[dict], market_id: str, line: Decimal | None, tip: str
+) -> tuple[str, object] | None:
+    """Settlement of one selection: ``("finished", winState)`` or None when not (yet) known.
+
+    ``winState`` is e.g. "Win"/"Losing", or None for a void (push) selection. For totals
+    (``line`` given) the bet is matched on ``Decimal(betParams[0]) == line``.
+    """
+    for bet in bets:
+        if bet.get("marketId") != market_id:
+            continue
+        if line is not None:
+            try:
+                if Decimal(str(bet["betParams"][0])) != line:
+                    continue
+            except (KeyError, IndexError, InvalidOperation):
+                continue
+        if bet.get("bettingState") != "FINISHED":
+            return None
+        for sel in bet["selectionGrid"][0]:
+            if str(sel.get("tip")) == tip:
+                return "finished", sel.get("winState")
+        return None
+    return None
 
 
 def merge_payloads(*payloads: dict) -> dict:
@@ -386,3 +438,30 @@ class NikeCollector:
         if parsed_events == 0:
             raise CollectorError("Niké returned events but none could be parsed (schema change?)")
         return result
+
+    async def fetch_result_bets(
+        self, client: httpx.AsyncClient, sport_event_id: str, needed: set[str]
+    ) -> list[dict]:
+        """Bets of one event incl. settled markets; extended markets are fetched only if needed."""
+        try:
+            first = self._check_shape(
+                await self._get(client, "/boxes/sport-events", {"sportEventId": sport_event_id})
+            )
+            payloads = [first]
+            if not needed.issubset({b["marketId"] for b in first["bets"]}):
+                for box in first.get("boxes", []):
+                    if sport_event_id not in (box.get("sportEventIds") or ()):
+                        continue
+                    params = {
+                        "boxId": box["boxId"],
+                        "hideCollapsedMarkets": "true",
+                        "sportEventId": sport_event_id,
+                    }
+                    payloads.append(
+                        self._check_shape(
+                            await self._get(client, "/boxes/extended/sport-event-id", params)
+                        )
+                    )
+            return merge_payloads(*payloads)["bets"]
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise CollectorError(f"Unexpected Niké JSON shape: {exc!r}") from exc

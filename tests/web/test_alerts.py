@@ -2,11 +2,20 @@ import re
 from datetime import timedelta
 from decimal import Decimal as D
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from compbet.config import Settings
-from compbet.db.models import NIKE_SK, PINNACLE, Alert, BookmakerEvent, Event, ensure_bookmaker
+from compbet.db.models import (
+    NIKE_SK,
+    PINNACLE,
+    Alert,
+    AlertEval,
+    BookmakerEvent,
+    Event,
+    ensure_bookmaker,
+)
 from compbet.detector import find_edges, record_new_alerts
 from compbet.domain import MarketKey, MarketType, Outcome, Quote, ScrapedEvent, Sport
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
@@ -368,3 +377,95 @@ def test_archive_pagination(client, session_factory, monkeypatch):
     assert "strana 1 / 2" in p1 and "staršie" in p1 and "strana 2 / 2" in p2
     assert ("Slovan Bratislava" in p1) != ("Slovan Bratislava" in p2)
     assert "strana 2 / 2" in client.get("/alerts?view=archive&muted=1&page=99").text
+
+
+def _add_eval(session_factory, alert_id, **kw):
+    with session_factory() as s:
+        kw.setdefault("status", "closed")
+        s.add(AlertEval(alert_id=alert_id, closed_at=NOW, **kw))
+        s.commit()
+
+
+def _result_cells(body):
+    row = next(r for r in body.split("<tr>") if "Slovan Bratislava" in r)
+    cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+    return [re.sub(r"<[^>]+>", "", c) for c in cells[-2:]]
+
+
+def test_alert_list_shows_clv_and_result(client, session_factory):
+    alert_id = _slovan_alert(session_factory)
+    _add_eval(session_factory, alert_id, clv=0.132, result="win", profit=1.4)
+    body = client.get("/alerts?view=archive").text
+    assert "<th>CLV</th>" in body and "<th>Výsledok</th>" in body
+    assert "+13,2 %" in body and "výhra +1,40" in body
+
+
+def test_alert_list_without_eval_shows_dash(client, session_factory):
+    _slovan_alert(session_factory)
+    body = client.get("/alerts?view=archive").text
+    assert [c.strip() for c in _result_cells(body)] == ["–", "–"]
+
+
+@pytest.mark.parametrize("result,profit,label", [
+    ("loss", -1.0, "prehra -1,00"),
+    ("void", 0.0, "vrátené"),
+    ("unknown", None, "–"),
+])
+def test_alert_list_result_labels(client, session_factory, result, profit, label):
+    alert_id = _slovan_alert(session_factory)
+    _add_eval(session_factory, alert_id, clv=0.05, result=result, profit=profit)
+    body = client.get("/alerts?view=archive").text
+    assert _result_cells(body)[1].strip() == label
+
+
+def test_alert_list_unpaired_shows_dash(client, session_factory):
+    alert_id = _slovan_alert(session_factory)
+    _add_eval(session_factory, alert_id, status="unpaired", clv=0.05, result="win", profit=1.4)
+    body = client.get("/alerts?view=archive").text
+    assert [c.strip() for c in _result_cells(body)] == ["–", "–"]
+
+
+def _add_full_eval(session_factory, alert_id, **kw):
+    base = dict(alert_id=alert_id, status="closed", sk_outcome="away", sk_close=D("2.15"),
+                pin_fair_close=D("2.12"), clv=0.132, sk_move=-0.11, pin_move=-0.02,
+                gap_close=0.014, verdict="nike", sk_first_move_at=NOW + 4 * MIN,
+                closed_at=START, result="win", profit=1.4)
+    base.update(kw)
+    with session_factory() as s:
+        s.add(AlertEval(**base))
+        s.commit()
+
+
+def test_detail_breakdown_rendered(session_factory):
+    alert_id, _ = treffers(session_factory)
+    _add_full_eval(session_factory, alert_id)
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
+    body = client.get(f"/a/{alert_id}").text
+    for text in ("Niké dobehlo", "Pred začiatkom", "Pri upozornení", "+13,2 %", "výhra +1,40",
+                 "začiatok", "upozornenie", "Pinnacle férový", "prvá zmena po 4 min",
+                 "stroke-dasharray"):
+        assert text in body, text
+    assert "(2 h)" not in body
+
+
+def test_detail_unpaired_eval(session_factory):
+    alert_id, _ = treffers(session_factory)
+    _add_full_eval(session_factory, alert_id, status="unpaired", verdict=None, clv=None,
+              sk_close=None, pin_fair_close=None, result=None, profit=None)
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
+    body = client.get(f"/a/{alert_id}").text
+    assert "Párovanie sa zmenilo" in body and "Pred začiatkom" not in body
+
+
+@pytest.mark.parametrize("share", [None, 5.0])
+def test_detail_hides_closed_share_when_missing_or_negative(session_factory, share):
+    alert_id, _ = treffers(session_factory)
+    _add_full_eval(session_factory, alert_id)
+    with session_factory() as s:
+        from sqlalchemy import select
+        row = s.scalar(select(AlertEval).where(AlertEval.alert_id == alert_id))
+        row.gap_close = share  # None, or 5.0 (> gap0 -> negative closed share)
+        s.commit()
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
+    body = client.get(f"/a/{alert_id}").text
+    assert "uzavrelo" not in body and "prvá zmena po 4 min" in body

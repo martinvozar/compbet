@@ -160,7 +160,8 @@ def create_app(
             detail = queries.alert_detail(s, alert_id, now, settings)
         if detail is None:
             raise HTTPException(404)
-        svg = chart.svg_lines(detail.history.series, detail.history.start, detail.history.end)
+        svg = chart.svg_lines(detail.history.series, detail.history.start, detail.history.end,
+                            markers=detail.markers)
         return templates.TemplateResponse(
             request,
             "alert_detail.html",
@@ -215,16 +216,18 @@ def create_app(
         )
 
     @app.get("/stats")
-    def stats_page(request: Request, days: int = 30):
+    def stats_page(request: Request, days: int = 30, sport: str = "", muted: str = ""):
         if days not in {p[0] for p in PERIODS}:
             raise HTTPException(400, "Neplatné obdobie.")
+        sport = sport if sport in dict(SPORTS) else ""
+        show_muted = muted == "1"
         with session_factory() as s:
-            rows = stats.alert_stats(s, clock(), days)
+            page = stats.evaluation(s, clock(), days, sport or None, show_muted)
         return templates.TemplateResponse(
             request,
             "stats.html",
-            {"active": "stats", "rows": rows, "days": days, "periods": PERIODS,
-             "sport_names": dict(SPORTS)},
+            {"active": "stats", "page": page, "days": days, "periods": PERIODS,
+             "sports": SPORTS, "sport": sport, "show_muted": show_muted},
         )
 
     @app.post("/be/{be_id}/confirm")
