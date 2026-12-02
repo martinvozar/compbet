@@ -7,12 +7,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from compbet import fmt
-from compbet.config import Settings, SettingsProvider
+from compbet.config import Settings, SettingsProvider, collector_enabled, load_settings
+from compbet.db.models import Bookmaker
 from compbet.db.session import make_engine, make_session_factory
 from compbet.matching.matcher import confirm_match, reject_match
 from compbet.web import chart, names, pairings, queries, stats
@@ -82,7 +84,12 @@ def create_app(
         now = clock()
         settings = provider.current()
         with session_factory() as s:
-            collectors = queries.collector_status(s, now, settings.stale_minutes)
+            disabled = frozenset(
+                code
+                for code in s.scalars(select(Bookmaker.code)).all()
+                if not collector_enabled(settings, code)
+            )
+            collectors = queries.collector_status(s, now, settings.stale_minutes, disabled)
         return templates.TemplateResponse(
             request,
             "status.html",
@@ -285,6 +292,6 @@ def create_app(
 
 
 def create_app_from_env() -> FastAPI:
-    provider = SettingsProvider(Settings())
+    provider = SettingsProvider(load_settings())
     engine = make_engine(provider.current().database_url)
     return create_app(make_session_factory(engine), provider)

@@ -1,10 +1,13 @@
+import logging
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from compbet.domain import Sport
+
+log = logging.getLogger(__name__)
 
 
 def _f(default: Any, description: str, group: str, unit: str = "", **bounds: Any) -> Any:
@@ -60,7 +63,7 @@ class Settings(BaseSettings):
         "detektor",
     )
     max_overround: float = _f(  # skip Pinnacle markets with a larger margin
-        0.07, "Trhy Pinnacle s väčšou maržou sa preskočia.", "detektor", ge=0.01, le=0.3
+        0.07, "Trhy Pinnacle s väčšou maržou sa preskočia.", "detektor", ge=0.01, le=0.5
     )
     high_odds_cutoff: float = _f(
         10.0, "Od tohto kurzu sa vyžaduje vyššia minimálna výhoda.", "detektor", ge=2, le=100
@@ -131,7 +134,8 @@ class Settings(BaseSettings):
     fortuna_totals_window_hours: int = _f(
         2,
         "Futbalové zápasy Fortuny so začiatkom do tohto počtu hodín majú aj trh počtu gólov "
-        "(0 = vypnuté).",
+        "(0 = vypnuté). Pozor: skrátenie za behu zapíše NULL riadky (\"tip zmizol\") pre "
+        "vypadnuté línie.",
         "zber",
         "h",
         ge=0,
@@ -337,3 +341,47 @@ class SettingsProvider:
                 raise ValueError(f"setting is not editable: {key}")
         # pydantic's ValidationError is a ValueError, so failures surface as ValueError
         self._current = Settings.model_validate({**self._current.model_dump(), **overrides})
+
+
+_RELATION_FIELDS = (
+    "near_window_hours",
+    "far_window_hours",
+    "eval_fresh_after_minutes",
+    "eval_close_delay_minutes",
+)
+
+_COLLECTOR_FLAGS = {"nike_sk": "nike_enabled", "fortuna_sk": "fortuna_enabled"}
+
+
+def collector_enabled(settings: Settings, code: str) -> bool:
+    """Whether the collector with this bookmaker code is switched on (unknown codes: True)."""
+    flag = _COLLECTOR_FLAGS.get(code)
+    return True if flag is None else bool(getattr(settings, flag))
+
+
+def load_settings(**kwargs: Any) -> Settings:
+    """Build Settings; an invalid admin value (e.g. from env) falls back to its default.
+
+    Non-admin failures (database_url, ...) are re-raised: the app cannot run without them.
+    """
+    try:
+        return Settings(**kwargs)
+    except ValidationError as exc:
+        errors = exc.errors()
+        drop: dict[str, Any] = {}
+        for err in errors:
+            loc = err["loc"]
+            if not loc:  # cross-field validator
+                for name in _RELATION_FIELDS:
+                    drop[name] = Settings.model_fields[name].default
+                log.error("invalid settings combination (%s); using defaults for %s",
+                          err["msg"], ", ".join(_RELATION_FIELDS))
+            elif isinstance(loc[0], str) and _is_admin(loc[0]):
+                drop[loc[0]] = Settings.model_fields[loc[0]].default
+                log.error(
+                    "invalid setting %s=%r (%s); using default %r",
+                    loc[0], err.get("input"), err["msg"], drop[loc[0]],
+                )
+            else:
+                raise
+        return Settings(**{**kwargs, **drop})

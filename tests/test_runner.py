@@ -400,3 +400,50 @@ async def test_fortuna_failure_does_not_stop_nike(session_factory):
     assert all(isinstance(r, _Stop) for r in results)
     assert len(fortuna.windows) == 3  # retried after backoff, never raised out of the loop
     assert len(nike.windows) == 3
+
+
+async def test_health_loop_skips_disabled_collector(session_factory):
+    from compbet import runner
+    from compbet.config import SettingsProvider
+    from compbet.db.models import Bookmaker, CollectorRun
+
+    old = datetime.now(UTC) - timedelta(hours=2)
+    with session_factory() as s:
+        for code in ("nike_sk", "fortuna_sk"):
+            bm = Bookmaker(code=code, name=code)
+            s.add(bm)
+            s.flush()
+            s.add(CollectorRun(bookmaker_id=bm.id, started_at=old, finished_at=old,
+                               ok=False, events_count=0, error="x"))
+        s.commit()
+
+    class Notifier:
+        enabled = True
+
+        def __init__(self):
+            self.sent = []
+
+        async def send(self, text):
+            self.sent.append(text)
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://",
+                                         fortuna_enabled=False))
+    notifier = Notifier()
+    collectors = [Recorder("nike_sk"), Recorder("fortuna_sk")]
+    with pytest.raises(_Stop):
+        await runner._health_loop(session_factory, notifier, provider, collectors, _sleeper(2))
+    assert len(notifier.sent) == 1 and "nike_sk" in notifier.sent[0]
+
+
+async def test_result_sources_skip_disabled_collectors():
+    import asyncio
+
+    from compbet import runner
+    from compbet.db.models import FORTUNA_SK, NIKE_SK
+
+    collectors = {NIKE_SK: Recorder(NIKE_SK), FORTUNA_SK: Recorder(FORTUNA_SK)}
+    locks = {c: asyncio.Lock() for c in collectors}
+    off = Settings(_env_file=None, database_url="sqlite://", fortuna_enabled=False)
+    assert set(runner.result_sources(collectors, None, locks, off)) == {NIKE_SK}
+    on = Settings(_env_file=None, database_url="sqlite://")
+    assert set(runner.result_sources(collectors, None, locks, on)) == {NIKE_SK, FORTUNA_SK}

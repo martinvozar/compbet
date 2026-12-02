@@ -44,6 +44,9 @@ class HealthTracker:
         self._names = names
         self._stale: set[str] = set()
 
+    def forget(self, code: str) -> None:
+        self._stale.discard(code)
+
     def transitions(self, stale: list[str], stale_minutes: int) -> list[str]:
         now_stale = set(stale)
         messages = [

@@ -90,3 +90,13 @@ def test_create_app_wraps_plain_settings(session_factory):
 
     s = Settings(_env_file=None, database_url="sqlite://")
     assert create_app(session_factory, s).state.settings_provider.current() is s
+
+
+def test_collector_status_marks_disabled(session_factory):
+    _seed(session_factory)
+    with session_factory() as s:
+        (st,) = collector_status(s, NOW, 15, frozenset({"pinnacle"}))
+    assert st.enabled is False
+    with session_factory() as s:
+        (st,) = collector_status(s, NOW, 15)
+    assert st.enabled is True

@@ -1,3 +1,4 @@
+from compbet.config import admin_fields
 from compbet.config import Settings
 from compbet.domain import Sport
 
@@ -102,3 +103,66 @@ def test_provider_apply():
     with pytest.raises(ValueError):
         p.apply({"edge_threshold": 5})
     assert p.current().edge_threshold == 0.05
+
+
+def test_max_overround_allows_up_to_half():
+    s = Settings(_env_file=None, database_url="sqlite://", max_overround=0.5)
+    assert s.max_overround == 0.5
+
+
+def test_load_settings_falls_back_to_default_for_bad_admin_env(monkeypatch, caplog):
+    import logging
+
+    from compbet.config import load_settings
+
+    monkeypatch.setenv("DATABASE_URL", "sqlite://")
+    monkeypatch.setenv("EDGE_THRESHOLD", "7")  # le=0.5
+    with caplog.at_level(logging.ERROR, logger="compbet.config"):
+        s = load_settings(_env_file=None)
+    assert s.edge_threshold == 0.03
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert errors and "edge_threshold" in errors[0].getMessage() and "7" in errors[0].getMessage()
+
+
+def test_load_settings_falls_back_for_bad_cross_field_combination(monkeypatch, caplog):
+    import logging
+
+    from compbet.config import load_settings
+
+    monkeypatch.setenv("DATABASE_URL", "sqlite://")
+    monkeypatch.setenv("NEAR_WINDOW_HOURS", "20")
+    monkeypatch.setenv("FAR_WINDOW_HOURS", "10")
+    with caplog.at_level(logging.ERROR, logger="compbet.config"):
+        s = load_settings(_env_file=None)
+    assert (s.near_window_hours, s.far_window_hours) == (6, 48)
+    assert any(r.levelno == logging.ERROR for r in caplog.records)
+
+
+def test_load_settings_raises_for_bad_non_admin_field(monkeypatch):
+    import pytest
+    from pydantic import ValidationError
+
+    from compbet.config import load_settings
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(ValidationError):
+        load_settings(_env_file=None)  # database_url missing
+
+
+def test_admin_defaults_lie_within_their_bounds():
+    for f in admin_fields(Settings(_env_file=None, database_url="sqlite://")):
+        if isinstance(f.default, bool) or not isinstance(f.default, (int, float)):
+            continue
+        if f.minimum is not None:
+            assert f.default >= f.minimum, f.name
+        if f.maximum is not None:
+            assert f.default <= f.maximum, f.name
+
+
+def test_collector_enabled_map():
+    from compbet.config import collector_enabled
+
+    s = Settings(_env_file=None, database_url="sqlite://", nike_enabled=False)
+    assert not collector_enabled(s, "nike_sk")
+    assert collector_enabled(s, "fortuna_sk")
+    assert collector_enabled(s, "pinnacle")

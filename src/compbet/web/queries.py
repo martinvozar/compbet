@@ -15,8 +15,8 @@ from compbet.db.models import (
     BookmakerEvent,
     CollectorRun,
     Event,
-    PINNACLE,
     OddsChange,
+    PINNACLE,
     Team,
 )
 from compbet.detector import PinnacleMove, evaluate_outcome, fresh_after, sk_outcome
@@ -40,9 +40,15 @@ class CollectorStatus:
     timeline: list[str]
     recent_errors: list[CollectorRun]
     recent_runs: list[CollectorRun]
+    enabled: bool = True
 
 
-def collector_status(session: Session, now: datetime, stale_minutes: int) -> list[CollectorStatus]:
+def collector_status(
+    session: Session,
+    now: datetime,
+    stale_minutes: int,
+    disabled_codes: frozenset[str] = frozenset(),
+) -> list[CollectorStatus]:
     since = now - BUCKET * BUCKETS
     result = []
     bookmakers = session.scalars(select(Bookmaker).order_by(Bookmaker.name)).all()
@@ -89,6 +95,7 @@ def collector_status(session: Session, now: datetime, stale_minutes: int) -> lis
                 timeline=timeline,
                 recent_errors=recent_errors,
                 recent_runs=recent_runs,
+                enabled=bm.code not in disabled_codes,
             )
         )
     return result
@@ -233,7 +240,7 @@ def alert_list(
         row = AlertRow(
             id=a.id,
             created_at=a.created_at,
-            bookmaker=bm_name or "",
+            bookmaker=bm_name or "?",
             sport=sport_label(e.sport),
             league=e.league,
             home=home,

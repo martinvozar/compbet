@@ -15,7 +15,7 @@ from compbet.collectors.base import Collector, CollectorError
 from compbet.collectors.fortuna import FortunaCollector, FortunaResultSource
 from compbet.collectors.nike import NikeCollector
 from compbet.collectors.pinnacle import PinnacleCollector
-from compbet.config import Settings, SettingsProvider
+from compbet.config import Settings, SettingsProvider, collector_enabled, load_settings
 from compbet.db.models import (
     FORTUNA_SK,
     NIKE_SK,
@@ -216,12 +216,11 @@ async def _collector_loop(
     jitter = NEAR_JITTER if kind == "near" else FAR_JITTER
     await sleep(random.uniform(0, jitter))
     backoff = 0
-    flag = f"{collector.code.removesuffix('_sk')}_enabled"
     while True:
         settings = provider.current()  # re-read each cycle so admin changes apply live
         window_hours = getattr(settings, f"{kind}_window_hours")
         interval = getattr(settings, f"{kind}_interval_seconds")
-        if not getattr(settings, flag, True):
+        if not collector_enabled(settings, collector.code):
             await sleep(interval)
             continue
         async with lock:  # near and far loops of one collector never overlap
@@ -267,7 +266,7 @@ def result_sources(
     sources: dict[str, ResultSource] = {}
     for code, factory in RESULT_SOURCES.items():
         collector = collectors.get(code)
-        if collector is None or not getattr(settings, f"{code.removesuffix('_sk')}_enabled", True):
+        if collector is None or not collector_enabled(settings, code):
             continue
         sources[code] = factory(collector, client, locks[code])
     return sources
@@ -318,9 +317,14 @@ async def _health_loop(
     while True:
         await sleep(HEALTH_INTERVAL)
         try:
-            minutes = provider.current().stale_minutes
+            current = provider.current()
+            minutes = current.stale_minutes
+            enabled = [c for c in codes if collector_enabled(current, c)]
+            for code in codes:
+                if code not in enabled:
+                    tracker.forget(code)  # no "recovered" message when merely switched off
             with session_factory() as session:
-                stale = stale_collectors(session, codes, datetime.now(UTC), minutes)
+                stale = stale_collectors(session, enabled, datetime.now(UTC), minutes)
             for message in tracker.transitions(stale, minutes):
                 log.warning(message)
                 if not notifier.enabled:
@@ -335,7 +339,7 @@ async def _health_loop(
 
 async def main() -> None:
     configure_logging()
-    provider = SettingsProvider(Settings())
+    provider = SettingsProvider(load_settings())
     settings = provider.current()  # startup-only values: database_url, tokens
     engine = make_engine(settings.database_url)
     session_factory = make_session_factory(engine)

@@ -229,6 +229,12 @@ def test_verdict_thresholds_from_settings(session):
     assert session.get(AlertEval, alert.id).verdict == "both"
 
 
+def test_same_scenario_gives_nike_with_default_settings(session):
+    sk, alert, fair0 = _x12_scenario(session, sk_close=2.35, pin_home_close=2.26)
+    assert close_alerts(session, START + 5 * MIN, SETTINGS) == 1
+    assert session.get(AlertEval, alert.id).verdict == "nike"
+
+
 def test_close_alerts_swapped_uses_nike_side(session):
     sk = setup(session, q(ML, 2.00, 1.85), q(ML, 1.50, 2.40), sport=Sport.TENNIS,
                pin_home="Alpha Player", pin_away="Beta Player",
