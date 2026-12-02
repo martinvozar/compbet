@@ -96,8 +96,7 @@ def moves(
     if sk_close is not None and pin_fair_close is not None:
         gap_close = math.log(float(sk_close / pin_fair_close))
         gap0 = math.log(float(sk_odds / fair_odds))
-        if sk_move is not None and pin_move is not None:
-            result = verdict(gap0, sk_move, pin_move, gap_close)
+        result = verdict(gap0, sk_move, pin_move, gap_close)
 
     return Moves(clv=clv, sk_move=sk_move, pin_move=pin_move, gap_close=gap_close, verdict=result)
 
@@ -433,6 +432,8 @@ async def settle_results(session: Session, fetch: FetchBets, now: datetime) -> i
     if settled:
         session.commit()
 
+    session.commit()  # end the read transaction before any awaited fetch
+
     groups: dict[int, list[_Pending]] = {}
     for p in live:
         if now < p.base + RESULT_AFTER:
@@ -448,7 +449,21 @@ async def settle_results(session: Session, fetch: FetchBets, now: datetime) -> i
         except Exception:
             log.exception("settling results failed for bookmaker event %s", group[0].be_id)
             session.rollback()
+            _record_try(session, group, now)
     return settled
+
+
+def _record_try(session: Session, group: list[_Pending], now: datetime) -> None:
+    """After a failed event, still count the attempt (never raises)."""
+    try:
+        for p in group:
+            if p.row.result is None:
+                p.row.result_checked_at = now
+                p.row.result_tries += 1
+        session.commit()
+    except Exception:
+        log.exception("recording result try failed for bookmaker event %s", group[0].be_id)
+        session.rollback()
 
 
 async def _settle_event(
@@ -470,6 +485,7 @@ async def _settle_event(
     if todo:
         bets: list[dict] | None
         try:
+            session.commit()  # end the read transaction: no DB connection held during the fetch
             bets = await fetch(group[0].external_id, {m for _, m, _ in todo})
         except CollectorError as exc:
             log.warning("Niké result fetch failed for %s: %s", group[0].external_id, exc)
@@ -480,7 +496,9 @@ async def _settle_event(
                 try:
                     found_result = find_result(bets, market_id, p.alert.line, tip)
                 except (KeyError, IndexError, TypeError):
-                    log.warning("malformed Niké result bet %s for %s", market_id, group[0].external_id)
+                    log.warning(
+                        "malformed Niké result bet %s for %s", market_id, group[0].external_id
+                    )
             p.row.result_checked_at = now
             if found_result is None:
                 p.row.result_tries += 1

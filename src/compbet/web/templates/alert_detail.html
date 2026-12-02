@@ -58,13 +58,14 @@
   <div>Pri upozornení · {{ d.bookmaker }} {{ d.alert_sk_odds|num(2) }} · Pinnacle férový {{ d.alert_fair_odds|num(2) }} · rozdiel {{ m.opt_pct(d.alert_edge, true) }}</div>
   <div>Pred začiatkom · {{ d.bookmaker }} {{ m.opt_num(ev.sk_close) }} · Pinnacle férový {{ m.opt_num(ev.pin_fair_close) }} · rozdiel {{ m.opt_pct(ev.close_edge, true) }}</div>
   <div>→ {{ verdicts.get(ev.verdict, '–') }}
-    {%- if ev.closed_share is not none or ev.reaction_min is not none %} (
-      {%- if ev.closed_share is not none %}uzavrelo {{ (ev.closed_share * 100)|round|int }} % rozdielu{% endif %}
-      {%- if ev.closed_share is not none and ev.reaction_min is not none %}, {% endif %}
+    {%- set show_share = ev.closed_share is not none and ev.closed_share >= 0 %}
+    {%- if show_share or ev.reaction_min is not none %} (
+      {%- if show_share %}uzavrelo {{ (ev.closed_share * 100)|round|int }} % rozdielu{% endif %}
+      {%- if show_share and ev.reaction_min is not none %}, {% endif %}
       {%- if ev.reaction_min is not none %}prvá zmena po {{ ev.reaction_min }} min{% endif %}){% endif %}
     · CLV {{ m.opt_pct(ev.clv, true) }} · Výsledok:
     {% if ev.result == 'win' %}<span class="ok">výhra +{{ ev.profit|num(2) }}</span>
-    {%- elif ev.result == 'loss' %}prehra {% if ev.profit is not none and ev.profit < 0 %}−{% endif %}{{ ev.profit|abs|num(2) if ev.profit is not none }}
+    {%- elif ev.result == 'loss' %}prehra {{ ev.profit|num(2) if ev.profit is not none }}
     {%- elif ev.result == 'void' %}<span class="muted">vrátené</span>
     {%- else %}–{% endif %}</div>
   {% endif %}

@@ -209,3 +209,36 @@ async def test_settle_unknown_win_state_warns(session, caplog):
         await settle_results(session, Fetch(bets=bets), START + 3 * H)
     assert row.result == "unknown" and row.profit is None
     assert "Weird" in caplog.text
+
+
+async def test_settle_fetch_runs_outside_transaction(session):
+    ev = make_event(session)
+    be = make_be(session, ev)
+    make_eval(session, be, MarketType.MONEYLINE, None, "home")
+    seen = []
+
+    async def fetch(ext, needed):
+        seen.append(session.in_transaction())
+        return fixture_bets()
+
+    await settle_results(session, fetch, START + 3 * H)
+    assert seen == [False]
+
+
+async def test_settle_unexpected_error_still_records_try(session):
+    ev1 = make_event(session, start=START)
+    ev2 = make_event(session, start=START + MIN)
+    be1 = make_be(session, ev1, ext="bad")
+    be2 = make_be(session, ev2, ext="1016365968")
+    r1 = make_eval(session, be1, MarketType.MONEYLINE, None, "home")
+    r2 = make_eval(session, be2, MarketType.MONEYLINE, None, "home")
+    now = START + 4 * H
+
+    async def fetch(ext, needed):
+        if ext == "bad":
+            raise RuntimeError("boom")
+        return fixture_bets()
+
+    assert await settle_results(session, fetch, now) == 1
+    assert r1.result_tries == 1 and r1.result_checked_at == now and r1.result is None
+    assert r2.result == "win"

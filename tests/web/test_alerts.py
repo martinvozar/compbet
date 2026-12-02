@@ -407,7 +407,7 @@ def test_alert_list_without_eval_shows_dash(client, session_factory):
 
 
 @pytest.mark.parametrize("result,profit,label", [
-    ("loss", -1.0, "prehra −1,00"),
+    ("loss", -1.0, "prehra -1,00"),
     ("void", 0.0, "vrátené"),
     ("unknown", None, "–"),
 ])
@@ -455,3 +455,17 @@ def test_detail_unpaired_eval(session_factory):
     client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
     body = client.get(f"/a/{alert_id}").text
     assert "Párovanie sa zmenilo" in body and "Pred začiatkom" not in body
+
+
+@pytest.mark.parametrize("share", [None, 5.0])
+def test_detail_hides_closed_share_when_missing_or_negative(session_factory, share):
+    alert_id, _ = treffers(session_factory)
+    _add_full_eval(session_factory, alert_id)
+    with session_factory() as s:
+        from sqlalchemy import select
+        row = s.scalar(select(AlertEval).where(AlertEval.alert_id == alert_id))
+        row.gap_close = share  # None, or 5.0 (> gap0 -> negative closed share)
+        s.commit()
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
+    body = client.get(f"/a/{alert_id}").text
+    assert "uzavrelo" not in body and "prvá zmena po 4 min" in body

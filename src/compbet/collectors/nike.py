@@ -74,6 +74,8 @@ BOX_CHUNK = 60
 
 # Hockey total 4135 is labelled "Počet gólov v zápase" without saying "regulation time" (no
 # "základná hracia doba" / "bez predĺženia"), so it is not emitted until that is confirmed.
+# Enabling it also requires a (Sport.HOCKEY, MarketType.TOTAL) entry in RESULT_MARKETS,
+# otherwise its alerts could never be settled.
 HOCKEY_TOTALS_ENABLED = False
 
 # marketId -> (market type, three_way)

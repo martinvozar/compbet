@@ -94,3 +94,13 @@ async def test_fetch_result_bets_bad_shape():
     async with httpx.AsyncClient(transport=transport) as client:
         with pytest.raises(CollectorError):
             await NikeCollector(request_delay=0).fetch_result_bets(client, "1", {"363"})
+
+
+def test_every_emitted_market_has_result_market():
+    from compbet.collectors import nike
+    from compbet.domain import Sport
+
+    emitted = {(s, t) for s, ms in nike._MARKETS.items() for t, _ in ms.values()}
+    if nike.HOCKEY_TOTALS_ENABLED:
+        emitted.add((Sport.HOCKEY, nike.MarketType.TOTAL))
+    assert emitted <= set(nike.RESULT_MARKETS)

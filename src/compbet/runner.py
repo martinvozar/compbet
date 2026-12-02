@@ -24,8 +24,8 @@ from compbet.db.models import (
 )
 from compbet.db.session import make_engine, make_session_factory
 from compbet.detector import Edge, find_edges, record_new_alerts
-from compbet.evaluation import EVAL_INTERVAL, close_alerts, settle_results
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
+from compbet.evaluation import EVAL_INTERVAL, close_alerts, settle_results
 from compbet.health import HealthTracker, stale_collectors
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
 from compbet.notify.telegram import NotifyError, TelegramNotifier, format_alert
@@ -261,7 +261,9 @@ async def _evaluation_loop(
 ) -> None:
     while True:
         try:
-            await evaluate_once(session_factory, collector, client, lock, settings, datetime.now(UTC))
+            await evaluate_once(
+                session_factory, collector, client, lock, settings, datetime.now(UTC)
+            )
         except Exception:
             log.exception("evaluation failed")
         await asyncio.sleep(EVAL_INTERVAL)

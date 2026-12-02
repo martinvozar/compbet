@@ -39,7 +39,7 @@
 
 {% macro result_cell(r) %}
 {%- if r.result == 'win' %}<span class="ok">výhra +{{ r.profit|num(2) }}</span>
-{%- elif r.result == 'loss' %}prehra {% if r.profit is not none and r.profit < 0 %}−{% endif %}{{ r.profit|abs|num(2) if r.profit is not none }}
+{%- elif r.result == 'loss' %}prehra {{ r.profit|num(2) if r.profit is not none }}
 {%- elif r.result == 'void' %}<span class="muted">vrátené</span>
 {%- else %}–
 {%- endif %}
