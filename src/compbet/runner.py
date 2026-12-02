@@ -25,7 +25,7 @@ from compbet.db.models import (
 from compbet.db.session import make_engine, make_session_factory
 from compbet.detector import Edge, find_edges, record_new_alerts
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
-from compbet.evaluation import EVAL_INTERVAL, close_alerts, settle_results
+from compbet.evaluation import close_alerts, settle_results
 from compbet.health import HealthTracker, stale_collectors
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
 from compbet.notify.telegram import NotifyError, TelegramNotifier, format_alert
@@ -249,7 +249,7 @@ async def evaluate_once(
             async with lock:  # shares the Niké rate limit with the collector loops
                 return await collector.fetch_result_bets(client, external_id, needed)
 
-        await settle_results(session, fetch, now)
+        await settle_results(session, fetch, now, settings)
 
 
 async def _evaluation_loop(
@@ -266,7 +266,7 @@ async def _evaluation_loop(
             )
         except Exception:
             log.exception("evaluation failed")
-        await asyncio.sleep(EVAL_INTERVAL)
+        await asyncio.sleep(settings.eval_interval_seconds)
 
 
 async def _health_loop(

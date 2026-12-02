@@ -252,7 +252,7 @@ async def test_evaluate_once_runs_close_and_settle(monkeypatch):
     calls = []
     monkeypatch.setattr(runner, "close_alerts", lambda s, n, st: calls.append("close") or 0)
 
-    async def fake_settle(session, fetch, now):
+    async def fake_settle(session, fetch, now, settings):
         calls.append("settle")
         await fetch("x", {"1"})
         return 0
