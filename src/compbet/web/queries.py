@@ -649,6 +649,23 @@ def alert_now(
     return st.verdict, st.live_edge
 
 
+def _other_bookmakers(
+    session: Session, event_id: int, exclude_be_id: int
+) -> list[tuple[str, BookmakerEvent]]:
+    """Other SK bookmakers' rows paired to the same canonical event, by bookmaker name."""
+    return [(name, be) for name, be in session.execute(
+        select(Bookmaker.name, BookmakerEvent)
+        .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
+        .where(
+            BookmakerEvent.event_id == event_id,
+            BookmakerEvent.match_status.in_(PAIRED),
+            BookmakerEvent.id != exclude_be_id,
+            Bookmaker.code != PINNACLE,
+        )
+        .order_by(Bookmaker.name, BookmakerEvent.id)
+    )]
+
+
 def alert_detail(
     session: Session, alert_id: int, now: datetime, settings: Settings
 ) -> AlertDetail | None:
@@ -682,6 +699,10 @@ def alert_detail(
             history.series["Pinnacle férový"] = _fair_history(
                 session, st.pin_be.id, market, outcome, history.start, history.end,
                 settings.margin_method)
+        for name, other in _other_bookmakers(session, alert.event_id, sk_be.id):
+            history.series.setdefault(name, _history(
+                session, other.id, market, sk_outcome(outcome, other.swapped),
+                history.start, history.end))
         if sharp is not None:
             sharp_minutes = _age(now, sharp.at) // 60
             last_sk = st.sk_q.get((market.type, market.line, st.sk_out))
