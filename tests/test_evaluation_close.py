@@ -1,9 +1,11 @@
+import logging
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
 
 import pytest
 from sqlalchemy import select
 
+from compbet import evaluation
 from compbet.config import Settings
 from compbet.db.models import (
     NIKE_SK,
@@ -274,3 +276,24 @@ def test_close_alerts_stale_nike_gives_no_sk_close(session):
     row = session.get(AlertEval, alert.id)
     assert row.status == "closed" and row.sk_close is None and row.verdict is None
     assert row.clv is not None and row.sk_move is None
+
+
+def test_close_alerts_skips_failing_alert(session, monkeypatch, caplog):
+    sk, home_alert, fair0 = _x12_scenario(session)
+    away_alert = make_alert(session, sk, X12, Outcome.AWAY, "3.60", "3.400")
+    original = evaluation.sk_first_move_at
+
+    def flaky(session, sk_be_id, market, sk_out, after, start):
+        if sk_out == Outcome.HOME:
+            raise RuntimeError("boom")
+        return original(session, sk_be_id, market, sk_out, after, start)
+
+    monkeypatch.setattr(evaluation, "sk_first_move_at", flaky)
+    with caplog.at_level(logging.ERROR, logger="compbet.evaluation"):
+        assert close_alerts(session, START + 5 * MIN, SETTINGS) == 1
+    assert f"alert {home_alert.id}" in caplog.text
+    assert session.get(AlertEval, home_alert.id) is None
+    assert session.get(AlertEval, away_alert.id).status == "closed"
+    monkeypatch.undo()
+    assert close_alerts(session, START + 6 * MIN, SETTINGS) == 1  # retried next cycle
+    assert session.get(AlertEval, home_alert.id).verdict == "nike"

@@ -20,7 +20,7 @@ from compbet.db.models import (
     Event,
     OddsChange,
 )
-from compbet.detector import sk_outcome
+from compbet.detector import key_clause, sk_outcome
 from compbet.domain import MarketKey, MarketType, Outcome
 from compbet.fairodds import REQUIRED_OUTCOMES, fair_odds
 
@@ -147,6 +147,7 @@ def result_from_win_state(win_state: object) -> str:
 
 PAIRED = ("auto", "manual")
 _ODDS_PLACES = Decimal("0.001")  # alert.fair_odds / alert_eval.pin_fair_close precision
+_RUN_MAX = timedelta(hours=1)  # a collector run never takes this long
 
 
 def pinnacle_event(session: Session, event_id: int | None) -> BookmakerEvent | None:
@@ -166,15 +167,6 @@ def pinnacle_event(session: Session, event_id: int | None) -> BookmakerEvent | N
     )
 
 
-def _key(be_id: int, market: MarketKey, outcome: Outcome) -> tuple:
-    return (
-        OddsChange.bookmaker_event_id == be_id,
-        OddsChange.market_type == market.type.value,
-        OddsChange.line.is_(None) if market.line is None else OddsChange.line == market.line,
-        OddsChange.outcome == outcome.value,
-    )
-
-
 def closing_value(
     session: Session, be_id: int, market: MarketKey, outcome: Outcome, start: datetime
 ) -> Decimal | None:
@@ -185,19 +177,15 @@ def closing_value(
     """
     rows = session.scalars(
         select(OddsChange)
-        .where(*_key(be_id, market, outcome), OddsChange.observed_at <= start - CLOSE_AT)
+        .where(*key_clause(be_id, market, outcome), OddsChange.observed_at <= start - CLOSE_AT)
         .order_by(OddsChange.observed_at.desc(), OddsChange.id.desc())
     )
     limit = start - NULL_FALLBACK
-    later: OddsChange | None = None  # the row that ended the validity of the current one
     for row in rows:
         if row.odds is not None:
-            if later is None or later.observed_at >= limit:
-                return row.odds
-            return None
+            return row.odds  # every NULL row after it is >= limit, else we returned None
         if row.observed_at < limit:  # any older value ended before the fallback limit
             return None
-        later = row
     return None
 
 
@@ -208,6 +196,9 @@ def fresh_at_start(session: Session, bookmaker_id: int, start: datetime) -> bool
         select(CollectorRun.id)
         .where(
             CollectorRun.bookmaker_id == bookmaker_id,
+            # started_at range only lets ix_collector_run_bm_started serve the query
+            CollectorRun.started_at >= start - FRESH_BEFORE - _RUN_MAX,
+            CollectorRun.started_at <= start + FRESH_AFTER,
             CollectorRun.ok.is_(True),
             CollectorRun.finished_at >= start - FRESH_BEFORE,
             CollectorRun.finished_at <= start + FRESH_AFTER,
@@ -251,7 +242,7 @@ def sk_first_move_at(
     A row counts when its odds differ from the odds in force at `after`. A NULL row
     counts only if the next row is not a return to those odds within BOUNCE.
     """
-    key = _key(sk_be_id, market, sk_out)
+    key = key_clause(sk_be_id, market, sk_out)
     base_row = session.scalar(
         select(OddsChange)
         .where(*key, OddsChange.observed_at <= after)
@@ -295,7 +286,8 @@ def _usable(value: Decimal | None) -> Decimal | None:
 def close_alerts(session: Session, now: datetime, settings: Settings) -> int:
     """Create the close part (AlertEval) for alerts whose event started >= CLOSE_DELAY ago.
 
-    Alerts that already have an AlertEval are skipped. Commits once; returns the count.
+    Alerts that already have an AlertEval are skipped. An alert whose computation fails is
+    logged and skipped (retried next cycle). Commits once; returns the number created.
     """
     todo = session.execute(
         select(Alert, Event)
@@ -304,11 +296,19 @@ def close_alerts(session: Session, now: datetime, settings: Settings) -> int:
         .where(AlertEval.alert_id.is_(None), Event.start_time <= now - CLOSE_DELAY)
         .order_by(Alert.id)
     ).all()
+    rows: list[AlertEval] = []
     for alert, event in todo:
-        session.add(_close_one(session, alert, event, now, settings))
-    if todo:
+        alert_id = alert.id
+        try:
+            rows.append(_close_one(session, alert, event, now, settings))
+        except Exception:
+            log.exception("close part failed for alert %s", alert_id)
+            # nothing is pending yet (rows are added below); clears an aborted transaction
+            session.rollback()
+    if rows:
+        session.add_all(rows)
         session.commit()
-    return len(todo)
+    return len(rows)
 
 
 def _close_one(
