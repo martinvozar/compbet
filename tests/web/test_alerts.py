@@ -2,11 +2,20 @@ import re
 from datetime import timedelta
 from decimal import Decimal as D
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from compbet.config import Settings
-from compbet.db.models import NIKE_SK, PINNACLE, Alert, BookmakerEvent, Event, ensure_bookmaker
+from compbet.db.models import (
+    NIKE_SK,
+    PINNACLE,
+    Alert,
+    AlertEval,
+    BookmakerEvent,
+    Event,
+    ensure_bookmaker,
+)
 from compbet.detector import find_edges, record_new_alerts
 from compbet.domain import MarketKey, MarketType, Outcome, Quote, ScrapedEvent, Sport
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
@@ -368,3 +377,49 @@ def test_archive_pagination(client, session_factory, monkeypatch):
     assert "strana 1 / 2" in p1 and "staršie" in p1 and "strana 2 / 2" in p2
     assert ("Slovan Bratislava" in p1) != ("Slovan Bratislava" in p2)
     assert "strana 2 / 2" in client.get("/alerts?view=archive&muted=1&page=99").text
+
+
+def _add_eval(session_factory, alert_id, **kw):
+    with session_factory() as s:
+        kw.setdefault("status", "closed")
+        s.add(AlertEval(alert_id=alert_id, closed_at=NOW, **kw))
+        s.commit()
+
+
+def _result_cells(body):
+    row = next(r for r in body.split("<tr>") if "Slovan Bratislava" in r)
+    cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+    return [re.sub(r"<[^>]+>", "", c) for c in cells[-2:]]
+
+
+def test_alert_list_shows_clv_and_result(client, session_factory):
+    alert_id = _slovan_alert(session_factory)
+    _add_eval(session_factory, alert_id, clv=0.132, result="win", profit=1.4)
+    body = client.get("/alerts?view=archive").text
+    assert "<th>CLV</th>" in body and "<th>Výsledok</th>" in body
+    assert "+13,2 %" in body and "výhra +1,40" in body
+
+
+def test_alert_list_without_eval_shows_dash(client, session_factory):
+    _slovan_alert(session_factory)
+    body = client.get("/alerts?view=archive").text
+    assert [c.strip() for c in _result_cells(body)] == ["–", "–"]
+
+
+@pytest.mark.parametrize("result,profit,label", [
+    ("loss", -1.0, "prehra −1,00"),
+    ("void", 0.0, "vrátené"),
+    ("unknown", None, "–"),
+])
+def test_alert_list_result_labels(client, session_factory, result, profit, label):
+    alert_id = _slovan_alert(session_factory)
+    _add_eval(session_factory, alert_id, clv=0.05, result=result, profit=profit)
+    body = client.get("/alerts?view=archive").text
+    assert _result_cells(body)[1].strip() == label
+
+
+def test_alert_list_unpaired_shows_dash(client, session_factory):
+    alert_id = _slovan_alert(session_factory)
+    _add_eval(session_factory, alert_id, status="unpaired", clv=0.05, result="win", profit=1.4)
+    body = client.get("/alerts?view=archive").text
+    assert [c.strip() for c in _result_cells(body)] == ["–", "–"]

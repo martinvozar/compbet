@@ -37,6 +37,14 @@
 {%- endif %}
 {% endmacro %}
 
+{% macro result_cell(r) %}
+{%- if r.result == 'win' %}<span class="ok">výhra +{{ r.profit|num(2) }}</span>
+{%- elif r.result == 'loss' %}prehra {% if r.profit is not none and r.profit < 0 %}−{% endif %}{{ r.profit|abs|num(2) if r.profit is not none }}
+{%- elif r.result == 'void' %}<span class="muted">vrátené</span>
+{%- else %}–
+{%- endif %}
+{% endmacro %}
+
 {% macro match_cells(r) %}
     <td class="nw"><a href="/a/{{ r.id }}">{{ r.created_at|local_time }}</a></td>
     <td><a href="/a/{{ r.id }}">{{ r.home }} – {{ r.away }}</a><br><span class="muted">{{ r.sport }} · {{ r.league }}</span></td>
@@ -64,7 +72,7 @@
 
 {% if rows %}
 <div class="table-wrap"><table>
-  <tr><th>Čas</th><th>Zápas</th><th>Trh</th><th>Kurz</th><th>Férový</th><th>Výhoda</th><th>Teraz</th><th>Telegram</th></tr>
+  <tr><th>Čas</th><th>Zápas</th><th>Trh</th><th>Kurz</th><th>Férový</th><th>Výhoda</th><th>Teraz</th><th>Telegram</th><th>CLV</th><th>Výsledok</th></tr>
   {% for r in rows %}
   <tr>
     {{ match_cells(r) }}
@@ -73,6 +81,8 @@
     <td class="nw">{{ m.opt_pct(r.edge, true) }}</td>
     <td class="nw">{{ now_cell(r) }}</td>
     <td class="{{ 'muted' if r.status == 'tiché' }}">{{ r.status }}</td>
+    <td class="nw">{{ m.opt_pct(r.clv, true) }}</td>
+    <td class="nw">{{ result_cell(r) }}</td>
   </tr>
   {% endfor %}
 </table></div>

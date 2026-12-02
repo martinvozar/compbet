@@ -9,6 +9,7 @@ from compbet import fmt
 from compbet.config import Settings
 from compbet.db.models import (
     Alert,
+    AlertEval,
     Bookmaker,
     BookmakerEvent,
     CollectorRun,
@@ -160,6 +161,9 @@ class AlertRow:
     key: tuple = ()  # (event, market type, line, outcome) – same bet
     now: str = ""  # LiveState verdict, "" when not computed
     now_edge: float | None = None
+    clv: float | None = None
+    result: str | None = None  # win | loss | void | unknown
+    profit: float | None = None
 
 
 def alert_status(alert: Alert) -> str:
@@ -207,6 +211,10 @@ def alert_list(
     ).all()
     team_ids = {t for _a, e in rows for t in (e.home_team_id, e.away_team_id)}
     teams = {t.id: t.name for t in session.scalars(select(Team).where(Team.id.in_(team_ids)))}
+    evals = {
+        ev.alert_id: ev for ev in session.scalars(
+            select(AlertEval).where(AlertEval.alert_id.in_([a.id for a, _e in rows])))
+    }
     result = []
     for a, e in rows:
         home, away = teams[e.home_team_id], teams[e.away_team_id]
@@ -226,6 +234,9 @@ def alert_list(
             status=alert_status(a),
             key=(a.event_id, a.market_type, a.line, a.outcome),
         )
+        ev = evals.get(a.id)
+        if ev is not None and ev.status != "unpaired":
+            row.clv, row.result, row.profit = ev.clv, ev.result, ev.profit
         if now is not None and settings is not None:
             row.now, row.now_edge = alert_now(session, a, now, settings)
         result.append(row)
