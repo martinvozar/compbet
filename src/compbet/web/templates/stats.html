@@ -5,7 +5,7 @@
 {% set verdict_names = {'nike': 'stávkovka', 'pinnacle': 'Pinnacle', 'both': 'obe', 'none': 'nikto', 'diverged': 'rozišlo sa'} %}
 <h2>{{ title }}</h2>
 <div class="card table-wrap"><table>
-  <tr><th>{{ first }}</th><th>Stávok</th><th>Priem. CLV</th><th>CLV &gt; 0</th><th>Zisk</th><th>ROI</th><th>Kto koriguje</th><th>Niké reaguje</th></tr>
+  <tr><th>{{ first }}</th><th>Stávok</th><th>Priem. CLV</th><th>CLV &gt; 0</th><th>Zisk</th><th>ROI</th><th>Kto koriguje</th><th>SK reaguje</th></tr>
   {% for g in groups %}
   <tr{% if g.bets < 10 %} class="muted"{% endif %}>
     <td>{{ g.label }}</td>
