@@ -12,9 +12,10 @@ log = logging.getLogger(__name__)
 CLOSE_DELAY = timedelta(minutes=5)
 # Closing value is the value in force at start - CLOSE_AT.
 CLOSE_AT = timedelta(minutes=1)
-# If that value is NULL, fall back to the last non-NULL value whose validity ended >= start - NULL_FALLBACK.
+# If that value is NULL, use the last non-NULL value whose validity ended >= start - NULL_FALLBACK.
 NULL_FALLBACK = timedelta(minutes=60)
-# A closing value counts only if the bookmaker has an ok collector_run finished in [start - FRESH_BEFORE, start + FRESH_AFTER].
+# A closing value counts only if the bookmaker has an ok collector_run with finished_at in
+# [start - FRESH_BEFORE, start + FRESH_AFTER].
 FRESH_BEFORE = timedelta(minutes=15)
 FRESH_AFTER = timedelta(minutes=5)
 # First-move detection (Task 3).
