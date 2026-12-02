@@ -188,8 +188,8 @@ def test_longshot_alerts_with_proportional_but_not_power(session):
     pin = q(X12, 1.25, 6.00, 11.00)
     sk = q(X12, 1.20, 5.00, 13.00)
     setup(session, pin, sk)
-    prop = Settings(database_url="sqlite://", margin_method="proportional", max_overround=0.5)
-    pwr = Settings(database_url="sqlite://", margin_method="power", max_overround=0.5)
+    prop = Settings(database_url="sqlite://", margin_method="proportional", max_overround=0.3)
+    pwr = Settings(database_url="sqlite://", margin_method="power", max_overround=0.3)
     assert [e.outcome for e in find_edges(session, NOW, prop)] == [Outcome.AWAY]
     assert find_edges(session, NOW, pwr) == []
 
