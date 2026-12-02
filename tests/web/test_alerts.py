@@ -423,3 +423,35 @@ def test_alert_list_unpaired_shows_dash(client, session_factory):
     _add_eval(session_factory, alert_id, status="unpaired", clv=0.05, result="win", profit=1.4)
     body = client.get("/alerts?view=archive").text
     assert [c.strip() for c in _result_cells(body)] == ["–", "–"]
+
+
+def _add_eval(session_factory, alert_id, **kw):
+    base = dict(alert_id=alert_id, status="closed", sk_outcome="away", sk_close=D("2.15"),
+                pin_fair_close=D("2.12"), clv=0.132, sk_move=-0.11, pin_move=-0.02,
+                gap_close=0.014, verdict="nike", sk_first_move_at=NOW + 4 * MIN,
+                closed_at=START, result="win", profit=1.4)
+    base.update(kw)
+    with session_factory() as s:
+        s.add(AlertEval(**base))
+        s.commit()
+
+
+def test_detail_breakdown_rendered(session_factory):
+    alert_id, _ = treffers(session_factory)
+    _add_eval(session_factory, alert_id)
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
+    body = client.get(f"/a/{alert_id}").text
+    for text in ("Niké dobehlo", "Pred začiatkom", "Pri upozornení", "+13,2 %", "výhra +1,40",
+                 "začiatok", "upozornenie", "Pinnacle férový", "prvá zmena po 4 min",
+                 "stroke-dasharray"):
+        assert text in body, text
+    assert "(2 h)" not in body
+
+
+def test_detail_unpaired_eval(session_factory):
+    alert_id, _ = treffers(session_factory)
+    _add_eval(session_factory, alert_id, status="unpaired", verdict=None, clv=None,
+              sk_close=None, pin_fair_close=None, result=None, profit=None)
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
+    body = client.get(f"/a/{alert_id}").text
+    assert "Párovanie sa zmenilo" in body and "Pred začiatkom" not in body

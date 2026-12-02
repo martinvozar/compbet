@@ -1,5 +1,6 @@
 """Server-side SVG step chart (the web uses no JavaScript)."""
 
+from collections.abc import Sequence
 from datetime import datetime
 from decimal import Decimal
 from html import escape
@@ -16,6 +17,7 @@ def svg_lines(
     end: datetime,
     width: int = 300,
     height: int = 110,
+    markers: Sequence[tuple[datetime, str]] = (),
 ) -> str:
     """One step-shaped polyline per non-empty series; each value holds until the next point."""
     head = (
@@ -79,5 +81,18 @@ def svg_lines(
             f"{escape(name)}</text>"
         )
         legend_x += 8 + 6 * len(name)
+    for t, text in markers:
+        if not start <= t <= end:
+            continue
+        mx = x(t)
+        parts.append(
+            f'<line x1="{mx}" y1="{_PAD_T}" x2="{mx}" y2="{_PAD_T + plot_h}" '
+            f'stroke="currentColor" stroke-opacity="0.5" stroke-dasharray="3,3"/>'
+        )
+        anchor = "end" if mx > width - 40 else "start"
+        tx = mx - 2 if anchor == "end" else mx + 2
+        parts.append(
+            f'<text x="{tx}" y="{_PAD_T + 9}" text-anchor="{anchor}" {label}>{escape(text)}</text>'
+        )
     parts.append("</svg>")
     return "".join(parts)

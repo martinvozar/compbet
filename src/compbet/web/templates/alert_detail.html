@@ -42,8 +42,32 @@
   {{ m.market_table(d.live, d.bookmaker, d.outcome) }}
 </section>
 <section class="card">
-  <h2>Vývoj kurzu {{ d.outcome_label }} (2 h)</h2>
+  <h2>Vývoj kurzu {{ d.outcome_label }}{% if not d.started %} (2 h){% endif %}</h2>
   {{ chart }}
+</section>
+{% endif %}
+
+{% set ev = d.evaluation %}
+{% if ev %}
+<section class="card">
+  <h2>Vyhodnotenie</h2>
+  {% if ev.status == 'unpaired' %}
+  <p class="muted">Párovanie sa zmenilo – nevyhodnotené</p>
+  {% else %}
+  {% set verdicts = {'nike': 'Niké dobehlo', 'pinnacle': 'Pinnacle dobehol', 'both': 'Obaja', 'none': 'Nikto – rozdiel trval', 'diverged': 'Rozišli sa'} %}
+  <div>Pri upozornení · {{ d.bookmaker }} {{ d.alert_sk_odds|num(2) }} · Pinnacle férový {{ d.alert_fair_odds|num(2) }} · rozdiel {{ m.opt_pct(d.alert_edge, true) }}</div>
+  <div>Pred začiatkom · {{ d.bookmaker }} {{ m.opt_num(ev.sk_close) }} · Pinnacle férový {{ m.opt_num(ev.pin_fair_close) }} · rozdiel {{ m.opt_pct(ev.close_edge, true) }}</div>
+  <div>→ {{ verdicts.get(ev.verdict, '–') }}
+    {%- if ev.closed_share is not none or ev.reaction_min is not none %} (
+      {%- if ev.closed_share is not none %}uzavrelo {{ (ev.closed_share * 100)|round|int }} % rozdielu{% endif %}
+      {%- if ev.closed_share is not none and ev.reaction_min is not none %}, {% endif %}
+      {%- if ev.reaction_min is not none %}prvá zmena po {{ ev.reaction_min }} min{% endif %}){% endif %}
+    · CLV {{ m.opt_pct(ev.clv, true) }} · Výsledok:
+    {% if ev.result == 'win' %}<span class="ok">výhra +{{ ev.profit|num(2) }}</span>
+    {%- elif ev.result == 'loss' %}prehra {% if ev.profit is not none and ev.profit < 0 %}−{% endif %}{{ ev.profit|abs|num(2) if ev.profit is not none }}
+    {%- elif ev.result == 'void' %}<span class="muted">vrátené</span>
+    {%- else %}–{% endif %}</div>
+  {% endif %}
 </section>
 {% endif %}
 

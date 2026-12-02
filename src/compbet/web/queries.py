@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -412,6 +413,89 @@ def _history(
     return points
 
 
+def _fair_history(
+    session: Session,
+    pin_be_id: int,
+    market: MarketKey,
+    outcome: Outcome,
+    start: datetime,
+    end: datetime,
+    method: str,
+) -> list[tuple[datetime, Decimal]]:
+    """Pinnacle fair odds of `outcome` at every timestamp where all outcomes have a value."""
+    outcomes = REQUIRED_OUTCOMES.get(market.type)
+    if outcomes is None or outcome not in outcomes:
+        return _history(session, pin_be_id, market, outcome, start, end)
+    series = [_history(session, pin_be_id, market, o, start, end) for o in outcomes]
+    times = sorted({t for pts in series for t, _v in pts})
+    index = outcomes.index(outcome)
+    current: list[Decimal | None] = [None] * len(outcomes)
+    pos = [0] * len(outcomes)
+    result: list[tuple[datetime, Decimal]] = []
+    for t in times:
+        for i, pts in enumerate(series):
+            while pos[i] < len(pts) and pts[pos[i]][0] <= t:
+                current[i] = pts[pos[i]][1]
+                pos[i] += 1
+        if all(v is not None for v in current):
+            result.append((t, fair_odds(current, method)[index]))
+    return result
+
+
+_EPS = 1e-9
+
+
+def _share(num: float | None, den: float | None) -> float | None:
+    if num is None or den is None or den <= _EPS:
+        return None
+    return num / den
+
+
+@dataclass
+class EvalView:
+    status: str
+    sk_close: Decimal | None
+    pin_fair_close: Decimal | None
+    gap0: float
+    gap_close: float | None
+    clv: float | None
+    verdict: str | None
+    nike_share: float | None
+    pin_share: float | None
+    closed_share: float | None
+    reaction_min: int | None
+    result: str | None
+    profit: float | None
+    close_edge: float | None = None
+
+
+def _eval_view(ev: AlertEval, alert: Alert) -> EvalView:
+    gap0 = math.log(float(alert.sk_odds) / float(alert.fair_odds))
+    closed = None if ev.gap_close is None else gap0 - ev.gap_close
+    reaction = None
+    if ev.sk_first_move_at is not None:
+        reaction = max(0, int((ev.sk_first_move_at - alert.created_at).total_seconds() // 60))
+    close_edge = None
+    if ev.sk_close is not None and ev.pin_fair_close:
+        close_edge = float(ev.sk_close / ev.pin_fair_close) - 1
+    return EvalView(
+        status=ev.status,
+        sk_close=ev.sk_close,
+        pin_fair_close=ev.pin_fair_close,
+        gap0=gap0,
+        gap_close=ev.gap_close,
+        clv=ev.clv,
+        verdict=ev.verdict,
+        nike_share=_share(None if ev.sk_move is None else -ev.sk_move, closed),
+        pin_share=_share(ev.pin_move, closed),
+        closed_share=_share(closed, gap0),
+        reaction_min=reaction,
+        result=ev.result,
+        profit=ev.profit,
+        close_edge=close_edge,
+    )
+
+
 @dataclass
 class AlertDetail:
     alert_id: int
@@ -439,6 +523,8 @@ class AlertDetail:
     sk_unchanged_minutes: int | None
     history: ChartData
     sk_url: str | None
+    evaluation: EvalView | None = None
+    markers: list[tuple[datetime, str]] = field(default_factory=list)
 
 
 def page_fresh_after(start: datetime, now: datetime, settings: Settings) -> datetime:
@@ -550,17 +636,24 @@ def alert_detail(
     threshold = settings.threshold_for(Sport(event.sport))
     rejected = _is_rejected(alert, sk_be)
     started = _is_started(event, sk_be, now)
-    history = ChartData(start=now - HISTORY, end=now)
+    if event.start_time <= now:
+        history = ChartData(start=alert.created_at - timedelta(minutes=30),
+                            end=event.start_time + timedelta(minutes=1))
+        markers = [(alert.created_at, "upozornenie"), (event.start_time, "začiatok")]
+    else:
+        history = ChartData(start=now - HISTORY, end=now)
+        markers = [(alert.created_at, "upozornenie")]
 
     sharp_minutes = sk_unchanged_minutes = None
     st = _live_state(session, alert, sk_be, event, started, now, settings, threshold)
     live, live_edge, sharp, verdict = st.live, st.live_edge, st.sharp, st.verdict
     if not rejected:
         history.series[bookmaker] = _history(session, sk_be.id, market, st.sk_out,
-                                             history.start, now)
+                                             history.start, history.end)
         if st.pin_be is not None:
-            history.series["Pinnacle"] = _history(session, st.pin_be.id, market, outcome,
-                                                  history.start, now)
+            history.series["Pinnacle férový"] = _fair_history(
+                session, st.pin_be.id, market, outcome, history.start, history.end,
+                settings.margin_method)
         if sharp is not None:
             sharp_minutes = _age(now, sharp.at) // 60
             last_sk = st.sk_q.get((market.type, market.line, st.sk_out))
@@ -592,6 +685,8 @@ def alert_detail(
         sk_unchanged_minutes=sk_unchanged_minutes,
         history=history,
         sk_url=sk_be.url or None,
+        evaluation=_eval_view(ev, alert) if (ev := session.get(AlertEval, alert.id)) else None,
+        markers=markers,
     )
 
 

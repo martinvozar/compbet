@@ -160,7 +160,8 @@ def create_app(
             detail = queries.alert_detail(s, alert_id, now, settings)
         if detail is None:
             raise HTTPException(404)
-        svg = chart.svg_lines(detail.history.series, detail.history.start, detail.history.end)
+        svg = chart.svg_lines(detail.history.series, detail.history.start, detail.history.end,
+                            markers=detail.markers)
         return templates.TemplateResponse(
             request,
             "alert_detail.html",
