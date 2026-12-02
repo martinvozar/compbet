@@ -54,7 +54,7 @@
   {% if ev.status == 'unpaired' %}
   <p class="muted">Párovanie sa zmenilo – nevyhodnotené</p>
   {% else %}
-  {% set verdicts = {'nike': 'Niké dobehlo', 'pinnacle': 'Pinnacle dobehol', 'both': 'Obaja', 'none': 'Nikto – rozdiel trval', 'diverged': 'Rozišli sa'} %}
+  {% set verdicts = {'nike': d.bookmaker ~ ' dobehla', 'pinnacle': 'Pinnacle dobehol', 'both': 'Obaja', 'none': 'Nikto – rozdiel trval', 'diverged': 'Rozišli sa'} %}
   <div>Pri upozornení · {{ d.bookmaker }} {{ d.alert_sk_odds|num(2) }} · Pinnacle férový {{ d.alert_fair_odds|num(2) }} · rozdiel {{ m.opt_pct(d.alert_edge, true) }}</div>
   <div>Pred začiatkom · {{ d.bookmaker }} {{ m.opt_num(ev.sk_close) }} · Pinnacle férový {{ m.opt_num(ev.pin_fair_close) }} · rozdiel {{ m.opt_pct(ev.close_edge, true) }}</div>
   <div>→ {{ verdicts.get(ev.verdict, '–') }}

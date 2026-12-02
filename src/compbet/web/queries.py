@@ -15,6 +15,7 @@ from compbet.db.models import (
     BookmakerEvent,
     CollectorRun,
     Event,
+    PINNACLE,
     OddsChange,
     Team,
 )
@@ -149,6 +150,7 @@ def _header(session: Session, sk_be: BookmakerEvent, event_id: int | None) -> Ev
 class AlertRow:
     id: int
     created_at: datetime
+    bookmaker: str
     sport: str
     league: str
     home: str
@@ -173,8 +175,15 @@ def alert_status(alert: Alert) -> str:
     return "odoslané" if alert.sent else "neodoslané"
 
 
-def _alert_stmt(*, sport, league, show_muted, min_edge, since, upcoming_after):
-    stmt = select(Alert, Event).join(Event, Event.id == Alert.event_id)
+def _alert_stmt(*, sport, league, show_muted, min_edge, since, upcoming_after, bookmaker=None):
+    stmt = (
+        select(Alert, Event, Bookmaker.name)
+        .join(Event, Event.id == Alert.event_id)
+        .outerjoin(BookmakerEvent, BookmakerEvent.id == Alert.bookmaker_event_id)
+        .outerjoin(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
+    )
+    if bookmaker:
+        stmt = stmt.where(Bookmaker.code == bookmaker)
     if min_edge is not None:
         stmt = stmt.where(Alert.edge >= min_edge)
     if sport:
@@ -203,26 +212,28 @@ def alert_list(
     offset: int = 0,
     now: datetime | None = None,
     settings: Settings | None = None,
+    bookmaker: str | None = None,
 ) -> list[AlertRow]:
     """Alerts newest first. With now + settings each row also gets its current state."""
     stmt = _alert_stmt(sport=sport, league=league, show_muted=show_muted, min_edge=min_edge,
-                       since=since, upcoming_after=upcoming_after)
+                       since=since, upcoming_after=upcoming_after, bookmaker=bookmaker)
     rows = session.execute(
         stmt.order_by(Alert.created_at.desc(), Alert.id.desc()).offset(offset).limit(limit)
     ).all()
-    team_ids = {t for _a, e in rows for t in (e.home_team_id, e.away_team_id)}
+    team_ids = {t for _a, e, _b in rows for t in (e.home_team_id, e.away_team_id)}
     teams = {t.id: t.name for t in session.scalars(select(Team).where(Team.id.in_(team_ids)))}
     evals = {
         ev.alert_id: ev for ev in session.scalars(
-            select(AlertEval).where(AlertEval.alert_id.in_([a.id for a, _e in rows])))
+            select(AlertEval).where(AlertEval.alert_id.in_([a.id for a, _e, _b in rows])))
     }
     result = []
-    for a, e in rows:
+    for a, e, bm_name in rows:
         home, away = teams[e.home_team_id], teams[e.away_team_id]
         market = MarketKey(MarketType(a.market_type), a.line)
         row = AlertRow(
             id=a.id,
             created_at=a.created_at,
+            bookmaker=bm_name or "",
             sport=sport_label(e.sport),
             league=e.league,
             home=home,
@@ -246,10 +257,10 @@ def alert_list(
 
 def alert_count(
     session: Session, *, sport: str | None, league: str | None, show_muted: bool,
-    min_edge: float | None = None,
+    min_edge: float | None = None, bookmaker: str | None = None,
 ) -> int:
     stmt = _alert_stmt(sport=sport, league=league, show_muted=show_muted, min_edge=min_edge,
-                       since=None, upcoming_after=None)
+                       since=None, upcoming_after=None, bookmaker=bookmaker)
     return session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
 
 
@@ -264,6 +275,16 @@ def live_alerts(rows: list[AlertRow], min_edge: float | None) -> list[AlertRow]:
         if r.now == "good" and (min_edge is None or (r.now_edge or 0) >= min_edge):
             out.append(r)
     return out
+
+
+def bookmaker_options(session: Session) -> list[tuple[str, str]]:
+    """(code, name) of the non-Pinnacle bookmakers, by name (for the list filters)."""
+    return [
+        (b.code, b.name)
+        for b in session.scalars(
+            select(Bookmaker).where(Bookmaker.code != PINNACLE).order_by(Bookmaker.name)
+        )
+    ]
 
 
 def alert_leagues(session: Session) -> list[str]:

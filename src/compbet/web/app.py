@@ -96,6 +96,7 @@ def create_app(
         league: str | None = None,
         muted: str | None = None,
         edge: str | None = None,
+        bookmaker: str | None = None,
         view: str | None = None,
         page: int = 1,
     ):
@@ -106,7 +107,11 @@ def create_app(
         threshold = int(min_edge) / 100 if min_edge else None
         archive = view == "archive"
         page = max(page, 1)
-        filters = {"sport": sport or None, "league": league or None}
+        with session_factory() as s:
+            bookmakers = queries.bookmaker_options(s)
+        bookmaker = bookmaker if bookmaker in dict(bookmakers) else ""
+        filters = {"sport": sport or None, "league": league or None,
+                   "bookmaker": bookmaker or None}
         live = history = []
         pages = 1
         with session_factory() as s:
@@ -152,6 +157,8 @@ def create_app(
                 "show_muted": show_muted,
                 "edge_filters": EDGE_FILTERS,
                 "edge": min_edge,
+                "bookmakers": bookmakers,
+                "bookmaker": bookmaker,
                 "refresh": 60,
             },
         )
@@ -221,18 +228,23 @@ def create_app(
         )
 
     @app.get("/stats")
-    def stats_page(request: Request, days: int = 30, sport: str = "", muted: str = ""):
+    def stats_page(request: Request, days: int = 30, sport: str = "", muted: str = "",
+                   bookmaker: str = ""):
         if days not in {p[0] for p in PERIODS}:
             raise HTTPException(400, "Neplatné obdobie.")
         sport = sport if sport in dict(SPORTS) else ""
         show_muted = muted == "1"
         with session_factory() as s:
-            page = stats.evaluation(s, clock(), days, sport or None, show_muted)
+            bookmakers = queries.bookmaker_options(s)
+            bookmaker = bookmaker if bookmaker in dict(bookmakers) else ""
+            page = stats.evaluation(s, clock(), days, sport or None, show_muted,
+                                    bookmaker or None)
         return templates.TemplateResponse(
             request,
             "stats.html",
             {"active": "stats", "page": page, "days": days, "periods": PERIODS,
-             "sports": SPORTS, "sport": sport, "show_muted": show_muted},
+             "sports": SPORTS, "sport": sport, "show_muted": show_muted,
+             "bookmakers": bookmakers, "bookmaker": bookmaker},
         )
 
     @app.post("/be/{be_id}/confirm")

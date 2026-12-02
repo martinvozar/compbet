@@ -8,12 +8,15 @@ from sqlalchemy import select
 
 from compbet.config import Settings
 from compbet.db.models import (
+    FORTUNA_SK,
     NIKE_SK,
     PINNACLE,
     Alert,
     AlertEval,
+    Bookmaker,
     BookmakerEvent,
     Event,
+    Team,
     ensure_bookmaker,
 )
 from compbet.detector import find_edges, record_new_alerts
@@ -441,7 +444,7 @@ def test_detail_breakdown_rendered(session_factory):
     _add_full_eval(session_factory, alert_id)
     client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
     body = client.get(f"/a/{alert_id}").text
-    for text in ("Niké dobehlo", "Pred začiatkom", "Pri upozornení", "+13,2 %", "výhra +1,40",
+    for text in ("Niké dobehla", "Pred začiatkom", "Pri upozornení", "+13,2 %", "výhra +1,40",
                  "začiatok", "upozornenie", "Pinnacle férový", "prvá zmena po 4 min",
                  "stroke-dasharray"):
         assert text in body, text
@@ -469,3 +472,49 @@ def test_detail_hides_closed_share_when_missing_or_negative(session_factory, sha
     client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
     body = client.get(f"/a/{alert_id}").text
     assert "uzavrelo" not in body and "prvá zmena po 4 min" in body
+
+
+def _two_bookmaker_alerts(session_factory):
+    with session_factory() as s:
+        h = Team(sport="football", name="Domaci")
+        a = Team(sport="football", name="Hostia")
+        s.add_all([h, a])
+        s.flush()
+        event = Event(sport="football", league="Liga", home_team_id=h.id, away_team_id=a.id,
+                      start_time=START)
+        s.add(event)
+        for code, name, ext in ((NIKE_SK, "Niké", "n1"), (FORTUNA_SK, "Fortuna", "f1")):
+            bm = ensure_bookmaker(s, code, name)
+            s.flush()
+            bev = BookmakerEvent(
+                bookmaker_id=bm.id, external_id=ext, sport="football", league_raw="Liga",
+                home_raw="Domaci", away_raw="Hostia", start_time=START, url="https://x/" + ext,
+                first_seen_at=NOW, last_seen_at=NOW, event_id=event.id, match_status="auto")
+            s.add(bev)
+            s.flush()
+            s.add(Alert(bookmaker_event_id=bev.id, event_id=event.id, market_type="1x2",
+                        line=None, outcome="home", sk_odds=D("2.5"), fair_odds=D("2.2"),
+                        edge=0.07, created_at=NOW - MIN, sent=True, muted=False))
+        s.commit()
+
+
+def test_alert_list_shows_bookmaker_and_filters(client, session_factory):
+    _two_bookmaker_alerts(session_factory)
+    body = client.get("/alerts?view=archive").text
+    assert "Niké ·" in body and "Fortuna ·" in body
+    assert 'value="fortuna_sk"' in body and 'value="nike_sk"' in body
+    body = client.get("/alerts?view=archive&bookmaker=fortuna_sk").text
+    assert "Fortuna ·" in body and "Niké ·" not in body
+    assert '<option value="fortuna_sk" selected>' in body
+    body = client.get("/alerts?view=archive&bookmaker=nonsense").text  # unknown = all
+    assert "Niké ·" in body and "Fortuna ·" in body
+
+
+def test_detail_verdict_label_uses_bookmaker(session_factory):
+    alert_id, _ = treffers(session_factory)
+    with session_factory() as s:
+        s.scalars(select(Bookmaker).where(Bookmaker.code == NIKE_SK)).one().name = "Fortuna"
+        s.commit()
+    _add_full_eval(session_factory, alert_id)
+    client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
+    assert "Fortuna dobehla" in client.get(f"/a/{alert_id}").text

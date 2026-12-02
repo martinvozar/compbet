@@ -3,7 +3,16 @@ from decimal import Decimal as D
 
 import pytest
 
-from compbet.db.models import Alert, AlertEval, Event, Team
+from compbet.db.models import (
+    FORTUNA_SK,
+    NIKE_SK,
+    Alert,
+    AlertEval,
+    BookmakerEvent,
+    Event,
+    Team,
+    ensure_bookmaker,
+)
 from compbet.web.stats import evaluation
 from tests.web.conftest import NOW
 
@@ -134,7 +143,7 @@ def test_stats_page_renders(client, session_factory):
         s.commit()
     r = client.get("/stats?days=0")
     assert r.status_code == 200
-    for text in ("Priem. CLV", "Kto koriguje", "bez výsledku", "Liga Alfa"):
+    for text in ("Priem. CLV", "Kto koriguje", "SK 100,0 %", "SK = stávkovka", "bez výsledku", "Liga Alfa"):
         assert text in r.text
     assert "<script" not in r.text
 
@@ -159,3 +168,48 @@ def test_stats_page_invalid_days(client):
     assert client.get("/stats?days=5").status_code == 400
     assert client.get("/stats?days=abc").status_code == 400
     assert client.get("/stats?days=0").status_code == 200
+
+
+def _bm_be(s, ev, code, name):
+    bm = ensure_bookmaker(s, code, name)
+    s.flush()
+    bev = BookmakerEvent(
+        bookmaker_id=bm.id, external_id=code + str(ev.id), sport="football", league_raw="L",
+        home_raw="H", away_raw="A", start_time=ev.start_time, url="https://x", first_seen_at=NOW,
+        last_seen_at=NOW, event_id=ev.id, match_status="auto")
+    s.add(bev)
+    s.flush()
+    return bev.id
+
+
+def _two_bookmakers(s):
+    ev = make_event(s)
+    nike = _bm_be(s, ev, NIKE_SK, "Niké")
+    fort = _bm_be(s, ev, FORTUNA_SK, "Fortuna")
+    add_alert(s, ev, be=nike, outcome="home", clv=0.1, result="win", profit=1.0)
+    add_alert(s, ev, be=nike, outcome="away", clv=0.1, result="loss", profit=-1.0)
+    add_alert(s, ev, be=fort, outcome="home", clv=0.2, result="win", profit=2.0)
+    s.commit()
+
+
+def test_stats_by_bookmaker(session, client, session_factory):
+    _two_bookmakers(session)
+    p = evaluation(session, NOW, 0, None, False)
+    assert [(g.label, g.bets) for g in p.by_bookmaker] == [("Niké", 2), ("Fortuna", 1)]
+    assert p.summary.bets == 3
+
+
+def test_stats_by_bookmaker_page(client, session_factory):
+    with session_factory() as s:
+        _two_bookmakers(s)
+    body = client.get("/stats?days=0").text
+    assert "Podľa stávkovky" in body and "Fortuna" in body
+    assert 'value="fortuna_sk"' in body
+
+
+def test_stats_bookmaker_filter(session):
+    _two_bookmakers(session)
+    p = evaluation(session, NOW, 0, None, False, bookmaker="fortuna_sk")
+    assert p.summary.bets == 1
+    assert p.summary.profit == pytest.approx(2.0)
+    assert [g.label for g in p.by_bookmaker] == ["Fortuna"]
