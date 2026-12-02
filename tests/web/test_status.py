@@ -66,3 +66,27 @@ def test_root_redirects(client):
     r = client.get("/", follow_redirects=False)
     assert r.status_code == 307
     assert r.headers["location"] == "/alerts"
+
+
+def test_web_uses_provider(session_factory):
+    from fastapi.testclient import TestClient
+
+    from compbet.config import Settings, SettingsProvider
+    from compbet.web.app import create_app
+
+    _seed(session_factory, last_ok_age=timedelta(minutes=20), with_error=False)
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://"))
+    app = create_app(session_factory, provider, clock=lambda: NOW)
+    assert app.state.settings_provider is provider
+    c = TestClient(app)
+    assert "nefunguje" in c.get("/status").text
+    provider.apply({"stale_minutes": 60})
+    assert "v poriadku" in c.get("/status").text
+
+
+def test_create_app_wraps_plain_settings(session_factory):
+    from compbet.config import Settings
+    from compbet.web.app import create_app
+
+    s = Settings(_env_file=None, database_url="sqlite://")
+    assert create_app(session_factory, s).state.settings_provider.current() is s

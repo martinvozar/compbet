@@ -3,7 +3,9 @@ import logging
 import random
 import signal
 import sys
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 import httpx
 from sqlalchemy import select
@@ -12,7 +14,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from compbet.collectors.base import Collector, CollectorError
 from compbet.collectors.nike import NikeCollector
 from compbet.collectors.pinnacle import PinnacleCollector
-from compbet.config import Settings
+from compbet.config import Settings, SettingsProvider
 from compbet.db.models import (
     PINNACLE,
     Alert,
@@ -44,6 +46,7 @@ FAR_JITTER = 60
 _warned_disabled = False
 
 SessionFactory = sessionmaker[Session]
+Sleep = Callable[[float], Awaitable[None]]
 
 
 def configure_logging() -> None:
@@ -200,16 +203,24 @@ def compute_delay(interval: int, jitter: int, rng: random.Random | None = None) 
 
 async def _collector_loop(
     collector: Collector,
-    window_hours: int,
-    interval: int,
-    jitter: int,
+    kind: Literal["near", "far"],
     lock: asyncio.Lock,
     session_factory: SessionFactory,
     client: httpx.AsyncClient,
+    provider: SettingsProvider,
+    sleep: Sleep = asyncio.sleep,
 ) -> None:
-    await asyncio.sleep(random.uniform(0, jitter))
+    jitter = NEAR_JITTER if kind == "near" else FAR_JITTER
+    await sleep(random.uniform(0, jitter))
     backoff = 0
+    flag = f"{collector.code.removesuffix('_sk')}_enabled"
     while True:
+        settings = provider.current()  # re-read each cycle so admin changes apply live
+        window_hours = getattr(settings, f"{kind}_window_hours")
+        interval = getattr(settings, f"{kind}_interval_seconds")
+        if not getattr(settings, flag, True):
+            await sleep(interval)
+            continue
         async with lock:  # near and far loops of one collector never overlap
             ok = await run_collector_once(
                 collector, window_hours, session_factory, client, datetime.now(UTC)
@@ -220,18 +231,21 @@ async def _collector_loop(
         else:
             backoff = next_backoff(backoff)
             delay = backoff
-        await asyncio.sleep(delay)
+        await sleep(delay)
 
 
 async def _pipeline_loop(
-    session_factory: SessionFactory, notifier: TelegramNotifier, settings: Settings
+    session_factory: SessionFactory,
+    notifier: TelegramNotifier,
+    provider: SettingsProvider,
+    sleep: Sleep = asyncio.sleep,
 ) -> None:
     while True:
         try:
-            await pipeline_once(session_factory, notifier, settings, datetime.now(UTC))
+            await pipeline_once(session_factory, notifier, provider.current(), datetime.now(UTC))
         except Exception:
             log.exception("pipeline failed")
-        await asyncio.sleep(PIPELINE_INTERVAL)
+        await sleep(PIPELINE_INTERVAL)
 
 
 async def evaluate_once(
@@ -257,32 +271,36 @@ async def _evaluation_loop(
     collector: NikeCollector,
     client: httpx.AsyncClient,
     lock: asyncio.Lock,
-    settings: Settings,
+    provider: SettingsProvider,
+    sleep: Sleep = asyncio.sleep,
 ) -> None:
     while True:
+        settings = provider.current()
         try:
             await evaluate_once(
                 session_factory, collector, client, lock, settings, datetime.now(UTC)
             )
         except Exception:
             log.exception("evaluation failed")
-        await asyncio.sleep(settings.eval_interval_seconds)
+        await sleep(settings.eval_interval_seconds)
 
 
 async def _health_loop(
     session_factory: SessionFactory,
     notifier: TelegramNotifier,
-    settings: Settings,
+    provider: SettingsProvider,
     collectors: list[Collector],
+    sleep: Sleep = asyncio.sleep,
 ) -> None:
-    tracker = HealthTracker({c.code: c.name for c in collectors}, settings.stale_minutes)
+    tracker = HealthTracker({c.code: c.name for c in collectors})
     codes = [c.code for c in collectors]
     while True:
-        await asyncio.sleep(HEALTH_INTERVAL)
+        await sleep(HEALTH_INTERVAL)
         try:
+            minutes = provider.current().stale_minutes
             with session_factory() as session:
-                stale = stale_collectors(session, codes, datetime.now(UTC), settings.stale_minutes)
-            for message in tracker.transitions(stale):
+                stale = stale_collectors(session, codes, datetime.now(UTC), minutes)
+            for message in tracker.transitions(stale, minutes):
                 log.warning(message)
                 if not notifier.enabled:
                     continue
@@ -296,7 +314,8 @@ async def _health_loop(
 
 async def main() -> None:
     configure_logging()
-    settings = Settings()
+    provider = SettingsProvider(Settings())
+    settings = provider.current()  # startup-only values: database_url, tokens
     engine = make_engine(settings.database_url)
     session_factory = make_session_factory(engine)
     nike = NikeCollector()
@@ -311,16 +330,11 @@ async def main() -> None:
         locks = {c.code: asyncio.Lock() for c in collectors}
         for c in collectors:
             lock = locks[c.code]
-            for hours, interval, jitter in (
-                (settings.near_window_hours, settings.near_interval_seconds, NEAR_JITTER),
-                (settings.far_window_hours, settings.far_interval_seconds, FAR_JITTER),
-            ):
-                tasks.append(
-                    _collector_loop(c, hours, interval, jitter, lock, session_factory, client)
-                )
-        tasks.append(_pipeline_loop(session_factory, notifier, settings))
-        tasks.append(_evaluation_loop(session_factory, nike, client, locks[nike.code], settings))
-        tasks.append(_health_loop(session_factory, notifier, settings, collectors))
+            for kind in ("near", "far"):
+                tasks.append(_collector_loop(c, kind, lock, session_factory, client, provider))
+        tasks.append(_pipeline_loop(session_factory, notifier, provider))
+        tasks.append(_evaluation_loop(session_factory, nike, client, locks[nike.code], provider))
+        tasks.append(_health_loop(session_factory, notifier, provider, collectors))
         runner = asyncio.gather(*tasks)
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGTERM, signal.SIGINT):

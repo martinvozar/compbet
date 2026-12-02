@@ -280,3 +280,81 @@ async def test_evaluate_once_runs_close_and_settle(monkeypatch):
     monkeypatch.setattr(runner, "close_alerts", boom)
     with pytest.raises(RuntimeError):
         await runner.evaluate_once(sf, collector, "client", asyncio.Lock(), None, NOW)
+
+
+class _Stop(Exception):
+    pass
+
+
+def _sleeper(after, on_sleep=None):
+    """sleep replacement: records delays, raises _Stop on call number `after`."""
+    calls = []
+
+    async def sleep(delay):
+        calls.append(delay)
+        if on_sleep:
+            on_sleep(len(calls))
+        if len(calls) >= after:
+            raise _Stop
+
+    sleep.calls = calls
+    return sleep
+
+
+class Recorder:
+    def __init__(self, code="fortuna_sk"):
+        self.code, self.name = code, code
+        self.windows = []
+
+    async def fetch(self, client, now, window_hours):
+        self.windows.append(window_hours)
+        return []
+
+
+async def test_collector_loop_reads_window_each_cycle(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.config import SettingsProvider
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://",
+                                         near_window_hours=6))
+    rec = Recorder()
+    # sleep 1 = initial jitter, 2 = after cycle 1 (change window), 3 = after cycle 2 -> stop
+    sleep = _sleeper(3, lambda n: provider.apply({"near_window_hours": 3}) if n == 2 else None)
+    with pytest.raises(_Stop):
+        await runner._collector_loop(rec, "near", asyncio.Lock(), session_factory, None,
+                                     provider, sleep)
+    assert rec.windows == [6, 3]
+
+
+async def test_disabled_collector_skipped(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.config import SettingsProvider
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://",
+                                         fortuna_enabled=False, near_interval_seconds=77))
+    rec = Recorder()
+    sleep = _sleeper(3, lambda n: provider.apply({"fortuna_enabled": True}) if n == 2 else None)
+    with pytest.raises(_Stop):
+        await runner._collector_loop(rec, "near", asyncio.Lock(), session_factory, None,
+                                     provider, sleep)
+    # sleep 1 jitter, cycle 1 disabled (sleeps 77), enabled, cycle 2 fetch
+    assert sleep.calls[1] == 77
+    assert rec.windows == [Settings(_env_file=None, database_url="sqlite://").near_window_hours]
+
+
+async def test_pinnacle_has_no_enable_flag(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.config import SettingsProvider
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://"))
+    rec = Recorder("pinnacle")
+    with pytest.raises(_Stop):
+        await runner._collector_loop(rec, "far", asyncio.Lock(), session_factory, None,
+                                     provider, _sleeper(2))
+    assert len(rec.windows) == 1
