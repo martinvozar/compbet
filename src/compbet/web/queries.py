@@ -437,7 +437,7 @@ def _fair_history(
             while pos[i] < len(pts) and pts[pos[i]][0] <= t:
                 current[i] = pts[pos[i]][1]
                 pos[i] += 1
-        if all(v is not None for v in current):
+        if all(v is not None and v > 1 for v in current):
             result.append((t, fair_odds(current, method)[index]))
     return result
 
@@ -636,7 +636,7 @@ def alert_detail(
     threshold = settings.threshold_for(Sport(event.sport))
     rejected = _is_rejected(alert, sk_be)
     started = _is_started(event, sk_be, now)
-    if event.start_time <= now:
+    if started:
         history = ChartData(start=alert.created_at - timedelta(minutes=30),
                             end=event.start_time + timedelta(minutes=1))
         markers = [(alert.created_at, "upozornenie"), (event.start_time, "začiatok")]
@@ -660,6 +660,7 @@ def alert_detail(
             if last_sk is not None:
                 sk_unchanged_minutes = _age(now, last_sk[1]) // 60
 
+    alert_eval = session.get(AlertEval, alert.id)
     return AlertDetail(
         alert_id=alert.id,
         bookmaker_event_id=sk_be.id,
@@ -685,7 +686,7 @@ def alert_detail(
         sk_unchanged_minutes=sk_unchanged_minutes,
         history=history,
         sk_url=sk_be.url or None,
-        evaluation=_eval_view(ev, alert) if (ev := session.get(AlertEval, alert.id)) else None,
+        evaluation=_eval_view(alert_eval, alert) if alert_eval is not None else None,
         markers=markers,
     )
 
