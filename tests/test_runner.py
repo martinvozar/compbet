@@ -241,3 +241,42 @@ async def test_muted_alert_not_sent(session_factory, respx_mock):
     with session_factory() as s:
         alert = s.scalar(select(Alert))
         assert alert.muted is True and alert.sent is False
+
+
+async def test_evaluate_once_runs_close_and_settle(monkeypatch):
+    import asyncio
+    import contextlib
+
+    from compbet import runner
+
+    calls = []
+    monkeypatch.setattr(runner, "close_alerts", lambda s, n, st: calls.append("close") or 0)
+
+    async def fake_settle(session, fetch, now):
+        calls.append("settle")
+        await fetch("x", {"1"})
+        return 0
+
+    monkeypatch.setattr(runner, "settle_results", fake_settle)
+
+    class Fake:
+        fetched = []
+
+        async def fetch_result_bets(self, client, ext, needed):
+            self.fetched.append((client, ext, needed))
+            return []
+
+    def sf():
+        return contextlib.nullcontext(object())
+
+    collector = Fake()
+    await runner.evaluate_once(sf, collector, "client", asyncio.Lock(), None, NOW)
+    assert calls == ["close", "settle"]
+    assert collector.fetched == [("client", "x", {"1"})]
+
+    def boom(s, n, st):
+        raise RuntimeError("x")
+
+    monkeypatch.setattr(runner, "close_alerts", boom)
+    with pytest.raises(RuntimeError):
+        await runner.evaluate_once(sf, collector, "client", asyncio.Lock(), None, NOW)

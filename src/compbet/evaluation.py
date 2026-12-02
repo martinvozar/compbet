@@ -2,6 +2,7 @@
 
 import logging
 import math
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -9,8 +10,11 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from compbet.collectors.base import CollectorError
+from compbet.collectors.nike import RESULT_MARKETS, find_result, result_tip
 from compbet.config import Settings
 from compbet.db.models import (
+    NIKE_SK,
     PINNACLE,
     Alert,
     AlertEval,
@@ -21,7 +25,7 @@ from compbet.db.models import (
     OddsChange,
 )
 from compbet.detector import key_clause, sk_outcome
-from compbet.domain import MarketKey, MarketType, Outcome
+from compbet.domain import MarketKey, MarketType, Outcome, Sport
 from compbet.fairodds import REQUIRED_OUTCOMES, fair_odds
 
 log = logging.getLogger(__name__)
@@ -351,3 +355,137 @@ def _close_one(
         sk_first_move_at=first_move,
         closed_at=now,
     )
+
+
+# --- result part (from Niké) -------------------------------------------------------
+
+FetchBets = Callable[[str, set[str]], Awaitable[list[dict]]]
+
+
+@dataclass
+class _Pending:
+    row: AlertEval
+    alert: Alert
+    sport: Sport
+    base: datetime  # max(event.start_time, be.start_time)
+    be_id: int
+    external_id: str
+
+
+def _settle(row: AlertEval, result: str, sk_odds: Decimal, now: datetime) -> None:
+    row.result = result
+    row.profit = profit(result, sk_odds)
+    row.settled_at = now
+
+
+def _pending_results(session: Session) -> list[_Pending]:
+    rows = session.execute(
+        select(AlertEval, Alert, Event, BookmakerEvent)
+        .join(Alert, Alert.id == AlertEval.alert_id)
+        .join(Event, Event.id == Alert.event_id)
+        .join(BookmakerEvent, BookmakerEvent.id == Alert.bookmaker_event_id)
+        .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
+        .where(
+            AlertEval.status.in_(("closed", "no_data")),
+            AlertEval.result.is_(None),
+            Bookmaker.code == NIKE_SK,
+        )
+        .order_by(AlertEval.alert_id)
+    ).all()
+    return [
+        _Pending(
+            row, alert, Sport(event.sport), max(event.start_time, be.start_time), be.id,
+            be.external_id,
+        )
+        for row, alert, event, be in rows
+    ]
+
+
+def _lookup(p: _Pending) -> tuple[str, str] | None:
+    """(market id, tip) that settles this eval, or None when Niké has no such market."""
+    market_id = RESULT_MARKETS.get((p.sport, MarketType(p.alert.market_type)))
+    if market_id is None:
+        return None
+    try:
+        return market_id, result_tip(Outcome(p.row.sk_outcome))
+    except ValueError:
+        return None
+
+
+async def settle_results(session: Session, fetch: FetchBets, now: datetime) -> int:
+    """Settle pending Niké alerts from the Niké result endpoints.
+
+    Pending evals older than RESULT_GIVE_UP become 'unknown' without a fetch; the others are
+    fetched per bookmaker event (oldest first, at most RESULTS_PER_RUN events), not before
+    RESULT_AFTER and at most every RESULT_RETRY. Commits per event; returns the number of
+    evals that got a result.
+    """
+    settled = 0
+    pending = _pending_results(session)
+
+    live: list[_Pending] = []
+    for p in pending:
+        if now >= p.base + RESULT_GIVE_UP:
+            _settle(p.row, "unknown", p.alert.sk_odds, now)
+            settled += 1
+        else:
+            live.append(p)
+    if settled:
+        session.commit()
+
+    groups: dict[int, list[_Pending]] = {}
+    for p in live:
+        if now < p.base + RESULT_AFTER:
+            continue
+        if p.row.result_checked_at is not None and p.row.result_checked_at > now - RESULT_RETRY:
+            continue
+        groups.setdefault(p.be_id, []).append(p)
+    batch = sorted(groups.values(), key=lambda g: (g[0].base, g[0].be_id))[:RESULTS_PER_RUN]
+
+    for group in batch:
+        try:
+            settled += await _settle_event(session, group, fetch, now)
+        except Exception:
+            log.exception("settling results failed for bookmaker event %s", group[0].be_id)
+            session.rollback()
+    return settled
+
+
+async def _settle_event(
+    session: Session, group: list[_Pending], fetch: FetchBets, now: datetime
+) -> int:
+    settled = 0
+    todo: list[tuple[_Pending, str, str]] = []
+    for p in group:
+        found = _lookup(p)
+        if found is None:
+            log.warning(
+                "no Niké result market for %s %s %s",
+                p.sport.value, p.alert.market_type, p.row.sk_outcome,
+            )
+            _settle(p.row, "unknown", p.alert.sk_odds, now)
+            settled += 1
+        else:
+            todo.append((p, *found))
+    if todo:
+        bets: list[dict] | None
+        try:
+            bets = await fetch(group[0].external_id, {m for _, m, _ in todo})
+        except CollectorError as exc:
+            log.warning("Niké result fetch failed for %s: %s", group[0].external_id, exc)
+            bets = None
+        for p, market_id, tip in todo:
+            found_result = None
+            if bets is not None:
+                try:
+                    found_result = find_result(bets, market_id, p.alert.line, tip)
+                except (KeyError, IndexError, TypeError):
+                    log.warning("malformed Niké result bet %s for %s", market_id, group[0].external_id)
+            p.row.result_checked_at = now
+            if found_result is None:
+                p.row.result_tries += 1
+            else:
+                _settle(p.row, result_from_win_state(found_result[1]), p.alert.sk_odds, now)
+                settled += 1
+    session.commit()
+    return settled
