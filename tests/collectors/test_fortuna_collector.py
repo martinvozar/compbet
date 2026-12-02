@@ -168,3 +168,77 @@ async def test_requests_are_paced():
     now = start_of("football") - timedelta(hours=1)
     await run(collector, Fake(), now, 48)
     assert len(sleeps) >= 5 and all(0 < d <= 5 for d in sleeps)
+
+
+class DetailFake(Fake):
+    """Fake whose detail endpoint answers with a custom response for the first fixture."""
+
+    def __init__(self, bad_response):
+        super().__init__()
+        self.bad_response = bad_response
+        self.bad_id = None
+
+    def __call__(self, request):
+        if "/fixture/" in request.url.path and request.url.path.endswith("/markets"):
+            self.requests.append(request)
+            fid = request.url.path.split("/fixture/")[1].split("/")[0]
+            if self.bad_id is None:
+                self.bad_id = fid
+            if fid == self.bad_id:
+                return self.bad_response
+            return httpx.Response(200, json=load("fixture_markets_football.json"))
+        return super().__call__(request)
+
+
+@pytest.mark.parametrize(
+    "bad", [httpx.Response(404), httpx.Response(200, json={"not": "a list"})]
+)
+async def test_bad_fixture_detail_drops_only_that_fixture(bad, caplog):
+    fake = DetailFake(bad)
+    now = start_of("football") - timedelta(hours=1)
+    with caplog.at_level("WARNING"):
+        events = await run(make(), fake, now, 48)
+    assert {e.sport for e in events} == {Sport.FOOTBALL, Sport.HOCKEY, Sport.TENNIS}
+    assert fake.bad_id is not None and fake.bad_id not in {e.external_id for e in events}
+    assert fake.bad_id in caplog.text
+    assert any(has_total(e) for e in events)
+
+
+@pytest.mark.parametrize("bad", [httpx.Response(500), httpx.Response(503)])
+async def test_detail_server_error_still_fails_cycle(bad):
+    with pytest.raises(CollectorError):
+        await run(make(), DetailFake(bad), start_of("football") - timedelta(hours=1), 48)
+
+
+async def test_detail_transport_error_still_fails_cycle():
+    class Boom(DetailFake):
+        def __call__(self, request):
+            if "/fixture/" in request.url.path:
+                raise httpx.ConnectError("down")
+            return super().__call__(request)
+
+    with pytest.raises(CollectorError):
+        await run(make(), Boom(httpx.Response(200)), start_of("football") - timedelta(hours=1), 48)
+
+
+async def test_tournament_names_merged_across_pages():
+    fake = Fake(matches_has_next=True)
+    football = fake.matches["football"]
+    names = {t["id"]: t["name"] for t in football["tournaments"]}
+    # page 0 keeps the fixtures but loses the tournament list; page 1 carries it
+    page1 = {"tournaments": football["tournaments"], "fixtures": [],
+             "pagingInfo": {"hasNext": False}}
+    football["tournaments"] = []
+    base = fake.__call__
+
+    def handler(request):
+        if request.url.path.endswith("/matches") and request.url.params["page"] == "1" \
+                and "00" in request.url.path:
+            fake.requests.append(request)
+            return httpx.Response(200, json=page1)
+        return base(request)
+
+    now = start_of("football") - timedelta(hours=1)
+    events = await run(make(fortuna_totals_window_hours=0), handler, now, 48)
+    leagues = {e.league for e in events if e.sport is Sport.FOOTBALL}
+    assert leagues and leagues <= set(names.values()) and "" not in leagues

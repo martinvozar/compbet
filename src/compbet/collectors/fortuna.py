@@ -108,14 +108,35 @@ def _parse_fixture(fx: dict, tournaments: dict, now: datetime, end: datetime) ->
     )
 
 
-def parse_fixtures(payload: dict, now: datetime, window_hours: int) -> list[Fixture]:
-    """PREMATCH fixtures of a ``matches`` page starting within ``(now, now + window]``."""
+def tournament_names(payload: dict) -> dict[str, str]:
+    """``{tournament id: name}`` of a ``matches`` page (entries without an id are skipped)."""
+    return {
+        t["id"]: (t.get("name") or "").strip()
+        for t in payload.get("tournaments") or []
+        if isinstance(t, dict) and t.get("id")
+    }
+
+
+def parse_fixtures(
+    payload: dict,
+    now: datetime,
+    window_hours: int,
+    tournaments: dict[str, str] | None = None,
+) -> list[Fixture]:
+    """PREMATCH fixtures of a ``matches`` page starting within ``(now, now + window]``.
+
+    ``tournaments`` is the name map merged over all pages of the sport (a fixture's
+    tournament may be listed on another page); the page's own tournaments are the default.
+    """
     end = now + timedelta(hours=window_hours)
-    tournaments = {t["id"]: (t.get("name") or "").strip() for t in payload.get("tournaments", [])}
+    names = {**tournament_names(payload), **(tournaments or {})}
     result: list[Fixture] = []
     for fx in payload.get("fixtures", []):
+        if not isinstance(fx, dict):
+            log.warning("Fortuna: skipping non-object fixture %r", str(fx)[:60])
+            continue
         try:
-            fixture = _parse_fixture(fx, tournaments, now, end)
+            fixture = _parse_fixture(fx, names, now, end)
         except (KeyError, TypeError, ValueError, AttributeError, OverflowError, OSError):
             log.warning("Fortuna: skipping malformed fixture %r", str(fx.get("id"))[:60])
             continue
@@ -227,6 +248,10 @@ def to_event(fx: Fixture, quotes: tuple[Quote, ...]) -> ScrapedEvent | None:
     )
 
 
+class NotFoundError(CollectorError):
+    """HTTP 404 from the offer API (e.g. a fixture that disappeared meanwhile)."""
+
+
 class FortunaCollector:
     """Fortuna.sk collector: paged ``matches`` + overview batches + near-term football totals."""
 
@@ -257,6 +282,10 @@ class FortunaCollector:
             resp = await client.get(url, headers=HEADERS, params=params, timeout=60)
             resp.raise_for_status()
             return resp.json()
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code == 404:
+                raise NotFoundError(f"Fortuna 404: {url}") from exc
+            raise CollectorError(f"Fortuna request failed: {url}: {exc!r}") from exc
         except httpx.HTTPError as exc:
             raise CollectorError(f"Fortuna request failed: {url}: {exc!r}") from exc
         except ValueError as exc:
@@ -266,16 +295,23 @@ class FortunaCollector:
         self, client: httpx.AsyncClient, sport: Sport, now: datetime, window_hours: int
     ) -> list[Fixture]:
         path = f"/structure/api/v1_0/sport/{SPORT_IDS[sport]}/matches"
-        fixtures: list[Fixture] = []
+        pages: list[dict] = []
         for page in range(MAX_PAGES):
             params = {"timeFilter": "all", "pageSize": PAGE_SIZE, "page": page}
             payload = await self.get_json(client, path, params)
             if not isinstance(payload, dict) or not isinstance(payload.get("fixtures"), list):
                 raise CollectorError(f"Unexpected Fortuna JSON shape: matches {sport.value}")
-            fixtures.extend(parse_fixtures(payload, now, window_hours))
+            pages.append(payload)
             if not (payload.get("pagingInfo") or {}).get("hasNext"):
-                return fixtures
-        log.warning("Fortuna: %s still had a next page after %d pages", sport.value, MAX_PAGES)
+                break
+        else:
+            log.warning("Fortuna: %s still had a next page after %d pages", sport.value, MAX_PAGES)
+        names: dict[str, str] = {}
+        for payload in pages:
+            names.update(tournament_names(payload))
+        fixtures: list[Fixture] = []
+        for payload in pages:
+            fixtures.extend(parse_fixtures(payload, now, window_hours, names))
         return fixtures
 
     async def _overview(
@@ -305,11 +341,19 @@ class FortunaCollector:
                 for fx in fixtures:
                     quotes = parse_overview(overview.get(fx.id) or [], sport)
                     if sport is Sport.FOOTBALL and totals_hours > 0 and fx.start <= totals_end:
-                        detail = await self.get_json(
-                            client, f"/markets/api/v1_0/fixture/{fx.id}/markets", {}
-                        )
+                        try:
+                            detail = await self.get_json(
+                                client, f"/markets/api/v1_0/fixture/{fx.id}/markets", {}
+                            )
+                        except NotFoundError:
+                            log.warning("Fortuna: fixture %s has no detail (404), dropped", fx.id)
+                            continue
                         if not isinstance(detail, list):
-                            raise CollectorError("Unexpected Fortuna JSON shape: fixture markets")
+                            log.warning(
+                                "Fortuna: fixture %s detail has an unexpected shape, dropped",
+                                fx.id,
+                            )
+                            continue
                         quotes += parse_totals(detail)
                     event = to_event(fx, quotes)
                     if event is not None:
@@ -327,7 +371,7 @@ class FortunaCollector:
 
 BRATISLAVA = ZoneInfo("Europe/Bratislava")
 _OUTCOME_NAME = {v: k for k, v in _NAME_OUTCOME.items()}
-_RESULT = {"WINNING": "win", "LOSING": "loss"}
+_RESULT = {"WINNING": "win", "LOSING": "loss", "VOIDED": "void"}
 
 
 def _result_market_id(sport: Sport, market_type: MarketType) -> str | None:
@@ -345,7 +389,9 @@ def _settle_total(fixture: dict, p: PendingResult) -> str | None:
         log.warning("Fortuna: no total result rule for %s %s", p.sport.value, p.sk_outcome.value)
         return "unknown"
     if fixture.get("note"):
-        log.info("Fortuna: fixture %s has note %r, total unknown", p.external_id, fixture["note"])
+        log.warning(
+            "Fortuna: fixture %s has note %r, total unknown", p.external_id, fixture["note"]
+        )
         return "unknown"
     score = fixture.get("score") or {}
     home, away = score.get("homeScore"), score.get("awayScore")
@@ -408,6 +454,9 @@ class FortunaResultSource:
         self._collector = collector
         self._client = client
         self._lock = lock
+        # caches live as long as this instance (one per settle run, shared by its events)
+        self._tournaments: dict[tuple[Sport, date], list[dict]] = {}
+        self._fixtures: dict[tuple[str, date], dict] = {}
 
     async def _get(self, path: str, params: dict) -> object:
         async with self._lock:  # one request at a time, shared with the collector loops
@@ -415,18 +464,18 @@ class FortunaResultSource:
 
     async def results(self, pending: list[PendingResult]) -> dict[int, str | None]:
         out: dict[int, str | None] = {p.alert_id: None for p in pending}
-        tournaments: dict[tuple[Sport, date], list[dict]] = {}
-        fixtures: dict[tuple[str, date], dict] = {}
         found: dict[tuple, tuple[dict, list[dict]] | None] = {}
         for p in pending:
             day = p.start.astimezone(BRATISLAVA).date()
             key = (p.sport, p.league, p.external_id, day)
             try:
                 if key not in found:
-                    found[key] = await self._find(p, day, tournaments, fixtures)
+                    found[key] = await self._find(p, day)
                     if found[key] is None:
-                        log.warning(
-                            "Fortuna: no result for %s (%s, %s) on %s or the day after",
+                        # warn on the first lookup only; retries are routine (DEBUG)
+                        log.log(
+                            logging.WARNING if p.tries == 0 else logging.DEBUG,
+                            "Fortuna: no result for %s (%s, %s) around %s",
                             p.external_id, p.sport.value, p.league, day,
                         )
             except CollectorError as exc:
@@ -437,15 +486,10 @@ class FortunaResultSource:
                 out[p.alert_id] = settle_fortuna(hit[0], hit[1], p)
         return out
 
-    async def _find(
-        self,
-        p: PendingResult,
-        day: date,
-        tournaments: dict[tuple[Sport, date], list[dict]],
-        fixtures: dict[tuple[str, date], dict],
-    ) -> tuple[dict, list[dict]] | None:
+    async def _find(self, p: PendingResult, day: date) -> tuple[dict, list[dict]] | None:
         league = p.league.strip()
-        for d in (day, day + timedelta(days=1)):
+        tournaments, fixtures = self._tournaments, self._fixtures
+        for d in (day, day + timedelta(days=1), day - timedelta(days=1)):
             if (p.sport, d) not in tournaments:
                 payload = await self._get(
                     f"/result/api/v1_0/sport/{SPORT_IDS[p.sport]}/tournaments",
@@ -457,7 +501,7 @@ class FortunaResultSource:
                     raise CollectorError("Unexpected Fortuna JSON shape: result tournaments")
                 tournaments[(p.sport, d)] = payload.get("tournaments", [])
             for t in tournaments[(p.sport, d)]:
-                if (t.get("name") or "").strip() != league:
+                if not isinstance(t, dict) or (t.get("name") or "").strip() != league:
                     continue
                 tid = t.get("id")
                 if (tid, d) not in fixtures:

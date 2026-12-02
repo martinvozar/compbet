@@ -409,6 +409,7 @@ class PendingResult:
     sk_outcome: Outcome
     league: str
     start: datetime  # max(event.start_time, be.start_time)
+    tries: int = 0  # result lookups already made for this alert
 
 
 class ResultSource(Protocol):
@@ -519,6 +520,8 @@ def _pending_results(session: Session) -> tuple[list[_Pending], list[tuple[Alert
     for row, alert, event, be, code in rows:
         try:
             sk_out = Outcome(row.sk_outcome)
+            sport = Sport(event.sport)
+            market_type = MarketType(alert.market_type)
         except ValueError:
             broken.append((row, alert))
             continue
@@ -526,12 +529,13 @@ def _pending_results(session: Session) -> tuple[list[_Pending], list[tuple[Alert
             alert_id=alert.id,
             be_id=be.id,
             external_id=be.external_id,
-            sport=Sport(event.sport),
-            market_type=MarketType(alert.market_type),
+            sport=sport,
+            market_type=market_type,
             line=alert.line,
             sk_outcome=sk_out,
             league=be.league_raw,
             start=max(event.start_time, be.start_time),
+            tries=row.result_tries,
         )
         pending.append(_Pending(row, alert, code, result))
     return pending, broken
@@ -555,7 +559,10 @@ async def settle_results(
     pending, broken = _pending_results(session)
 
     for row, alert in broken:
-        log.warning("alert %s has no usable sk_outcome %r", alert.id, row.sk_outcome)
+        log.warning(
+            "alert %s has unusable sport/market/outcome (%r, %r, %r)",
+            alert.id, row.sk_outcome, alert.market_type, alert.event_id,
+        )
         _settle(row, "unknown", alert.sk_odds, now)
         settled += 1
     live: list[_Pending] = []

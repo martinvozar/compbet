@@ -312,3 +312,20 @@ async def test_settle_results_none_counts_as_try(session):
     src = FakeSource(FORTUNA_SK, None)
     assert await settle_results(session, {FORTUNA_SK: src}, now, SETTINGS) == 0
     assert row.result is None and row.result_tries == 1 and row.result_checked_at == now
+
+
+async def test_unknown_market_or_sport_goes_to_unknown_not_exception(session):
+    ev = make_event(session)
+    be = make_be(session, ev)
+    bad_market = make_eval(session, be, MarketType.MONEYLINE, None, "home")
+    session.get(Alert, bad_market.alert_id).market_type = "bogus"
+    ev2 = make_event(session)
+    be2 = make_be(session, ev2, ext="2")
+    bad_sport = make_eval(session, be2, MarketType.MONEYLINE, None, "home")
+    ev2.sport = "curling"
+    ev3 = make_event(session)
+    ok = make_eval(session, make_be(session, ev3, ext="3"), MarketType.MONEYLINE, None, "away")
+    session.commit()
+    assert await settle_results(session, nike_source(Fetch()), START + 3 * H, SETTINGS) == 3
+    assert bad_market.result == "unknown" and bad_sport.result == "unknown"
+    assert ok.result == "loss"

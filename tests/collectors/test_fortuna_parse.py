@@ -181,3 +181,24 @@ def test_parse_fixtures_skips_malformed_fixture_and_keeps_rest():
     payload["fixtures"] = broken + payload["fixtures"]
     fixtures = parse_fixtures(payload, now, 48)
     assert len(fixtures) == good
+
+
+def test_parse_fixtures_skips_non_dict_entries_and_tournaments_without_id():
+    import json
+    from datetime import UTC, datetime
+    from pathlib import Path
+
+    from compbet.collectors.fortuna import parse_fixtures
+
+    payload = json.loads(
+        (Path(__file__).parent.parent / "fixtures" / "fortuna" / "matches_football.json")
+        .read_text(encoding="utf-8")
+    )
+    good = parse_fixtures(
+        payload, datetime(2000, 1, 1, tzinfo=UTC), 24 * 365 * 100
+    )
+    assert good
+    payload["fixtures"] = [None, "x", 5, *payload["fixtures"]]
+    payload["tournaments"] = [{"name": "no id"}, None, *payload["tournaments"]]
+    again = parse_fixtures(payload, datetime(2000, 1, 1, tzinfo=UTC), 24 * 365 * 100)
+    assert [f.id for f in again] == [f.id for f in good]

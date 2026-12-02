@@ -169,7 +169,8 @@ async def test_fortuna_source_bratislava_date_and_unknown_fixture(caplog):
     with caplog.at_level("WARNING"):
         got = await source.results([pending(Outcome.AWAY, ext="ufo:mtch:nope", start=start)])
     assert got == {1: None}
-    assert len(collector.calls) == 4  # D and D+1, tournaments + fixtures each
+    # D is cached from the first call; D+1 (tournaments + fixtures) and D-1 (tournaments) are new
+    assert len(collector.calls) == 3
     assert "ufo:mtch:nope" in caplog.text
 
 
@@ -204,3 +205,51 @@ async def test_fortuna_source_holds_lock_per_request():
     await FortunaResultSource(collector, "client", lock).results([pending(Outcome.AWAY)])
     assert held == [True, True]
     assert not lock.locked()
+
+
+def test_settle_fortuna_voided_outcome_is_void():
+    fixture, markets = fixture_and_markets("result_fixtures_nhl.json", PIT)
+    markets = copy.deepcopy(markets)
+    for market in markets:
+        for outcome in market["outcomes"]:
+            outcome["result"] = "VOIDED"
+    assert settle_fortuna(fixture, markets, pending(Outcome.AWAY)) == "void"
+
+
+async def test_fortuna_source_caches_tournaments_and_fixtures_across_events():
+    collector = FakeCollector({
+        (TOURNAMENTS, "2026-12-01"): load("result_tournaments_hockey.json"),
+        (NHL_FIXTURES, "2026-12-01"): load("result_fixtures_nhl.json"),
+    })
+    source = FortunaResultSource(collector, "client", asyncio.Lock())
+    other = "ufo:mtch:1y6-015"
+    first = await source.results([pending(Outcome.AWAY, alert_id=1)])
+    second = await source.results([pending(Outcome.AWAY, ext=other, alert_id=2)])
+    assert first == {1: "win"} and list(second) == [2]
+    paths = [path for _, path, params in collector.calls if params["date"] == "2026-12-01"]
+    assert paths.count(TOURNAMENTS) == 1
+    assert paths.count(NHL_FIXTURES) == 1
+
+
+async def test_fortuna_source_tries_previous_day_last():
+    start = datetime(2026, 12, 2, 12, 0, tzinfo=UTC)
+    collector = FakeCollector({
+        (TOURNAMENTS, "2026-12-01"): load("result_tournaments_hockey.json"),
+        (NHL_FIXTURES, "2026-12-01"): load("result_fixtures_nhl.json"),
+    })
+    source = FortunaResultSource(collector, "client", asyncio.Lock())
+    assert await source.results([pending(Outcome.AWAY, start=start)]) == {1: "win"}
+    assert [p["date"] for _, path, p in collector.calls if path == TOURNAMENTS] == [
+        "2026-12-02", "2026-12-03", "2026-12-01",
+    ]
+
+
+async def test_fortuna_source_not_found_warns_only_on_first_try(caplog):
+    for tries, expected in ((0, True), (2, False)):
+        caplog.clear()
+        source = FortunaResultSource(FakeCollector({}), "client", asyncio.Lock())
+        p = pending(Outcome.AWAY)
+        p = PendingResult(**{**p.__dict__, "tries": tries})
+        with caplog.at_level("WARNING"):
+            assert await source.results([p]) == {1: None}
+        assert (PIT in caplog.text) is expected
