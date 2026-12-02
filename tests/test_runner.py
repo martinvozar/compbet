@@ -248,13 +248,20 @@ async def test_evaluate_once_runs_close_and_settle(monkeypatch):
     import contextlib
 
     from compbet import runner
+    from compbet.collectors.fortuna import FortunaResultSource
+    from compbet.evaluation import NikeResultSource, PendingResult
 
     calls = []
+    seen = []
     monkeypatch.setattr(runner, "close_alerts", lambda s, n, st: calls.append("close") or 0)
 
-    async def fake_settle(session, fetch, now, settings):
+    async def fake_settle(session, sources, now, settings):
         calls.append("settle")
-        await fetch("x", {"1"})
+        seen.append(sources)
+        if "nike_sk" in sources:
+            p = PendingResult(1, 2, "x", Sport.HOCKEY, MarketType.MONEYLINE, None,
+                              Outcome.HOME, "L", NOW)
+            await sources["nike_sk"].results([p])
         return 0
 
     monkeypatch.setattr(runner, "settle_results", fake_settle)
@@ -270,16 +277,25 @@ async def test_evaluate_once_runs_close_and_settle(monkeypatch):
         return contextlib.nullcontext(object())
 
     collector = Fake()
-    await runner.evaluate_once(sf, collector, "client", asyncio.Lock(), None, NOW)
+    collectors = {"nike_sk": collector, "fortuna_sk": object(), PINNACLE: object()}
+    locks = {code: asyncio.Lock() for code in collectors}
+    await runner.evaluate_once(sf, collectors, "client", locks, SETTINGS, NOW)
     assert calls == ["close", "settle"]
-    assert collector.fetched == [("client", "x", {"1"})]
+    assert set(seen[0]) == {"nike_sk", "fortuna_sk"}
+    assert isinstance(seen[0]["nike_sk"], NikeResultSource)
+    assert isinstance(seen[0]["fortuna_sk"], FortunaResultSource)
+    assert collector.fetched == [("client", "x", {"324"})]
+
+    no_fortuna = SETTINGS.model_copy(update={"fortuna_enabled": False})
+    await runner.evaluate_once(sf, collectors, "client", locks, no_fortuna, NOW)
+    assert set(seen[1]) == {"nike_sk"}
 
     def boom(s, n, st):
         raise RuntimeError("x")
 
     monkeypatch.setattr(runner, "close_alerts", boom)
     with pytest.raises(RuntimeError):
-        await runner.evaluate_once(sf, collector, "client", asyncio.Lock(), None, NOW)
+        await runner.evaluate_once(sf, collectors, "client", locks, SETTINGS, NOW)
 
 
 class _Stop(Exception):

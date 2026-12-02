@@ -1,12 +1,14 @@
 """Evaluation of alerts: CLV, Niké/Pinnacle moves, "who corrected" verdict, profit."""
 
+import asyncio
 import logging
 import math
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Protocol
 
+import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -391,19 +393,105 @@ def _close_one(
     )
 
 
-# --- result part (from Niké) -------------------------------------------------------
+# --- result part (per-bookmaker result sources) -------------------------------------
 
-FetchBets = Callable[[str, set[str]], Awaitable[list[dict]]]
+
+@dataclass(frozen=True)
+class PendingResult:
+    """One alert waiting for its result, as plain values (no ORM access while fetching)."""
+
+    alert_id: int
+    be_id: int
+    external_id: str
+    sport: Sport
+    market_type: MarketType
+    line: Decimal | None
+    sk_outcome: Outcome
+    league: str
+    start: datetime  # max(event.start_time, be.start_time)
+
+
+class ResultSource(Protocol):
+    """Result lookup of one bookmaker: alert_id -> win|loss|void|unknown, None = not known yet."""
+
+    bookmaker_code: str
+
+    async def results(self, pending: list[PendingResult]) -> dict[int, str | None]: ...
+
+
+class NikeResultBets(Protocol):
+    async def fetch_result_bets(
+        self, client: httpx.AsyncClient, sport_event_id: str, needed: set[str]
+    ) -> list[dict]: ...
+
+
+def _lookup(p: PendingResult) -> tuple[str, str] | None:
+    """(market id, tip) that settles this eval, or None when Niké has no such market."""
+    market_id = RESULT_MARKETS.get((p.sport, p.market_type))
+    if market_id is None:
+        return None
+    try:
+        return market_id, result_tip(p.sk_outcome)
+    except ValueError:
+        return None
+
+
+class NikeResultSource:
+    """Niké results from the event's result bets (one request per bookmaker event)."""
+
+    bookmaker_code = NIKE_SK
+
+    def __init__(
+        self, collector: NikeResultBets, client: httpx.AsyncClient, lock: asyncio.Lock
+    ) -> None:
+        self._collector = collector
+        self._client = client
+        self._lock = lock
+
+    async def results(self, pending: list[PendingResult]) -> dict[int, str | None]:
+        out: dict[int, str | None] = {}
+        todo: list[tuple[PendingResult, str, str]] = []
+        for p in pending:
+            found = _lookup(p)
+            if found is None:
+                log.warning(
+                    "no Niké result market for %s %s %s",
+                    p.sport.value, p.market_type.value, p.sk_outcome.value,
+                )
+                out[p.alert_id] = "unknown"
+            else:
+                todo.append((p, *found))
+        if not todo:
+            return out
+        external_id = todo[0][0].external_id
+        bets: list[dict] | None
+        try:
+            async with self._lock:  # shares the Niké rate limit with the collector loops
+                bets = await self._collector.fetch_result_bets(
+                    self._client, external_id, {m for _, m, _ in todo}
+                )
+        except CollectorError as exc:
+            log.warning("Niké result fetch failed for %s: %s", external_id, exc)
+            bets = None
+        for p, market_id, tip in todo:
+            found_result = None
+            if bets is not None:
+                try:
+                    found_result = find_result(bets, market_id, p.line, tip)
+                except (KeyError, IndexError, TypeError):
+                    log.warning("malformed Niké result bet %s for %s", market_id, external_id)
+            out[p.alert_id] = (
+                None if found_result is None else result_from_win_state(found_result[1])
+            )
+        return out
 
 
 @dataclass
 class _Pending:
     row: AlertEval
     alert: Alert
-    sport: Sport
-    base: datetime  # max(event.start_time, be.start_time)
-    be_id: int
-    external_id: str
+    code: str  # bookmaker code
+    result: PendingResult
 
 
 def _settle(row: AlertEval, result: str, sk_odds: Decimal, now: datetime) -> None:
@@ -412,9 +500,10 @@ def _settle(row: AlertEval, result: str, sk_odds: Decimal, now: datetime) -> Non
     row.settled_at = now
 
 
-def _pending_results(session: Session) -> list[_Pending]:
+def _pending_results(session: Session) -> tuple[list[_Pending], list[tuple[AlertEval, Alert]]]:
+    """Pending evals of all bookmakers, plus rows whose frozen sk_outcome is unusable."""
     rows = session.execute(
-        select(AlertEval, Alert, Event, BookmakerEvent)
+        select(AlertEval, Alert, Event, BookmakerEvent, Bookmaker.code)
         .join(Alert, Alert.id == AlertEval.alert_id)
         .join(Event, Event.id == Alert.event_id)
         .join(BookmakerEvent, BookmakerEvent.id == Alert.bookmaker_event_id)
@@ -422,49 +511,56 @@ def _pending_results(session: Session) -> list[_Pending]:
         .where(
             AlertEval.status.in_(("closed", "no_data")),
             AlertEval.result.is_(None),
-            Bookmaker.code == NIKE_SK,
         )
         .order_by(AlertEval.alert_id)
     ).all()
-    return [
-        _Pending(
-            row, alert, Sport(event.sport), max(event.start_time, be.start_time), be.id,
-            be.external_id,
+    pending: list[_Pending] = []
+    broken: list[tuple[AlertEval, Alert]] = []
+    for row, alert, event, be, code in rows:
+        try:
+            sk_out = Outcome(row.sk_outcome)
+        except ValueError:
+            broken.append((row, alert))
+            continue
+        result = PendingResult(
+            alert_id=alert.id,
+            be_id=be.id,
+            external_id=be.external_id,
+            sport=Sport(event.sport),
+            market_type=MarketType(alert.market_type),
+            line=alert.line,
+            sk_outcome=sk_out,
+            league=be.league_raw,
+            start=max(event.start_time, be.start_time),
         )
-        for row, alert, event, be in rows
-    ]
-
-
-def _lookup(p: _Pending) -> tuple[str, str] | None:
-    """(market id, tip) that settles this eval, or None when Niké has no such market."""
-    market_id = RESULT_MARKETS.get((p.sport, MarketType(p.alert.market_type)))
-    if market_id is None:
-        return None
-    try:
-        return market_id, result_tip(Outcome(p.row.sk_outcome))
-    except ValueError:
-        return None
+        pending.append(_Pending(row, alert, code, result))
+    return pending, broken
 
 
 async def settle_results(
-    session: Session, fetch: FetchBets, now: datetime, settings: Settings
+    session: Session, sources: dict[str, ResultSource], now: datetime, settings: Settings
 ) -> int:
-    """Settle pending Niké alerts from the Niké result endpoints.
+    """Settle pending alerts through the result source of their bookmaker.
 
-    Pending evals older than eval_result_give_up_days become 'unknown' without a fetch; the
-    others are fetched per bookmaker event (oldest first, at most eval_results_per_run events),
-    not before eval_result_after_hours and at most every eval_result_retry_minutes. Commits per
-    event; returns the number of evals that got a result.
+    Pending evals older than eval_result_give_up_days become 'unknown' without a fetch (also
+    for bookmakers without a source); the others are looked up per bookmaker event (oldest
+    first, at most eval_results_per_run events), not before eval_result_after_hours and at
+    most every eval_result_retry_minutes. Commits per event; returns the number of evals that
+    got a result.
     """
     give_up = timedelta(days=settings.eval_result_give_up_days)
     result_after = timedelta(hours=settings.eval_result_after_hours)
     retry = timedelta(minutes=settings.eval_result_retry_minutes)
     settled = 0
-    pending = _pending_results(session)
+    pending, broken = _pending_results(session)
 
+    for row, alert in broken:
+        log.warning("alert %s has no usable sk_outcome %r", alert.id, row.sk_outcome)
+        _settle(row, "unknown", alert.sk_odds, now)
+        settled += 1
     live: list[_Pending] = []
     for p in pending:
-        if now >= p.base + give_up:
+        if now >= p.result.start + give_up:
             _settle(p.row, "unknown", p.alert.sk_odds, now)
             settled += 1
         else:
@@ -476,18 +572,22 @@ async def settle_results(
 
     groups: dict[int, list[_Pending]] = {}
     for p in live:
-        if now < p.base + result_after:
+        if p.code not in sources:
+            continue  # waits without a lookup; reaches the give-up path above
+        if now < p.result.start + result_after:
             continue
         if p.row.result_checked_at is not None and p.row.result_checked_at > now - retry:
             continue
-        groups.setdefault(p.be_id, []).append(p)
-    batch = sorted(groups.values(), key=lambda g: (g[0].base, g[0].be_id))[: settings.eval_results_per_run]
+        groups.setdefault(p.result.be_id, []).append(p)
+    batch = sorted(groups.values(), key=lambda g: (g[0].result.start, g[0].result.be_id))[
+        : settings.eval_results_per_run
+    ]
 
     for group in batch:
         try:
-            settled += await _settle_event(session, group, fetch, now)
+            settled += await _settle_event(session, group, sources[group[0].code], now)
         except Exception:
-            log.exception("settling results failed for bookmaker event %s", group[0].be_id)
+            log.exception("settling results failed for bookmaker event %s", group[0].result.be_id)
             session.rollback()
             _record_try(session, group, now)
     return settled
@@ -502,48 +602,31 @@ def _record_try(session: Session, group: list[_Pending], now: datetime) -> None:
                 p.row.result_tries += 1
         session.commit()
     except Exception:
-        log.exception("recording result try failed for bookmaker event %s", group[0].be_id)
+        log.exception(
+            "recording result try failed for bookmaker event %s", group[0].result.be_id
+        )
         session.rollback()
 
 
+_RESULTS = ("win", "loss", "void", "unknown")
+
+
 async def _settle_event(
-    session: Session, group: list[_Pending], fetch: FetchBets, now: datetime
+    session: Session, group: list[_Pending], source: ResultSource, now: datetime
 ) -> int:
+    session.commit()  # end the read transaction: no DB connection held during the fetch
+    found = await source.results([p.result for p in group])
     settled = 0
-    todo: list[tuple[_Pending, str, str]] = []
     for p in group:
-        found = _lookup(p)
-        if found is None:
-            log.warning(
-                "no Niké result market for %s %s %s",
-                p.sport.value, p.alert.market_type, p.row.sk_outcome,
-            )
-            _settle(p.row, "unknown", p.alert.sk_odds, now)
-            settled += 1
+        result = found.get(p.result.alert_id)
+        if result is not None and result not in _RESULTS:
+            log.warning("result source %s returned %r", source.bookmaker_code, result)
+            result = "unknown"
+        p.row.result_checked_at = now
+        if result is None:
+            p.row.result_tries += 1
         else:
-            todo.append((p, *found))
-    if todo:
-        bets: list[dict] | None
-        try:
-            session.commit()  # end the read transaction: no DB connection held during the fetch
-            bets = await fetch(group[0].external_id, {m for _, m, _ in todo})
-        except CollectorError as exc:
-            log.warning("Niké result fetch failed for %s: %s", group[0].external_id, exc)
-            bets = None
-        for p, market_id, tip in todo:
-            found_result = None
-            if bets is not None:
-                try:
-                    found_result = find_result(bets, market_id, p.alert.line, tip)
-                except (KeyError, IndexError, TypeError):
-                    log.warning(
-                        "malformed Niké result bet %s for %s", market_id, group[0].external_id
-                    )
-            p.row.result_checked_at = now
-            if found_result is None:
-                p.row.result_tries += 1
-            else:
-                _settle(p.row, result_from_win_state(found_result[1]), p.alert.sk_odds, now)
-                settled += 1
+            _settle(p.row, result, p.alert.sk_odds, now)
+            settled += 1
     session.commit()
     return settled

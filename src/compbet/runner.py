@@ -12,11 +12,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from compbet.collectors.base import Collector, CollectorError
-from compbet.collectors.fortuna import FortunaCollector
+from compbet.collectors.fortuna import FortunaCollector, FortunaResultSource
 from compbet.collectors.nike import NikeCollector
 from compbet.collectors.pinnacle import PinnacleCollector
 from compbet.config import Settings, SettingsProvider
 from compbet.db.models import (
+    FORTUNA_SK,
+    NIKE_SK,
     PINNACLE,
     Alert,
     Bookmaker,
@@ -28,7 +30,7 @@ from compbet.db.models import (
 from compbet.db.session import make_engine, make_session_factory
 from compbet.detector import Edge, find_edges, record_new_alerts
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
-from compbet.evaluation import close_alerts, settle_results
+from compbet.evaluation import NikeResultSource, ResultSource, close_alerts, settle_results
 from compbet.health import HealthTracker, stale_collectors
 from compbet.matching.matcher import ensure_canonical_events, match_unmatched
 from compbet.notify.telegram import NotifyError, TelegramNotifier, format_alert
@@ -249,29 +251,47 @@ async def _pipeline_loop(
         await sleep(PIPELINE_INTERVAL)
 
 
+RESULT_SOURCES: dict[str, Callable[..., ResultSource]] = {
+    NIKE_SK: NikeResultSource,
+    FORTUNA_SK: FortunaResultSource,
+}
+
+
+def result_sources(
+    collectors: dict[str, Collector],
+    client: httpx.AsyncClient,
+    locks: dict[str, asyncio.Lock],
+    settings: Settings,
+) -> dict[str, ResultSource]:
+    """Result sources of the enabled collectors; each shares its collector's lock."""
+    sources: dict[str, ResultSource] = {}
+    for code, factory in RESULT_SOURCES.items():
+        collector = collectors.get(code)
+        if collector is None or not getattr(settings, f"{code.removesuffix('_sk')}_enabled", True):
+            continue
+        sources[code] = factory(collector, client, locks[code])
+    return sources
+
+
 async def evaluate_once(
     session_factory: SessionFactory,
-    collector: NikeCollector,
+    collectors: dict[str, Collector],
     client: httpx.AsyncClient,
-    lock: asyncio.Lock,
+    locks: dict[str, asyncio.Lock],
     settings: Settings,
     now: datetime,
 ) -> None:
+    sources = result_sources(collectors, client, locks, settings)
     with session_factory() as session:
         close_alerts(session, now, settings)
-
-        async def fetch(external_id: str, needed: set[str]) -> list[dict]:
-            async with lock:  # shares the Niké rate limit with the collector loops
-                return await collector.fetch_result_bets(client, external_id, needed)
-
-        await settle_results(session, fetch, now, settings)
+        await settle_results(session, sources, now, settings)
 
 
 async def _evaluation_loop(
     session_factory: SessionFactory,
-    collector: NikeCollector,
+    collectors: dict[str, Collector],
     client: httpx.AsyncClient,
-    lock: asyncio.Lock,
+    locks: dict[str, asyncio.Lock],
     provider: SettingsProvider,
     sleep: Sleep = asyncio.sleep,
 ) -> None:
@@ -279,7 +299,7 @@ async def _evaluation_loop(
         settings = provider.current()
         try:
             await evaluate_once(
-                session_factory, collector, client, lock, settings, datetime.now(UTC)
+                session_factory, collectors, client, locks, settings, datetime.now(UTC)
             )
         except Exception:
             log.exception("evaluation failed")
@@ -339,7 +359,8 @@ async def main() -> None:
             for kind in ("near", "far"):
                 tasks.append(_collector_loop(c, kind, lock, session_factory, client, provider))
         tasks.append(_pipeline_loop(session_factory, notifier, provider))
-        tasks.append(_evaluation_loop(session_factory, nike, client, locks[nike.code], provider))
+        by_code = {c.code: c for c in collectors}
+        tasks.append(_evaluation_loop(session_factory, by_code, client, locks, provider))
         tasks.append(_health_loop(session_factory, notifier, provider, collectors))
         runner = asyncio.gather(*tasks)
         loop = asyncio.get_running_loop()

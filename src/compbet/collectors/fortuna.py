@@ -15,14 +15,16 @@ import re
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo
 
 import httpx
 
 from compbet.collectors.base import CollectorError, is_quarter_line, parse_odds
 from compbet.config import SettingsProvider
 from compbet.domain import MarketKey, MarketType, Outcome, Quote, ScrapedEvent, Sport
+from compbet.evaluation import PendingResult
 
 log = logging.getLogger(__name__)
 
@@ -315,3 +317,166 @@ class FortunaCollector:
         except (KeyError, TypeError, ValueError, AttributeError) as exc:
             raise CollectorError(f"Unexpected Fortuna JSON shape: {exc!r}") from exc
         return events
+
+
+# --- results --------------------------------------------------------------------------
+# ``/result/api/v1_0/sport/{id}/tournaments?date=D`` -> ``{"tournaments": [{id, name}]}``;
+# ``/result/api/v1_0/tournament/{tid}/fixtures?date=D&overviewMarkets=true`` ->
+# ``{"fixtures": [{id, score, note}], "markets": [{fixtureId, marketTypeId, outcomes}]}``,
+# outcome ``result`` WINNING/LOSING. D is the Europe/Bratislava date of the event start.
+
+BRATISLAVA = ZoneInfo("Europe/Bratislava")
+_OUTCOME_NAME = {v: k for k, v in _NAME_OUTCOME.items()}
+_RESULT = {"WINNING": "win", "LOSING": "loss"}
+
+
+def _result_market_id(sport: Sport, market_type: MarketType) -> str | None:
+    for type_id, mtype in MARKETS.get(sport, {}).items():
+        if mtype is market_type:
+            return type_id
+    return None
+
+
+def _settle_total(fixture: dict, p: PendingResult) -> str | None:
+    if p.sport is not Sport.FOOTBALL or p.line is None or p.sk_outcome not in (
+        Outcome.OVER,
+        Outcome.UNDER,
+    ):
+        log.warning("Fortuna: no total result rule for %s %s", p.sport.value, p.sk_outcome.value)
+        return "unknown"
+    if fixture.get("note"):
+        log.info("Fortuna: fixture %s has note %r, total unknown", p.external_id, fixture["note"])
+        return "unknown"
+    score = fixture.get("score") or {}
+    home, away = score.get("homeScore"), score.get("awayScore")
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in (home, away)):
+        return None
+    goals = Decimal(home + away)
+    if goals == p.line:
+        return "void"
+    over_wins = goals > p.line
+    return "win" if over_wins == (p.sk_outcome is Outcome.OVER) else "loss"
+
+
+def settle_fortuna(fixture: dict, markets: list[dict], p: PendingResult) -> str | None:
+    """win/loss/void/unknown of one pending alert from a result fixture; None = not known yet.
+
+    1X2/moneyline use the outcome ``result`` of the collector's market type; football totals
+    are computed from ``score`` (a fixture ``note`` makes them unknown).
+    """
+    if p.market_type is MarketType.TOTAL:
+        return _settle_total(fixture, p)
+    type_id = _result_market_id(p.sport, p.market_type)
+    name = _OUTCOME_NAME.get(p.sk_outcome)
+    if type_id is None or name is None:
+        log.warning(
+            "Fortuna: no result market for %s %s %s",
+            p.sport.value, p.market_type.value, p.sk_outcome.value,
+        )
+        return "unknown"
+    fixture_id = fixture.get("id")
+    market = next(
+        (
+            m
+            for m in markets
+            if m.get("fixtureId") == fixture_id and m.get("marketTypeId") == type_id
+        ),
+        None,
+    )
+    if market is None:
+        return None
+    outcome = next(
+        (o for o in market.get("outcomes") or [] if str(o.get("name")).strip() == name), None
+    )
+    if outcome is None or outcome.get("result") is None:
+        return None
+    result = _RESULT.get(outcome["result"])
+    if result is None:
+        log.warning("Fortuna: unknown outcome result %r for %s", outcome["result"], fixture_id)
+        return "unknown"
+    return result
+
+
+class FortunaResultSource:
+    """Fortuna results: tournament (by league name) -> fixtures of date D, then D+1."""
+
+    bookmaker_code = "fortuna_sk"
+
+    def __init__(
+        self, collector: FortunaCollector, client: httpx.AsyncClient, lock: asyncio.Lock
+    ) -> None:
+        self._collector = collector
+        self._client = client
+        self._lock = lock
+
+    async def _get(self, path: str, params: dict) -> object:
+        async with self._lock:  # one request at a time, shared with the collector loops
+            return await self._collector.get_json(self._client, path, params)
+
+    async def results(self, pending: list[PendingResult]) -> dict[int, str | None]:
+        out: dict[int, str | None] = {p.alert_id: None for p in pending}
+        tournaments: dict[tuple[Sport, date], list[dict]] = {}
+        fixtures: dict[tuple[str, date], dict] = {}
+        found: dict[tuple, tuple[dict, list[dict]] | None] = {}
+        for p in pending:
+            day = p.start.astimezone(BRATISLAVA).date()
+            key = (p.sport, p.league, p.external_id, day)
+            try:
+                if key not in found:
+                    found[key] = await self._find(p, day, tournaments, fixtures)
+                    if found[key] is None:
+                        log.warning(
+                            "Fortuna: no result for %s (%s, %s) on %s or the day after",
+                            p.external_id, p.sport.value, p.league, day,
+                        )
+            except CollectorError as exc:
+                log.warning("Fortuna result fetch failed for %s: %s", p.external_id, exc)
+                return out
+            hit = found[key]
+            if hit is not None:
+                out[p.alert_id] = settle_fortuna(hit[0], hit[1], p)
+        return out
+
+    async def _find(
+        self,
+        p: PendingResult,
+        day: date,
+        tournaments: dict[tuple[Sport, date], list[dict]],
+        fixtures: dict[tuple[str, date], dict],
+    ) -> tuple[dict, list[dict]] | None:
+        league = p.league.strip()
+        for d in (day, day + timedelta(days=1)):
+            if (p.sport, d) not in tournaments:
+                payload = await self._get(
+                    f"/result/api/v1_0/sport/{SPORT_IDS[p.sport]}/tournaments",
+                    {"date": d.isoformat(), "overviewMarkets": "false"},
+                )
+                if not isinstance(payload, dict) or not isinstance(
+                    payload.get("tournaments", []), list
+                ):
+                    raise CollectorError("Unexpected Fortuna JSON shape: result tournaments")
+                tournaments[(p.sport, d)] = payload.get("tournaments", [])
+            for t in tournaments[(p.sport, d)]:
+                if (t.get("name") or "").strip() != league:
+                    continue
+                tid = t.get("id")
+                if (tid, d) not in fixtures:
+                    payload = await self._get(
+                        f"/result/api/v1_0/tournament/{tid}/fixtures",
+                        {"date": d.isoformat(), "overviewMarkets": "true"},
+                    )
+                    if (
+                        not isinstance(payload, dict)
+                        or not isinstance(payload.get("fixtures", []), list)
+                        or not isinstance(payload.get("markets", []), list)
+                    ):
+                        raise CollectorError("Unexpected Fortuna JSON shape: result fixtures")
+                    fixtures[(tid, d)] = payload
+                payload = fixtures[(tid, d)]
+                for fx in payload.get("fixtures", []):
+                    if fx.get("id") == p.external_id:
+                        markets = [
+                            m for m in payload.get("markets", []) if m.get("fixtureId") == fx["id"]
+                        ]
+                        return fx, markets
+        return None

@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
@@ -9,6 +10,7 @@ from compbet.collectors import nike
 from compbet.collectors.base import CollectorError
 from compbet.config import Settings
 from compbet.db.models import (
+    FORTUNA_SK,
     NIKE_SK,
     PINNACLE,
     Alert,
@@ -19,7 +21,7 @@ from compbet.db.models import (
     ensure_bookmaker,
 )
 from compbet.domain import MarketType, Sport
-from compbet.evaluation import settle_results
+from compbet.evaluation import NikeResultSource, settle_results
 
 FIX = Path(__file__).parent / "fixtures" / "nike"
 START = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
@@ -46,6 +48,20 @@ class Fetch:
         if ext in self.fail:
             raise CollectorError("boom")
         return self.bets
+
+
+class FakeNike:
+    """Niké collector stand-in: fetch_result_bets delegates to a Fetch-like callable."""
+
+    def __init__(self, fetch):
+        self.fetch = fetch
+
+    async def fetch_result_bets(self, client, ext, needed):
+        return await self.fetch(ext, needed)
+
+
+def nike_source(fetch):
+    return {NIKE_SK: NikeResultSource(FakeNike(fetch), None, asyncio.Lock())}
 
 
 @pytest.fixture(autouse=True)
@@ -100,7 +116,7 @@ async def test_settle_win_loss_void(session):
     tot = make_eval(session, be, MarketType.TOTAL, D("1.0"), "over", sk_odds="1.90")
     fetch = Fetch()
     now = START + 3 * H
-    assert await settle_results(session, fetch, now, SETTINGS) == 3
+    assert await settle_results(session, nike_source(fetch), now, SETTINGS) == 3
     assert len(fetch.calls) == 1
     assert fetch.calls[0] == ("1016365968", {"363", "324", "389"})
     assert (draw.result, draw.profit) == ("win", pytest.approx(2.4))
@@ -113,7 +129,7 @@ async def test_settle_swapped_uses_frozen_sk_outcome(session):
     ev = make_event(session)
     be = make_be(session, ev)
     row = make_eval(session, be, MarketType.MONEYLINE, None, "away", sk_out="home")
-    await settle_results(session, Fetch(), START + 3 * H, SETTINGS)
+    await settle_results(session, nike_source(Fetch()), START + 3 * H, SETTINGS)
     assert row.result == "win"  # tip 49 -> Win
 
 
@@ -122,14 +138,14 @@ async def test_settle_waits_three_hours_and_retries_after_30min(session):
     be = make_be(session, ev)
     row = make_eval(session, be, MarketType.MONEYLINE, None, "home")
     fetch = Fetch(bets=[])
-    assert await settle_results(session, fetch, START + 2 * H, SETTINGS) == 0
+    assert await settle_results(session, nike_source(fetch), START + 2 * H, SETTINGS) == 0
     assert fetch.calls == []
-    assert await settle_results(session, fetch, START + 3 * H, SETTINGS) == 0
+    assert await settle_results(session, nike_source(fetch), START + 3 * H, SETTINGS) == 0
     assert len(fetch.calls) == 1
     assert row.result_tries == 1 and row.result is None
-    await settle_results(session, fetch, START + 3 * H + 10 * MIN, SETTINGS)
+    await settle_results(session, nike_source(fetch), START + 3 * H + 10 * MIN, SETTINGS)
     assert len(fetch.calls) == 1
-    await settle_results(session, fetch, START + 3 * H + 31 * MIN, SETTINGS)
+    await settle_results(session, nike_source(fetch), START + 3 * H + 31 * MIN, SETTINGS)
     assert len(fetch.calls) == 2
     assert row.result_tries == 2
 
@@ -140,7 +156,7 @@ async def test_settle_gives_up_after_three_days(session):
     row = make_eval(session, be, MarketType.MONEYLINE, None, "home")
     fetch = Fetch()
     now = START + timedelta(days=3)
-    assert await settle_results(session, fetch, now, SETTINGS) == 1
+    assert await settle_results(session, nike_source(fetch), now, SETTINGS) == 1
     assert fetch.calls == []
     assert row.result == "unknown" and row.profit is None and row.settled_at == now
 
@@ -152,7 +168,7 @@ async def test_settle_skips_unpaired_and_other_bookmakers(session):
     unpaired = make_eval(session, be, MarketType.MONEYLINE, None, "home", status="unpaired")
     other = make_eval(session, pin, MarketType.MONEYLINE, None, "home")
     fetch = Fetch()
-    assert await settle_results(session, fetch, START + 3 * H, SETTINGS) == 0
+    assert await settle_results(session, nike_source(fetch), START + 3 * H, SETTINGS) == 0
     assert fetch.calls == []
     assert unpaired.result is None and other.result is None
 
@@ -165,7 +181,7 @@ async def test_settle_network_error_recorded(session):
     r1 = make_eval(session, be1, MarketType.MONEYLINE, None, "home")
     r2 = make_eval(session, be2, MarketType.MONEYLINE, None, "home")
     fetch = Fetch(fail={"bad"})
-    assert await settle_results(session, fetch, START + 4 * H, SETTINGS) == 1
+    assert await settle_results(session, nike_source(fetch), START + 4 * H, SETTINGS) == 1
     assert r1.result_tries == 1 and r1.result is None and r1.result_checked_at is not None
     assert r2.result == "win"
 
@@ -175,9 +191,9 @@ async def test_settle_uses_later_start(session):
     be = make_be(session, ev, start=START + H)
     row = make_eval(session, be, MarketType.MONEYLINE, None, "home")
     fetch = Fetch()
-    await settle_results(session, fetch, START + 3 * H, SETTINGS)
+    await settle_results(session, nike_source(fetch), START + 3 * H, SETTINGS)
     assert fetch.calls == []
-    await settle_results(session, fetch, START + 4 * H, SETTINGS)
+    await settle_results(session, nike_source(fetch), START + 4 * H, SETTINGS)
     assert len(fetch.calls) == 1 and row.result == "win"
 
 
@@ -187,7 +203,7 @@ async def test_settle_unmapped_market_is_unknown(session):
     row = make_eval(session, be, MarketType.ONE_X_TWO, None, "home")
     fetch = Fetch()
     now = START + 3 * H
-    assert await settle_results(session, fetch, now, SETTINGS) == 1
+    assert await settle_results(session, nike_source(fetch), now, SETTINGS) == 1
     assert fetch.calls == []
     assert row.result == "unknown" and row.settled_at == now
 
@@ -197,7 +213,7 @@ async def test_settle_malformed_bet_counts_as_try(session):
     be = make_be(session, ev)
     row = make_eval(session, be, MarketType.MONEYLINE, None, "home")
     bad = [{"marketId": "324", "bettingState": "FINISHED", "selectionGrid": []}]
-    assert await settle_results(session, Fetch(bets=bad), START + 3 * H, SETTINGS) == 0
+    assert await settle_results(session, nike_source(Fetch(bets=bad)), START + 3 * H, SETTINGS) == 0
     assert row.result_tries == 1 and row.result is None
 
 
@@ -208,7 +224,7 @@ async def test_settle_unknown_win_state_warns(session, caplog):
     bets = [{"marketId": "324", "bettingState": "FINISHED",
              "selectionGrid": [[{"tip": 49, "winState": "Weird"}]]}]
     with caplog.at_level("WARNING"):
-        await settle_results(session, Fetch(bets=bets), START + 3 * H, SETTINGS)
+        await settle_results(session, nike_source(Fetch(bets=bets)), START + 3 * H, SETTINGS)
     assert row.result == "unknown" and row.profit is None
     assert "Weird" in caplog.text
 
@@ -223,7 +239,7 @@ async def test_settle_fetch_runs_outside_transaction(session):
         seen.append(session.in_transaction())
         return fixture_bets()
 
-    await settle_results(session, fetch, START + 3 * H, SETTINGS)
+    await settle_results(session, nike_source(fetch), START + 3 * H, SETTINGS)
     assert seen == [False]
 
 
@@ -241,6 +257,58 @@ async def test_settle_unexpected_error_still_records_try(session):
             raise RuntimeError("boom")
         return fixture_bets()
 
-    assert await settle_results(session, fetch, now, SETTINGS) == 1
+    assert await settle_results(session, nike_source(fetch), now, SETTINGS) == 1
     assert r1.result_tries == 1 and r1.result_checked_at == now and r1.result is None
     assert r2.result == "win"
+
+
+class FakeSource:
+    def __init__(self, code, answer):
+        self.bookmaker_code = code
+        self.answer = answer
+        self.calls = []
+
+    async def results(self, pending):
+        self.calls.append(list(pending))
+        return {p.alert_id: self.answer for p in pending}
+
+
+async def test_settle_results_dispatches_by_bookmaker(session):
+    ev = make_event(session)
+    nike_be = make_be(session, ev, ext="n1")
+    fortuna_be = make_be(session, ev, ext="ufo:mtch:1", code=FORTUNA_SK)
+    other_be = make_be(session, ev, ext="o1", code="other_sk")
+    n = make_eval(session, nike_be, MarketType.MONEYLINE, None, "home", sk_odds="2.00")
+    f1 = make_eval(session, fortuna_be, MarketType.ONE_X_TWO, None, "away", sk_odds="3.00")
+    f2 = make_eval(session, fortuna_be, MarketType.MONEYLINE, None, "home")
+    o = make_eval(session, other_be, MarketType.MONEYLINE, None, "home")
+    nike_src = FakeSource(NIKE_SK, "loss")
+    fortuna_src = FakeSource(FORTUNA_SK, "win")
+    sources = {NIKE_SK: nike_src, FORTUNA_SK: fortuna_src}
+
+    assert await settle_results(session, sources, START + 3 * H, SETTINGS) == 3
+    assert [[p.alert_id for p in g] for g in nike_src.calls] == [[n.alert_id]]
+    assert [[p.alert_id for p in g] for g in fortuna_src.calls] == [[f1.alert_id, f2.alert_id]]
+    p = fortuna_src.calls[0][0]
+    assert (p.be_id, p.external_id, p.sport, p.market_type, p.line) == (
+        fortuna_be.id, "ufo:mtch:1", Sport.HOCKEY, MarketType.ONE_X_TWO, None,
+    )
+    assert (p.sk_outcome.value, p.league, p.start) == ("away", "L", START)
+    assert (n.result, n.profit) == ("loss", -1.0)
+    assert (f1.result, f1.profit) == ("win", pytest.approx(2.0))
+    assert o.result is None and o.result_tries == 0
+
+    now = START + timedelta(days=3)
+    assert await settle_results(session, sources, now, SETTINGS) == 1
+    assert (o.result, o.settled_at) == ("unknown", now)
+    assert len(nike_src.calls) == 1 and len(fortuna_src.calls) == 1
+
+
+async def test_settle_results_none_counts_as_try(session):
+    ev = make_event(session)
+    be = make_be(session, ev, ext="ufo:mtch:1", code=FORTUNA_SK)
+    row = make_eval(session, be, MarketType.MONEYLINE, None, "home")
+    now = START + 3 * H
+    src = FakeSource(FORTUNA_SK, None)
+    assert await settle_results(session, {FORTUNA_SK: src}, now, SETTINGS) == 0
+    assert row.result is None and row.result_tries == 1 and row.result_checked_at == now
