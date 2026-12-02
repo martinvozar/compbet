@@ -1,0 +1,855 @@
+[
+ {
+  "id": "ufo:mkt:1ya-06f-01z",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 3.5",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015013,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-01z-01",
+    "marketId": "ufo:mkt:1ya-06f-01z",
+    "name": "Menej ako 3.5",
+    "longName": "Menej ako 3.5",
+    "odds": 1.5,
+    "previousOdds": 1.55,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-01z-00",
+    "marketId": "ufo:mkt:1ya-06f-01z",
+    "name": "Viac ako 3.5",
+    "longName": "Viac ako 3.5",
+    "odds": 2.46,
+    "previousOdds": 2.41,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER",
+   "BB_EPS"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-02b",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 2",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015007,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-02b-00",
+    "marketId": "ufo:mkt:1ya-06f-02b",
+    "name": "Viac ako 2",
+    "longName": "Viac ako 2",
+    "odds": 1.26,
+    "previousOdds": 1.25,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-02b-01",
+    "marketId": "ufo:mkt:1ya-06f-02b",
+    "name": "Menej ako 2",
+    "longName": "Menej ako 2",
+    "odds": 3.5,
+    "previousOdds": 3.85,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   }
+  ],
+  "features": [
+   "OFFER"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-01h",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 2.5",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015009,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-01h-01",
+    "marketId": "ufo:mkt:1ya-06f-01h",
+    "name": "Viac ako 2.5",
+    "longName": "Viac ako 2.5",
+    "odds": 1.6,
+    "previousOdds": 1.58,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-01h-00",
+    "marketId": "ufo:mkt:1ya-06f-01h",
+    "name": "Menej ako 2.5",
+    "longName": "Menej ako 2.5",
+    "odds": 2.22,
+    "previousOdds": 2.35,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   }
+  ],
+  "features": [
+   "OFFER",
+   "BB_EPS"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-026",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 4",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015015,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-026-00",
+    "marketId": "ufo:mkt:1ya-06f-026",
+    "name": "Menej ako 4",
+    "longName": "Menej ako 4",
+    "odds": 1.25,
+    "previousOdds": 1.29,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-026-01",
+    "marketId": "ufo:mkt:1ya-06f-026",
+    "name": "Viac ako 4",
+    "longName": "Viac ako 4",
+    "odds": 3.6,
+    "previousOdds": 3.55,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-00w",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 5.5",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015021,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-00w-01",
+    "marketId": "ufo:mkt:1ya-06f-00w",
+    "name": "Menej ako 5.5",
+    "longName": "Menej ako 5.5",
+    "odds": 1.06,
+    "previousOdds": 1.09,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-00w-00",
+    "marketId": "ufo:mkt:1ya-06f-00w",
+    "name": "Viac ako 5.5",
+    "longName": "Viac ako 5.5",
+    "odds": 7.4,
+    "previousOdds": 7.4,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER",
+   "BB_EPS"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-00v",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 1.5",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015005,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-00v-00",
+    "marketId": "ufo:mkt:1ya-06f-00v",
+    "name": "Menej ako 1.5",
+    "longName": "Menej ako 1.5",
+    "odds": 4.3,
+    "previousOdds": 4.8,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-00v-01",
+    "marketId": "ufo:mkt:1ya-06f-00v",
+    "name": "Viac ako 1.5",
+    "longName": "Viac ako 1.5",
+    "odds": 1.18,
+    "previousOdds": 1.17,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER",
+   "BB_EPS"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-00c",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 5",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015019,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-00c-00",
+    "marketId": "ufo:mkt:1ya-06f-00c",
+    "name": "Menej ako 5",
+    "longName": "Menej ako 5",
+    "odds": 1.08,
+    "previousOdds": 1.1,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-00c-01",
+    "marketId": "ufo:mkt:1ya-06f-00c",
+    "name": "Viac ako 5",
+    "longName": "Viac ako 5",
+    "odds": 6.8,
+    "previousOdds": 6.8,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-00l",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 0.5",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015001,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-00l-00",
+    "marketId": "ufo:mkt:1ya-06f-00l",
+    "name": "Menej ako 0.5",
+    "longName": "Menej ako 0.5",
+    "odds": 9.6,
+    "previousOdds": 13.0,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-00l-01",
+    "marketId": "ufo:mkt:1ya-06f-00l",
+    "name": "Viac ako 0.5",
+    "longName": "Viac ako 0.5",
+    "odds": 1.02,
+    "previousOdds": 1.02,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER",
+   "BB_EPS"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-013",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 3",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015011,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-013-00",
+    "marketId": "ufo:mkt:1ya-06f-013",
+    "name": "Menej ako 3",
+    "longName": "Menej ako 3",
+    "odds": 1.77,
+    "previousOdds": 1.86,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-013-01",
+    "marketId": "ufo:mkt:1ya-06f-013",
+    "name": "Viac ako 3",
+    "longName": "Viac ako 3",
+    "odds": 1.96,
+    "previousOdds": 1.92,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-011",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 4.5",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015017,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-011-00",
+    "marketId": "ufo:mkt:1ya-06f-011",
+    "name": "Viac ako 4.5",
+    "longName": "Viac ako 4.5",
+    "odds": 4.25,
+    "previousOdds": 4.2,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-011-01",
+    "marketId": "ufo:mkt:1ya-06f-011",
+    "name": "Menej ako 4.5",
+    "longName": "Menej ako 4.5",
+    "odds": 1.19,
+    "previousOdds": 1.22,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   }
+  ],
+  "features": [
+   "OFFER",
+   "BB_EPS"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-002",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-00",
+  "chips": [
+   "ufo:tag:00003"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Výsledok zápasu",
+  "marketTypeName": "Výsledok zápasu",
+  "marketTypeDesc": null,
+  "order": 600009999,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "match",
+  "stakeSplit": true,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-002-01",
+    "marketId": "ufo:mkt:1ya-06f-002",
+    "name": "0",
+    "longName": "Remíza",
+    "odds": 4.0,
+    "previousOdds": 4.3,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [
+     {
+      "id": "ufo:tag:00053",
+      "shortId": "90_00_winner_draw",
+      "title": "90:00",
+      "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+     }
+    ],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-3r"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-002-00",
+    "marketId": "ufo:mkt:1ya-06f-002",
+    "name": "1",
+    "longName": "Komárno",
+    "odds": 1.68,
+    "previousOdds": 1.63,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [
+     {
+      "id": "ufo:tag:00053",
+      "shortId": "90_00_winner_draw",
+      "title": "90:00",
+      "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+     }
+    ],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-3q"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-002-02",
+    "marketId": "ufo:mkt:1ya-06f-002",
+    "name": "2",
+    "longName": "Banská Bystrica",
+    "odds": 4.3,
+    "previousOdds": 4.6,
+    "order": {
+     "rowOrder": 3,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [
+     {
+      "id": "ufo:tag:00053",
+      "shortId": "90_00_winner_draw",
+      "title": "90:00",
+      "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+     }
+    ],
+    "features": [
+     "OFFER",
+     "BB_EPS"
+    ],
+    "optionTypeId": "ufo:otyp:00-3s"
+   }
+  ],
+  "features": [
+   "OFFER",
+   "BB_EPS"
+  ]
+ },
+ {
+  "id": "ufo:mkt:1ya-06f-005",
+  "fixtureId": "ufo:mtch:1ya-06f",
+  "marketTypeId": "ufo:mtyp:00-0u",
+  "chips": [
+   "ufo:tag:00003",
+   "ufo:tag:00004"
+  ],
+  "tournamentStageIds": [],
+  "kind": "PREMATCH",
+  "variant": "STANDARD",
+  "specifiers": null,
+  "name": "Počet gólov 1",
+  "marketTypeName": "Počet gólov",
+  "marketTypeDesc": null,
+  "order": 1100015003,
+  "supportGroup": 0,
+  "supportGroupEx": 0,
+  "syntheticGroupKey": "total_goals_/_asian_total_goals",
+  "stakeSplit": false,
+  "orderByFirstOdds": false,
+  "overview": true,
+  "outcomes": [
+   {
+    "id": "ufo:opt:1ya-06f-005-00",
+    "marketId": "ufo:mkt:1ya-06f-005",
+    "name": "Menej ako 1",
+    "longName": "Menej ako 1",
+    "odds": 9.1,
+    "previousOdds": 12.0,
+    "order": {
+     "rowOrder": 1,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2u"
+   },
+   {
+    "id": "ufo:opt:1ya-06f-005-01",
+    "marketId": "ufo:mkt:1ya-06f-005",
+    "name": "Viac ako 1",
+    "longName": "Viac ako 1",
+    "odds": 1.03,
+    "previousOdds": 1.02,
+    "order": {
+     "rowOrder": 2,
+     "columnOrder": 0
+    },
+    "displayType": "OPEN",
+    "specifiers": null,
+    "badges": [],
+    "features": [
+     "OFFER"
+    ],
+    "optionTypeId": "ufo:otyp:00-2t"
+   }
+  ],
+  "features": [
+   "OFFER"
+  ]
+ }
+]

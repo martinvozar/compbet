@@ -1,0 +1,267 @@
+{
+ "sport": {
+  "id": "ufo:sprt:0w",
+  "name": "Hokej",
+  "order": 4,
+  "icon": "ufo-sprt-0w.png",
+  "features": [
+   "MATCHES"
+  ],
+  "fixturesCount": 112
+ },
+ "tournaments": [
+  {
+   "id": "ufo:tour:0w-00j",
+   "name": "NHL",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-08",
+   "order": 1,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 5
+  },
+  {
+   "id": "ufo:tour:0w-08k",
+   "name": "3HL (3x7 min.)",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-00",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 43
+  },
+  {
+   "id": "ufo:tour:0w-02p",
+   "name": "Kazachstan U20",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0i",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 4
+  },
+  {
+   "id": "ufo:tour:0w-012",
+   "name": "1. Kazachstan",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0i",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 2
+  },
+  {
+   "id": "ufo:tour:0w-01t",
+   "name": "Bielorusko - Vysshaja Liga",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-05",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 5
+  },
+  {
+   "id": "ufo:tour:0w-02u",
+   "name": "RHL",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-00",
+   "order": 5,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 3
+  },
+  {
+   "id": "ufo:tour:0w-002",
+   "name": "MHL",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-00",
+   "order": 4,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 6
+  },
+  {
+   "id": "ufo:tour:0w-00w",
+   "name": "KHL",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-00",
+   "order": 1,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 3
+  },
+  {
+   "id": "ufo:tour:0w-001",
+   "name": "VHL",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-00",
+   "order": 3,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 3
+  },
+  {
+   "id": "ufo:tour:0w-01a",
+   "name": "1. Rusko - ženy",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-00",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 1
+  },
+  {
+   "id": "ufo:tour:0w-00c",
+   "name": "2. Slovensko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 1
+  },
+  {
+   "id": "ufo:tour:0w-005",
+   "name": "1. Fínsko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0b",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 1
+  },
+  {
+   "id": "ufo:tour:0w-00k",
+   "name": "1. Slovensko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "order": 1,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 1
+  },
+  {
+   "id": "ufo:tour:0w-026",
+   "name": "1. Česko - juniori",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0d",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 1
+  },
+  {
+   "id": "ufo:tour:0w-00g",
+   "name": "1. Lotyšsko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-06",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 1
+  },
+  {
+   "id": "ufo:tour:0w-00n",
+   "name": "1. Poľsko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-01",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 5
+  },
+  {
+   "id": "ufo:tour:0w-00r",
+   "name": "1. Dánsko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0g",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 3
+  },
+  {
+   "id": "ufo:tour:0w-01h",
+   "name": "Liga Majstrov",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0f",
+   "order": 6,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 3
+  },
+  {
+   "id": "ufo:tour:0w-004",
+   "name": "2. Švajčiarsko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0e",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 5
+  },
+  {
+   "id": "ufo:tour:0w-007",
+   "name": "Alpská liga",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0f",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 5
+  },
+  {
+   "id": "ufo:tour:0w-00v",
+   "name": "2. Nemecko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0c",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 1
+  },
+  {
+   "id": "ufo:tour:0w-037",
+   "name": "2. Francúzsko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-04",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 4
+  },
+  {
+   "id": "ufo:tour:0w-01i",
+   "name": "1. Francúzsko",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-04",
+   "order": 2147483647,
+   "features": [
+    "MATCHES"
+   ],
+   "fixturesCount": 6
+  }
+ ]
+}

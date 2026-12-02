@@ -1,0 +1,1909 @@
+{
+ "tournament": {
+  "id": "ufo:tour:00-0hj",
+  "name": "Priateľské zápasy - ženy",
+  "sportId": "ufo:sprt:00",
+  "categoryId": "ufo:ctgr:00-28",
+  "order": 15540,
+  "features": [
+   "MATCHES"
+  ],
+  "fixturesCount": 12
+ },
+ "fixtures": [
+  {
+   "id": "ufo:mtch:1y5-1is",
+   "name": "Bolívia - Uruguaj",
+   "note": null,
+   "startDatetime": 1796079600000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-02ti",
+     "name": "Bolívia",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-05sc",
+     "name": "Uruguaj",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 0,
+    "awayScore": 5
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-0vz",
+   "name": "Thajsko - Malawi",
+   "note": null,
+   "startDatetime": 1796108400000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-06u6",
+     "name": "Thajsko",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-0fa0",
+     "name": "Malawi",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 2,
+    "awayScore": 8
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-2sa",
+   "name": "Lotyšsko - Faerské ost.",
+   "note": null,
+   "startDatetime": 1796119200000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-03u4",
+     "name": "Lotyšsko",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-03tr",
+     "name": "Faerské ost.",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 5,
+    "awayScore": 0
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-07t",
+   "name": "Mjanmarsko - Hong Kong",
+   "note": null,
+   "startDatetime": 1796121000000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-00eb",
+     "name": "Mjanmarsko",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-07fc",
+     "name": "Hong Kong",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 4,
+    "awayScore": 2
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-1qn",
+   "name": "Čína - Albánsko",
+   "note": null,
+   "startDatetime": 1796124900000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-06qw",
+     "name": "Čína",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-060v",
+     "name": "Albánsko",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 1,
+    "awayScore": 0
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-04j",
+   "name": "Srbsko - Maďarsko",
+   "note": null,
+   "startDatetime": 1796126400000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-03u9",
+     "name": "Srbsko",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-03tx",
+     "name": "Maďarsko",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 0,
+    "awayScore": 1
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-2wd",
+   "name": "Tanzánia - Keňa",
+   "note": null,
+   "startDatetime": 1796130000000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-0o44",
+     "name": "Tanzánia",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-0hmr",
+     "name": "Keňa",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 2,
+    "awayScore": 0
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-1q1",
+   "name": "J.Kórea - Belgicko",
+   "note": null,
+   "startDatetime": 1796137200000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-01a9",
+     "name": "J.Kórea",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-03tl",
+     "name": "Belgicko",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 1,
+    "awayScore": 3
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-06q",
+   "name": "S.Írsko - Grécko",
+   "note": null,
+   "startDatetime": 1796140800000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-03u8",
+     "name": "S.Írsko",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-039c",
+     "name": "Grécko",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 4,
+    "awayScore": 1
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-2st",
+   "name": "Estónsko - Litva",
+   "note": null,
+   "startDatetime": 1796140800000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-03tp",
+     "name": "Estónsko",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-03u5",
+     "name": "Litva",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 7,
+    "awayScore": 6
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-05f",
+   "name": "Maroko - Venezuela",
+   "note": null,
+   "startDatetime": 1796149800000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-03cz",
+     "name": "Maroko",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-02ty",
+     "name": "Venezuela",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 3,
+    "awayScore": 1
+   }
+  },
+  {
+   "id": "ufo:mtch:1y6-1ri",
+   "name": "Pobr.Slonoviny - Senegal",
+   "note": null,
+   "startDatetime": 1796139000000,
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-28",
+   "tournamentId": "ufo:tour:00-0hj",
+   "participants": [
+    {
+     "id": "ufo:team:00-0rx9",
+     "name": "Pobr.Slonoviny",
+     "type": "HOME",
+     "icon": "default_football_home.png"
+    },
+    {
+     "id": "ufo:team:00-0446",
+     "name": "Senegal",
+     "type": "AWAY",
+     "icon": "default_football_away.png"
+    }
+   ],
+   "order": 2147483647,
+   "score": {
+    "homeScore": 0,
+    "awayScore": 0
+   }
+  }
+ ],
+ "markets": [
+  {
+   "id": "ufo:mkt:1y5-1is-000",
+   "fixtureId": "ufo:mtch:1y5-1is",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y5-1is-000-01",
+     "marketId": "ufo:mkt:1y5-1is-000",
+     "name": "1",
+     "longName": "Bolívia",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 30.0,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y5-1is-000-02",
+     "marketId": "ufo:mkt:1y5-1is-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 13.0,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y5-1is-000-00",
+     "marketId": "ufo:mkt:1y5-1is-000",
+     "name": "2",
+     "longName": "Uruguaj",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.01,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y5-1is-039",
+   "fixtureId": "ufo:mtch:1y5-1is",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y5-1is-039-00",
+     "marketId": "ufo:mkt:1y5-1is-039",
+     "name": "2",
+     "longName": "Uruguaj",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.0,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y5-1is-039-01",
+     "marketId": "ufo:mkt:1y5-1is-039",
+     "name": "1",
+     "longName": "Bolívia",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.0,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y5-1is-016",
+   "fixtureId": "ufo:mtch:1y5-1is",
+   "name": "Každý z tímov dá gól",
+   "marketTypeId": "ufo:mtyp:00-1c",
+   "marketTypeName": "Každý z tímov dá gól",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 10000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y5-1is-016-00",
+     "marketId": "ufo:mkt:1y5-1is-016",
+     "name": "Nie",
+     "longName": "Nie",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.0,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y5-1is-016-01",
+     "marketId": "ufo:mkt:1y5-1is-016",
+     "name": "Áno",
+     "longName": "Áno",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.0,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "kazdy_z_timov_da_gol"
+  },
+  {
+   "id": "ufo:mkt:1y6-0vz-000",
+   "fixtureId": "ufo:mtch:1y6-0vz",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-0vz-000-02",
+     "marketId": "ufo:mkt:1y6-0vz-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 5.6,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-0vz-000-01",
+     "marketId": "ufo:mkt:1y6-0vz-000",
+     "name": "1",
+     "longName": "Thajsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 8.2,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-0vz-000-00",
+     "marketId": "ufo:mkt:1y6-0vz-000",
+     "name": "2",
+     "longName": "Malawi",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.25,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-0vz-006",
+   "fixtureId": "ufo:mtch:1y6-0vz",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-0vz-006-02",
+     "marketId": "ufo:mkt:1y6-0vz-006",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.06,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-0vz-006-01",
+     "marketId": "ufo:mkt:1y6-0vz-006",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.1,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-0vz-006-00",
+     "marketId": "ufo:mkt:1y6-0vz-006",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 2.7,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-0vz-001",
+   "fixtureId": "ufo:mtch:1y6-0vz",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-0vz-001-01",
+     "marketId": "ufo:mkt:1y6-0vz-001",
+     "name": "1",
+     "longName": "Thajsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 5.8,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-0vz-001-00",
+     "marketId": "ufo:mkt:1y6-0vz-001",
+     "name": "2",
+     "longName": "Malawi",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.08,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-2sa-000",
+   "fixtureId": "ufo:mtch:1y6-2sa",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2sa-000-02",
+     "marketId": "ufo:mkt:1y6-2sa-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.6,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-2sa-000-00",
+     "marketId": "ufo:mkt:1y6-2sa-000",
+     "name": "2",
+     "longName": "Faerské ost.",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 3.25,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-2sa-000-01",
+     "marketId": "ufo:mkt:1y6-2sa-000",
+     "name": "1",
+     "longName": "Lotyšsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.93,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-2sa-00l",
+   "fixtureId": "ufo:mtch:1y6-2sa",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2sa-00l-02",
+     "marketId": "ufo:mkt:1y6-2sa-00l",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.62,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-2sa-00l-01",
+     "marketId": "ufo:mkt:1y6-2sa-00l",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.22,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2sa-00l-00",
+     "marketId": "ufo:mkt:1y6-2sa-00l",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.26,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-2sa-006",
+   "fixtureId": "ufo:mtch:1y6-2sa",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2sa-006-01",
+     "marketId": "ufo:mkt:1y6-2sa-006",
+     "name": "1",
+     "longName": "Lotyšsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.46,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2sa-006-00",
+     "marketId": "ufo:mkt:1y6-2sa-006",
+     "name": "2",
+     "longName": "Faerské ost.",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 2.4,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-07t-000",
+   "fixtureId": "ufo:mtch:1y6-07t",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-07t-000-00",
+     "marketId": "ufo:mkt:1y6-07t-000",
+     "name": "1",
+     "longName": "Mjanmarsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.25,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-07t-000-01",
+     "marketId": "ufo:mkt:1y6-07t-000",
+     "name": "2",
+     "longName": "Hong Kong",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 7.8,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-07t-000-02",
+     "marketId": "ufo:mkt:1y6-07t-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 5.8,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-07t-006",
+   "fixtureId": "ufo:mtch:1y6-07t",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-07t-006-00",
+     "marketId": "ufo:mkt:1y6-07t-006",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.09,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-07t-006-01",
+     "marketId": "ufo:mkt:1y6-07t-006",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 2.7,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-07t-006-02",
+     "marketId": "ufo:mkt:1y6-07t-006",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.06,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-07t-00n",
+   "fixtureId": "ufo:mtch:1y6-07t",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-07t-00n-01",
+     "marketId": "ufo:mkt:1y6-07t-00n",
+     "name": "1",
+     "longName": "Mjanmarsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.08,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-07t-00n-00",
+     "marketId": "ufo:mkt:1y6-07t-00n",
+     "name": "2",
+     "longName": "Hong Kong",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 5.6,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-1qn-000",
+   "fixtureId": "ufo:mtch:1y6-1qn",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-1qn-000-01",
+     "marketId": "ufo:mkt:1y6-1qn-000",
+     "name": "1",
+     "longName": "Čína",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.13,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-1qn-000-02",
+     "marketId": "ufo:mkt:1y6-1qn-000",
+     "name": "2",
+     "longName": "Albánsko",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 13.0,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1qn-000-00",
+     "marketId": "ufo:mkt:1y6-1qn-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 7.4,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-1qn-002",
+   "fixtureId": "ufo:mtch:1y6-1qn",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-1qn-002-02",
+     "marketId": "ufo:mkt:1y6-1qn-002",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.05,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-1qn-002-00",
+     "marketId": "ufo:mkt:1y6-1qn-002",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 3.35,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1qn-002-01",
+     "marketId": "ufo:mkt:1y6-1qn-002",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.02,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-1qn-00q",
+   "fixtureId": "ufo:mtch:1y6-1qn",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-1qn-00q-01",
+     "marketId": "ufo:mkt:1y6-1qn-00q",
+     "name": "2",
+     "longName": "Albánsko",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 7.8,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1qn-00q-00",
+     "marketId": "ufo:mkt:1y6-1qn-00q",
+     "name": "1",
+     "longName": "Čína",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.03,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-04j-000",
+   "fixtureId": "ufo:mtch:1y6-04j",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-04j-000-01",
+     "marketId": "ufo:mkt:1y6-04j-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.4,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-04j-000-00",
+     "marketId": "ufo:mkt:1y6-04j-000",
+     "name": "1",
+     "longName": "Srbsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.92,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-04j-000-02",
+     "marketId": "ufo:mkt:1y6-04j-000",
+     "name": "2",
+     "longName": "Maďarsko",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 3.55,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-04j-00g",
+   "fixtureId": "ufo:mtch:1y6-04j",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-04j-00g-02",
+     "marketId": "ufo:mkt:1y6-04j-00g",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.25,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-04j-00g-01",
+     "marketId": "ufo:mkt:1y6-04j-00g",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.63,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-04j-00g-00",
+     "marketId": "ufo:mkt:1y6-04j-00g",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.23,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-04j-00p",
+   "fixtureId": "ufo:mtch:1y6-04j",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-04j-00p-00",
+     "marketId": "ufo:mkt:1y6-04j-00p",
+     "name": "2",
+     "longName": "Maďarsko",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 2.55,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-04j-00p-01",
+     "marketId": "ufo:mkt:1y6-04j-00p",
+     "name": "1",
+     "longName": "Srbsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.42,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-2wd-000",
+   "fixtureId": "ufo:mtch:1y6-2wd",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2wd-000-00",
+     "marketId": "ufo:mkt:1y6-2wd-000",
+     "name": "1",
+     "longName": "Tanzánia",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.64,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2wd-000-02",
+     "marketId": "ufo:mkt:1y6-2wd-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.7,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-2wd-000-01",
+     "marketId": "ufo:mkt:1y6-2wd-000",
+     "name": "2",
+     "longName": "Keňa",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 4.5,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-2wd-010",
+   "fixtureId": "ufo:mtch:1y6-2wd",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2wd-010-01",
+     "marketId": "ufo:mkt:1y6-2wd-010",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.15,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2wd-010-02",
+     "marketId": "ufo:mkt:1y6-2wd-010",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.22,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2wd-010-00",
+     "marketId": "ufo:mkt:1y6-2wd-010",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 2.1,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-2wd-003",
+   "fixtureId": "ufo:mtch:1y6-2wd",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2wd-003-01",
+     "marketId": "ufo:mkt:1y6-2wd-003",
+     "name": "2",
+     "longName": "Keňa",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.25,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-2wd-003-00",
+     "marketId": "ufo:mkt:1y6-2wd-003",
+     "name": "1",
+     "longName": "Tanzánia",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.27,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-1q1-000",
+   "fixtureId": "ufo:mtch:1y6-1q1",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-1q1-000-02",
+     "marketId": "ufo:mkt:1y6-1q1-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.6,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1q1-000-00",
+     "marketId": "ufo:mkt:1y6-1q1-000",
+     "name": "1",
+     "longName": "J.Kórea",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 2.38,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1q1-000-01",
+     "marketId": "ufo:mkt:1y6-1q1-000",
+     "name": "2",
+     "longName": "Belgicko",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 2.49,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-1q1-00a",
+   "fixtureId": "ufo:mtch:1y6-1q1",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-1q1-00a-01",
+     "marketId": "ufo:mkt:1y6-1q1-00a",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.0,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1q1-00a-00",
+     "marketId": "ufo:mkt:1y6-1q1-00a",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.0,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-1q1-00a-02",
+     "marketId": "ufo:mkt:1y6-1q1-00a",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.0,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-1q1-02k",
+   "fixtureId": "ufo:mtch:1y6-1q1",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-1q1-02k-01",
+     "marketId": "ufo:mkt:1y6-1q1-02k",
+     "name": "1",
+     "longName": "J.Kórea",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.73,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1q1-02k-00",
+     "marketId": "ufo:mkt:1y6-1q1-02k",
+     "name": "2",
+     "longName": "Belgicko",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.92,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-06q-000",
+   "fixtureId": "ufo:mtch:1y6-06q",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-06q-000-01",
+     "marketId": "ufo:mkt:1y6-06q-000",
+     "name": "2",
+     "longName": "Grécko",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 3.4,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-06q-000-02",
+     "marketId": "ufo:mkt:1y6-06q-000",
+     "name": "1",
+     "longName": "S.Írsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 2.02,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-06q-000-00",
+     "marketId": "ufo:mkt:1y6-06q-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.2,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-06q-00n",
+   "fixtureId": "ufo:mtch:1y6-06q",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-06q-00n-02",
+     "marketId": "ufo:mkt:1y6-06q-00n",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.24,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-06q-00n-01",
+     "marketId": "ufo:mkt:1y6-06q-00n",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.27,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-06q-00n-00",
+     "marketId": "ufo:mkt:1y6-06q-00n",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.57,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-06q-00o",
+   "fixtureId": "ufo:mtch:1y6-06q",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-06q-00o-00",
+     "marketId": "ufo:mkt:1y6-06q-00o",
+     "name": "2",
+     "longName": "Grécko",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 2.4,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-06q-00o-01",
+     "marketId": "ufo:mkt:1y6-06q-00o",
+     "name": "1",
+     "longName": "S.Írsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.46,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-2st-000",
+   "fixtureId": "ufo:mtch:1y6-2st",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2st-000-00",
+     "marketId": "ufo:mkt:1y6-2st-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.35,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2st-000-02",
+     "marketId": "ufo:mkt:1y6-2st-000",
+     "name": "1",
+     "longName": "Estónsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 3.5,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-2st-000-01",
+     "marketId": "ufo:mkt:1y6-2st-000",
+     "name": "2",
+     "longName": "Litva",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.94,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-2st-00q",
+   "fixtureId": "ufo:mtch:1y6-2st",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2st-00q-02",
+     "marketId": "ufo:mkt:1y6-2st-00q",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.62,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2st-00q-01",
+     "marketId": "ufo:mkt:1y6-2st-00q",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.23,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-2st-00q-00",
+     "marketId": "ufo:mkt:1y6-2st-00q",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.25,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-2st-007",
+   "fixtureId": "ufo:mtch:1y6-2st",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-2st-007-00",
+     "marketId": "ufo:mkt:1y6-2st-007",
+     "name": "2",
+     "longName": "Litva",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.43,
+     "result": "VOIDED"
+    },
+    {
+     "id": "ufo:opt:1y6-2st-007-01",
+     "marketId": "ufo:mkt:1y6-2st-007",
+     "name": "1",
+     "longName": "Estónsko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 2.5,
+     "result": "VOIDED"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-05f-000",
+   "fixtureId": "ufo:mtch:1y6-05f",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-05f-000-02",
+     "marketId": "ufo:mkt:1y6-05f-000",
+     "name": "1",
+     "longName": "Maroko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 2.75,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-05f-000-01",
+     "marketId": "ufo:mkt:1y6-05f-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 3.15,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-05f-000-00",
+     "marketId": "ufo:mkt:1y6-05f-000",
+     "name": "2",
+     "longName": "Venezuela",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 2.4,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  },
+  {
+   "id": "ufo:mkt:1y6-05f-00e",
+   "fixtureId": "ufo:mtch:1y6-05f",
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 8000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-05f-00e-02",
+     "marketId": "ufo:mkt:1y6-05f-00e",
+     "name": "02",
+     "longName": "02",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 1.34,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-05f-00e-00",
+     "marketId": "ufo:mkt:1y6-05f-00e",
+     "name": "12",
+     "longName": "12",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.28,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-05f-00e-01",
+     "marketId": "ufo:mkt:1y6-05f-00e",
+     "name": "10",
+     "longName": "10",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.42,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_-_dvojtip"
+  },
+  {
+   "id": "ufo:mkt:1y6-05f-00l",
+   "fixtureId": "ufo:mtch:1y6-05f",
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 9000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-05f-00l-01",
+     "marketId": "ufo:mkt:1y6-05f-00l",
+     "name": "2",
+     "longName": "Venezuela",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 1.71,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-05f-00l-00",
+     "marketId": "ufo:mkt:1y6-05f-00l",
+     "name": "1",
+     "longName": "Maroko",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.94,
+     "result": "WINNING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu_bez_remizy"
+  },
+  {
+   "id": "ufo:mkt:1y6-1ri-000",
+   "fixtureId": "ufo:mtch:1y6-1ri",
+   "name": "Výsledok zápasu",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDescription": "",
+   "variant": "STANDARD",
+   "order": 6000000,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y6-1ri-000-01",
+     "marketId": "ufo:mkt:1y6-1ri-000",
+     "name": "0",
+     "longName": "Remíza",
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "odds": 4.3,
+     "result": "LOSING"
+    },
+    {
+     "id": "ufo:opt:1y6-1ri-000-00",
+     "marketId": "ufo:mkt:1y6-1ri-000",
+     "name": "1",
+     "longName": "Pobr.Slonoviny",
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "odds": 1.63,
+     "result": "WINNING"
+    },
+    {
+     "id": "ufo:opt:1y6-1ri-000-02",
+     "marketId": "ufo:mkt:1y6-1ri-000",
+     "name": "2",
+     "longName": "Senegal",
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "odds": 3.95,
+     "result": "LOSING"
+    }
+   ],
+   "syntheticGroupKey": "vysledok_zapasu"
+  }
+ ]
+}

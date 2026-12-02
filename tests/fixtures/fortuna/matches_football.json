@@ -1,0 +1,476 @@
+{
+ "sport": {
+  "id": "ufo:sprt:00",
+  "name": "Futbal",
+  "seoName": "futbal",
+  "icon": "ufo-sprt-00.png",
+  "type": "soccer",
+  "order": 3,
+  "fixturesCount": 864,
+  "filters": [
+   "tomorrow_3",
+   "all",
+   "3h",
+   "today",
+   "1h",
+   "tomorrow_1",
+   "tomorrow_2",
+   "tomorrow",
+   "live"
+  ],
+  "features": [
+   "MATCHES",
+   "OUTRIGHTS"
+  ]
+ },
+ "categories": [
+  {
+   "id": "ufo:ctgr:00-0t",
+   "sportId": "ufo:sprt:00",
+   "name": "Slovensko",
+   "sportSeoName": "futbal",
+   "seoName": "slovensko-6",
+   "sportOrder": 3,
+   "order": 3,
+   "icon": "645c9ec57e6087328a9b0c17-1.png",
+   "fixturesCount": 8,
+   "filters": [
+    "tomorrow_3",
+    "all",
+    "tomorrow_2",
+    "tomorrow"
+   ],
+   "features": [
+    "MATCHES",
+    "OUTRIGHTS"
+   ]
+  }
+ ],
+ "tournaments": [
+  {
+   "id": "ufo:tour:00-062",
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-0t",
+   "name": "1. Slovensko",
+   "sportSeoName": "futbal",
+   "categorySeoName": "slovensko-6",
+   "seoName": "1-slovensko-2",
+   "icon": "default.png",
+   "sportOrder": 3,
+   "categoryOrder": 3,
+   "order": 5,
+   "fixturesCount": 7,
+   "listUnderSport": true,
+   "filters": [
+    "tomorrow_3",
+    "all",
+    "tomorrow_2"
+   ],
+   "sportradarIds": [
+    "211"
+   ],
+   "features": [
+    "MATCHES",
+    "OUTRIGHTS",
+    "STATISTICS"
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "ufo:mtch:1ya-06f",
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-0t",
+   "tournamentId": "ufo:tour:00-062",
+   "sportradarIds": [
+    "72042360"
+   ],
+   "kind": "PREMATCH",
+   "name": "Komárno - Banská Bystrica",
+   "sportSeoName": "futbal",
+   "categorySeoName": "slovensko-6",
+   "tournamentSeoName": "1-slovensko-2",
+   "seoName": "komarno-banska-bystrica",
+   "sportOrder": 3,
+   "categoryOrder": 3,
+   "tournamentOrder": 5,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:00-04hl",
+     "name": "Banská Bystrica",
+     "type": "AWAY",
+     "icon": "63beee809b603f701cac1503-1.png"
+    },
+    {
+     "id": "ufo:team:00-00xe",
+     "name": "Komárno",
+     "type": "HOME",
+     "icon": "1753353244011-1.png"
+    }
+   ],
+   "startDatetime": 1796481000000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "OPTA",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:00053",
+     "shortId": "90_00_winner_draw",
+     "title": "90:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:00-00",
+    "ufo:mtyp:00-01",
+    "ufo:mtyp:00-03",
+    "ufo:mtyp:00-04",
+    "ufo:mtyp:00-0b",
+    "ufo:mtyp:00-0u",
+    "ufo:mtyp:00-1c",
+    "ufo:mtyp:00-2d",
+    "ufo:mtyp:00-2f",
+    "ufo:mtyp:00-2i",
+    "ufo:mtyp:00-61"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1ya-06e",
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-0t",
+   "tournamentId": "ufo:tour:00-062",
+   "sportradarIds": [
+    "72042362"
+   ],
+   "kind": "PREMATCH",
+   "name": "Michalovce - Slovan Bratislava",
+   "sportSeoName": "futbal",
+   "categorySeoName": "slovensko-6",
+   "tournamentSeoName": "1-slovensko-2",
+   "seoName": "michalovce-slovan-bratislava",
+   "sportOrder": 3,
+   "categoryOrder": 3,
+   "tournamentOrder": 5,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:00-01pi",
+     "name": "Slovan Bratislava",
+     "type": "AWAY",
+     "icon": "63cad1a9f8054040124224e4-1.png"
+    },
+    {
+     "id": "ufo:team:00-074x",
+     "name": "Michalovce",
+     "type": "HOME",
+     "icon": "63beee0db70ef7053567d459-1.png"
+    }
+   ],
+   "startDatetime": 1796481000000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "OPTA",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:00053",
+     "shortId": "90_00_winner_draw",
+     "title": "90:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:00-00",
+    "ufo:mtyp:00-01",
+    "ufo:mtyp:00-03",
+    "ufo:mtyp:00-04",
+    "ufo:mtyp:00-0b",
+    "ufo:mtyp:00-0u",
+    "ufo:mtyp:00-1c",
+    "ufo:mtyp:00-2d",
+    "ufo:mtyp:00-2f",
+    "ufo:mtyp:00-2i",
+    "ufo:mtyp:00-61"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1ya-06g",
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-0t",
+   "tournamentId": "ufo:tour:00-062",
+   "sportradarIds": [
+    "72042364"
+   ],
+   "kind": "PREMATCH",
+   "name": "Ružomberok - Trenčín",
+   "sportSeoName": "futbal",
+   "categorySeoName": "slovensko-6",
+   "tournamentSeoName": "1-slovensko-2",
+   "seoName": "ruzomberok-trencin",
+   "sportOrder": 3,
+   "categoryOrder": 3,
+   "tournamentOrder": 5,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:00-01p3",
+     "name": "Trenčín",
+     "type": "AWAY",
+     "icon": "1753353244341-1.png"
+    },
+    {
+     "id": "ufo:team:00-01p2",
+     "name": "Ružomberok",
+     "type": "HOME",
+     "icon": "63cad1a0f8054040124224d5-1.png"
+    }
+   ],
+   "startDatetime": 1796481000000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:00053",
+     "shortId": "90_00_winner_draw",
+     "title": "90:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:00-00",
+    "ufo:mtyp:00-01",
+    "ufo:mtyp:00-03",
+    "ufo:mtyp:00-04",
+    "ufo:mtyp:00-0b",
+    "ufo:mtyp:00-0u",
+    "ufo:mtyp:00-1c",
+    "ufo:mtyp:00-2d",
+    "ufo:mtyp:00-2f",
+    "ufo:mtyp:00-2i",
+    "ufo:mtyp:00-61"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1ya-06h",
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-0t",
+   "tournamentId": "ufo:tour:00-062",
+   "sportradarIds": [
+    "72042368"
+   ],
+   "kind": "PREMATCH",
+   "name": "Žilina - Trnava",
+   "sportSeoName": "futbal",
+   "categorySeoName": "slovensko-6",
+   "tournamentSeoName": "1-slovensko-2",
+   "seoName": "zilina-trnava",
+   "sportOrder": 3,
+   "categoryOrder": 3,
+   "tournamentOrder": 5,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:00-01po",
+     "name": "Trnava",
+     "type": "AWAY",
+     "icon": "63cad1b4f8054040124224f5-1.png"
+    },
+    {
+     "id": "ufo:team:00-01pc",
+     "name": "Žilina",
+     "type": "HOME",
+     "icon": "63beee15b70ef7053567d4d7-1.png"
+    }
+   ],
+   "startDatetime": 1796490000000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "OPTA",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:00053",
+     "shortId": "90_00_winner_draw",
+     "title": "90:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:00-00",
+    "ufo:mtyp:00-01",
+    "ufo:mtyp:00-03",
+    "ufo:mtyp:00-04",
+    "ufo:mtyp:00-0b",
+    "ufo:mtyp:00-0u",
+    "ufo:mtyp:00-1c",
+    "ufo:mtyp:00-2d",
+    "ufo:mtyp:00-2f",
+    "ufo:mtyp:00-2i",
+    "ufo:mtyp:00-61"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1yb-06t",
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-0t",
+   "tournamentId": "ufo:tour:00-062",
+   "sportradarIds": [
+    "72042370"
+   ],
+   "kind": "PREMATCH",
+   "name": "Dun.Streda - Skalica",
+   "sportSeoName": "futbal",
+   "categorySeoName": "slovensko-6",
+   "tournamentSeoName": "1-slovensko-2",
+   "seoName": "dun-streda-skalica",
+   "sportOrder": 3,
+   "categoryOrder": 3,
+   "tournamentOrder": 5,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:00-0086",
+     "name": "Skalica",
+     "type": "AWAY",
+     "icon": "1753353244290-1.png"
+    },
+    {
+     "id": "ufo:team:00-01nu",
+     "name": "Dun.Streda",
+     "type": "HOME",
+     "icon": "63cad15cf80540401242246b-1.png"
+    }
+   ],
+   "startDatetime": 1796567400000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:00053",
+     "shortId": "90_00_winner_draw",
+     "title": "90:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:00-00",
+    "ufo:mtyp:00-01",
+    "ufo:mtyp:00-03",
+    "ufo:mtyp:00-04",
+    "ufo:mtyp:00-0b",
+    "ufo:mtyp:00-0u",
+    "ufo:mtyp:00-1c",
+    "ufo:mtyp:00-2d",
+    "ufo:mtyp:00-2f",
+    "ufo:mtyp:00-2i",
+    "ufo:mtyp:00-61"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1yb-06l",
+   "sportId": "ufo:sprt:00",
+   "categoryId": "ufo:ctgr:00-0t",
+   "tournamentId": "ufo:tour:00-062",
+   "sportradarIds": [
+    "72042366"
+   ],
+   "kind": "PREMATCH",
+   "name": "FC Košice - Podbrezová",
+   "sportSeoName": "futbal",
+   "categorySeoName": "slovensko-6",
+   "tournamentSeoName": "1-slovensko-2",
+   "seoName": "fc-kosice-podbrezova",
+   "sportOrder": 3,
+   "categoryOrder": 3,
+   "tournamentOrder": 5,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:00-074z",
+     "name": "Podbrezová",
+     "type": "AWAY",
+     "icon": "1753353244144-1.png"
+    },
+    {
+     "id": "ufo:team:00-00ob",
+     "name": "FC Košice",
+     "type": "HOME",
+     "icon": "1753353243852-1.png"
+    }
+   ],
+   "startDatetime": 1796576400000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:00053",
+     "shortId": "90_00_winner_draw",
+     "title": "90:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:00-00",
+    "ufo:mtyp:00-01",
+    "ufo:mtyp:00-03",
+    "ufo:mtyp:00-04",
+    "ufo:mtyp:00-0b",
+    "ufo:mtyp:00-0u",
+    "ufo:mtyp:00-1c",
+    "ufo:mtyp:00-2d",
+    "ufo:mtyp:00-2f",
+    "ufo:mtyp:00-2i",
+    "ufo:mtyp:00-61"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  }
+ ],
+ "pagingInfo": {
+  "pageNumber": 0,
+  "pageSize": 6,
+  "pageCount": 135,
+  "totalCount": 810,
+  "hasPrevious": false,
+  "hasNext": true
+ }
+}
