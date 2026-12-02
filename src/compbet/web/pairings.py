@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from compbet.db.models import PINNACLE, Bookmaker, BookmakerEvent, Event, Team
-from compbet.matching.matcher import candidates
+from compbet.matching.matcher import candidates_bulk
 
 TOP_CANDIDATES = 3
 UNMATCHED_DAYS = 7
@@ -44,9 +44,9 @@ def _team_names(session: Session, events: list[Event]) -> dict[int, str]:
     return dict(session.execute(select(Team.id, Team.name).where(Team.id.in_(ids))).all())
 
 
-def _rows(session: Session, status: str, now: datetime, limit: int, order,
+def _rows(session: Session, status: str, now: datetime, limit: int | None, order,
           until: datetime | None = None) -> list[tuple]:
-    return session.execute(
+    stmt = (
         select(BookmakerEvent, Bookmaker.name)
         .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
         .where(BookmakerEvent.match_status == status,
@@ -55,8 +55,10 @@ def _rows(session: Session, status: str, now: datetime, limit: int, order,
             *([BookmakerEvent.start_time <= until] if until is not None else []),
         )
         .order_by(*order)
-        .limit(limit)
-    ).all()
+    )
+    if limit is not None:
+        stmt = stmt.limit(limit)
+    return session.execute(stmt).all()
 
 
 def _row(be: BookmakerEvent, bookmaker: str, cands: list[PairingCandidate]) -> PairingRow:
@@ -67,7 +69,7 @@ def _row(be: BookmakerEvent, bookmaker: str, cands: list[PairingCandidate]) -> P
 
 
 def _with_candidates(session: Session, rows: list[tuple]) -> list[PairingRow]:
-    found = {be.id: candidates(session, be.id, limit=TOP_CANDIDATES) for be, _ in rows}
+    found = candidates_bulk(session, [be for be, _ in rows], limit=TOP_CANDIDATES)
     names = _team_names(session, [e for c in found.values() for e, _s, _w in c])
     return [
         _row(be, bm, [
@@ -88,8 +90,9 @@ def pending_pairings(session: Session, now: datetime, limit: int = 300) -> list[
 
 
 def unmatched_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:
+    # every unmatched row in the window is scored, the limit applies to the filtered result
     rows = _rows(
-        session, "unmatched", now, limit, (BookmakerEvent.start_time, BookmakerEvent.id),
+        session, "unmatched", now, None, (BookmakerEvent.start_time, BookmakerEvent.id),
         until=now + timedelta(days=UNMATCHED_DAYS),
     )
     out = [
@@ -97,7 +100,7 @@ def unmatched_pairings(session: Session, now: datetime, limit: int = 300) -> lis
         if r.candidates and max(c.score for c in r.candidates) >= UNMATCHED_MIN_SCORE
     ]
     out.sort(key=lambda r: max(c.score for c in r.candidates), reverse=True)
-    return out
+    return out[:limit]
 
 
 def auto_pairings(session: Session, now: datetime, limit: int = 300) -> list[PairingRow]:

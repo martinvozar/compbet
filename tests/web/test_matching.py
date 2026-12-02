@@ -307,3 +307,17 @@ def test_pending_view_skips_unmatched_work(client, monkeypatch):
     monkeypatch.setattr(pairings, "unmatched_pairings", boom)
     assert client.get("/matching").status_code == 200
     assert client.get("/matching?view=auto").status_code == 200
+
+
+def test_unmatched_limit_applies_after_score_filter(session_factory):
+    # an early low-score row must not push a later good row out of the limit
+    from compbet.web.pairings import unmatched_pairings
+    with session_factory() as s:
+        seed_pending(s, home="Slovan Bratislava", away="Ghi Jkl", ext="n0", status="unmatched",
+                     start=START)
+        put(s, NIKE_SK, [ev("n1", ODDS, "Slovan BA", "Spartak T.", Sport.FOOTBALL,
+                            START + timedelta(minutes=5))], NOW)
+        be(s, "n1").match_status = "unmatched"
+        s.commit()
+        rows = unmatched_pairings(s, NOW, limit=1)
+    assert [r.home for r in rows] == ["Slovan BA"]
