@@ -40,15 +40,17 @@ def stale_collectors(
 
 
 class HealthTracker:
-    def __init__(self, names: dict[str, str], stale_minutes: int) -> None:
+    def __init__(self, names: dict[str, str]) -> None:
         self._names = names
-        self._minutes = stale_minutes
         self._stale: set[str] = set()
 
-    def transitions(self, stale: list[str]) -> list[str]:
+    def forget(self, code: str) -> None:
+        self._stale.discard(code)
+
+    def transitions(self, stale: list[str], stale_minutes: int) -> list[str]:
         now_stale = set(stale)
         messages = [
-            f"⚠️ {self._names.get(c, c)}: žiadne dáta {self._minutes} min"
+            f"⚠️ {self._names.get(c, c)}: žiadne dáta {stale_minutes} min"
             for c in sorted(now_stale - self._stale)
         ]
         messages += [

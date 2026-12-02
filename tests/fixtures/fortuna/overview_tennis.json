@@ -1,0 +1,1218 @@
+{
+ "ufo:mtch:1y7-1wi": [
+  {
+   "id": "ufo:mkt:1y7-1wi-000",
+   "fixtureId": "ufo:mtch:1y7-1wi",
+   "marketTypeId": "ufo:mtyp:0x-01",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu",
+   "marketTypeName": "Víťaz zápasu",
+   "marketTypeDesc": null,
+   "order": 10009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-1wi-000-00",
+     "marketId": "ufo:mkt:1y7-1wi-000",
+     "name": "1",
+     "longName": "Dellien Velasco M.A.",
+     "odds": 3.1,
+     "previousOdds": 3.15,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-03"
+    },
+    {
+     "id": "ufo:opt:1y7-1wi-000-01",
+     "marketId": "ufo:mkt:1y7-1wi-000",
+     "name": "2",
+     "longName": "Kozlov S.",
+     "odds": 1.3,
+     "previousOdds": 1.29,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-04"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-1wi-00b",
+   "fixtureId": "ufo:mtch:1y7-1wi",
+   "marketTypeId": "ufo:mtyp:0x-3t",
+   "chips": [
+    "ufo:tag:0000y"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeName": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeDesc": "Stávka na víťaza zápasu (vrátenie vkladu pri prehre 1:2 na sety). Príklad: Stavíš na \"1\", to znamená, že Dellien Velasco M.A. vyhrá zápas. Pokiaľ Dellien Velasco M.A. vyhrá 2:0 alebo 2:1, stávka je výherná. Pokiaľ Dellien Velasco M.A. prehrá 1:2, stávka sa vracia. Pokiaľ Dellien Velasco M.A. prehrá 0:2, stávka je prehraná.",
+   "order": 20009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "winning_or_close_to_winning_(void_player_if_he_loses_1:2)",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-1wi-00b-01",
+     "marketId": "ufo:mkt:1y7-1wi-00b",
+     "name": "2",
+     "longName": "Kozlov S.",
+     "odds": 1.19,
+     "previousOdds": 1.17,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dq"
+    },
+    {
+     "id": "ufo:opt:1y7-1wi-00b-00",
+     "marketId": "ufo:mkt:1y7-1wi-00b",
+     "name": "1",
+     "longName": "Dellien Velasco M.A.",
+     "odds": 2.35,
+     "previousOdds": 2.35,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dp"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-1wi-00a",
+   "fixtureId": "ufo:mtch:1y7-1wi",
+   "marketTypeId": "ufo:mtyp:0x-0e",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz 1.setu",
+   "marketTypeName": "Víťaz 1. setu",
+   "marketTypeDesc": null,
+   "order": 30019999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "1st_set",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-1wi-00a-01",
+     "marketId": "ufo:mkt:1y7-1wi-00a",
+     "name": "1",
+     "longName": "Dellien Velasco M.A.",
+     "odds": 2.65,
+     "previousOdds": 2.7,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-16"
+    },
+    {
+     "id": "ufo:opt:1y7-1wi-00a-00",
+     "marketId": "ufo:mkt:1y7-1wi-00a",
+     "name": "2",
+     "longName": "Kozlov S.",
+     "odds": 1.39,
+     "previousOdds": 1.38,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-17"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  }
+ ],
+ "ufo:mtch:1y7-2a5": [
+  {
+   "id": "ufo:mkt:1y7-2a5-003",
+   "fixtureId": "ufo:mtch:1y7-2a5",
+   "marketTypeId": "ufo:mtyp:0x-01",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu",
+   "marketTypeName": "Víťaz zápasu",
+   "marketTypeDesc": null,
+   "order": 10009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-2a5-003-00",
+     "marketId": "ufo:mkt:1y7-2a5-003",
+     "name": "1",
+     "longName": "Magadan A.",
+     "odds": 5.6,
+     "previousOdds": 5.2,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-03"
+    },
+    {
+     "id": "ufo:opt:1y7-2a5-003-01",
+     "marketId": "ufo:mkt:1y7-2a5-003",
+     "name": "2",
+     "longName": "Meligeni Alves F.",
+     "odds": 1.1,
+     "previousOdds": 1.11,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-04"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-2a5-00b",
+   "fixtureId": "ufo:mtch:1y7-2a5",
+   "marketTypeId": "ufo:mtyp:0x-3t",
+   "chips": [
+    "ufo:tag:0000y"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeName": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeDesc": "Stávka na víťaza zápasu (vrátenie vkladu pri prehre 1:2 na sety). Príklad: Stavíš na \"1\", to znamená, že Magadan A. vyhrá zápas. Pokiaľ Magadan A. vyhrá 2:0 alebo 2:1, stávka je výherná. Pokiaľ Magadan A. prehrá 1:2, stávka sa vracia. Pokiaľ Magadan A. prehrá 0:2, stávka je prehraná.",
+   "order": 20009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "winning_or_close_to_winning_(void_player_if_he_loses_1:2)",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-2a5-00b-00",
+     "marketId": "ufo:mkt:1y7-2a5-00b",
+     "name": "2",
+     "longName": "Meligeni Alves F.",
+     "odds": 1.06,
+     "previousOdds": 1.05,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dq"
+    },
+    {
+     "id": "ufo:opt:1y7-2a5-00b-01",
+     "marketId": "ufo:mkt:1y7-2a5-00b",
+     "name": "1",
+     "longName": "Magadan A.",
+     "odds": 3.65,
+     "previousOdds": 3.65,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dp"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-2a5-004",
+   "fixtureId": "ufo:mtch:1y7-2a5",
+   "marketTypeId": "ufo:mtyp:0x-0e",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz 1.setu",
+   "marketTypeName": "Víťaz 1. setu",
+   "marketTypeDesc": null,
+   "order": 30019999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "1st_set",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-2a5-004-00",
+     "marketId": "ufo:mkt:1y7-2a5-004",
+     "name": "2",
+     "longName": "Meligeni Alves F.",
+     "odds": 1.19,
+     "previousOdds": 1.2,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-17"
+    },
+    {
+     "id": "ufo:opt:1y7-2a5-004-01",
+     "marketId": "ufo:mkt:1y7-2a5-004",
+     "name": "1",
+     "longName": "Magadan A.",
+     "odds": 3.85,
+     "previousOdds": 3.8,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-16"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  }
+ ],
+ "ufo:mtch:1y7-20q": [
+  {
+   "id": "ufo:mkt:1y7-20q-004",
+   "fixtureId": "ufo:mtch:1y7-20q",
+   "marketTypeId": "ufo:mtyp:0x-01",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu",
+   "marketTypeName": "Víťaz zápasu",
+   "marketTypeDesc": null,
+   "order": 10009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-20q-004-00",
+     "marketId": "ufo:mkt:1y7-20q-004",
+     "name": "1",
+     "longName": "Heredia S.",
+     "odds": 1.68,
+     "previousOdds": 1.65,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-03"
+    },
+    {
+     "id": "ufo:opt:1y7-20q-004-01",
+     "marketId": "ufo:mkt:1y7-20q-004",
+     "name": "2",
+     "longName": "Haita S.H.",
+     "odds": 2.02,
+     "previousOdds": 2.06,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-04"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-20q-00b",
+   "fixtureId": "ufo:mtch:1y7-20q",
+   "marketTypeId": "ufo:mtyp:0x-3t",
+   "chips": [
+    "ufo:tag:0000y"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeName": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeDesc": "Stávka na víťaza zápasu (vrátenie vkladu pri prehre 1:2 na sety). Príklad: Stavíš na \"1\", to znamená, že Heredia S. vyhrá zápas. Pokiaľ Heredia S. vyhrá 2:0 alebo 2:1, stávka je výherná. Pokiaľ Heredia S. prehrá 1:2, stávka sa vracia. Pokiaľ Heredia S. prehrá 0:2, stávka je prehraná.",
+   "order": 20009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "winning_or_close_to_winning_(void_player_if_he_loses_1:2)",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-20q-00b-00",
+     "marketId": "ufo:mkt:1y7-20q-00b",
+     "name": "2",
+     "longName": "Haita S.H.",
+     "odds": 1.65,
+     "previousOdds": 1.6,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dq"
+    },
+    {
+     "id": "ufo:opt:1y7-20q-00b-01",
+     "marketId": "ufo:mkt:1y7-20q-00b",
+     "name": "1",
+     "longName": "Heredia S.",
+     "odds": 1.44,
+     "previousOdds": 1.44,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dp"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-20q-005",
+   "fixtureId": "ufo:mtch:1y7-20q",
+   "marketTypeId": "ufo:mtyp:0x-0e",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz 1.setu",
+   "marketTypeName": "Víťaz 1. setu",
+   "marketTypeDesc": null,
+   "order": 30019999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "1st_set",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-20q-005-01",
+     "marketId": "ufo:mkt:1y7-20q-005",
+     "name": "1",
+     "longName": "Heredia S.",
+     "odds": 1.7,
+     "previousOdds": 1.68,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-16"
+    },
+    {
+     "id": "ufo:opt:1y7-20q-005-00",
+     "marketId": "ufo:mkt:1y7-20q-005",
+     "name": "2",
+     "longName": "Haita S.H.",
+     "odds": 1.95,
+     "previousOdds": 1.98,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-17"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  }
+ ],
+ "ufo:mtch:1y7-20p": [
+  {
+   "id": "ufo:mkt:1y7-20p-002",
+   "fixtureId": "ufo:mtch:1y7-20p",
+   "marketTypeId": "ufo:mtyp:0x-01",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu",
+   "marketTypeName": "Víťaz zápasu",
+   "marketTypeDesc": null,
+   "order": 10009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-20p-002-01",
+     "marketId": "ufo:mkt:1y7-20p-002",
+     "name": "2",
+     "longName": "Monzon I.",
+     "odds": 7.6,
+     "previousOdds": 7.4,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-04"
+    },
+    {
+     "id": "ufo:opt:1y7-20p-002-00",
+     "marketId": "ufo:mkt:1y7-20p-002",
+     "name": "1",
+     "longName": "Jarry N.",
+     "odds": 1.04,
+     "previousOdds": 1.05,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-03"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-20p-00b",
+   "fixtureId": "ufo:mtch:1y7-20p",
+   "marketTypeId": "ufo:mtyp:0x-3t",
+   "chips": [
+    "ufo:tag:0000y"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeName": "Víťaz zápasu (stávka sa vracia pri prehre 1:2)",
+   "marketTypeDesc": "Stávka na víťaza zápasu (vrátenie vkladu pri prehre 1:2 na sety). Príklad: Stavíš na \"1\", to znamená, že Jarry N. vyhrá zápas. Pokiaľ Jarry N. vyhrá 2:0 alebo 2:1, stávka je výherná. Pokiaľ Jarry N. prehrá 1:2, stávka sa vracia. Pokiaľ Jarry N. prehrá 0:2, stávka je prehraná.",
+   "order": 20009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "winning_or_close_to_winning_(void_player_if_he_loses_1:2)",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-20p-00b-00",
+     "marketId": "ufo:mkt:1y7-20p-00b",
+     "name": "2",
+     "longName": "Monzon I.",
+     "odds": 4.6,
+     "previousOdds": 3.9,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dq"
+    },
+    {
+     "id": "ufo:opt:1y7-20p-00b-01",
+     "marketId": "ufo:mkt:1y7-20p-00b",
+     "name": "1",
+     "longName": "Jarry N.",
+     "odds": 1.02,
+     "previousOdds": 1.02,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-dp"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y7-20p-003",
+   "fixtureId": "ufo:mtch:1y7-20p",
+   "marketTypeId": "ufo:mtyp:0x-0e",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz 1.setu",
+   "marketTypeName": "Víťaz 1. setu",
+   "marketTypeDesc": null,
+   "order": 30019999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "1st_set",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y7-20p-003-00",
+     "marketId": "ufo:mkt:1y7-20p-003",
+     "name": "1",
+     "longName": "Jarry N.",
+     "odds": 1.11,
+     "previousOdds": 1.12,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-16"
+    },
+    {
+     "id": "ufo:opt:1y7-20p-003-01",
+     "marketId": "ufo:mkt:1y7-20p-003",
+     "name": "2",
+     "longName": "Monzon I.",
+     "odds": 5.0,
+     "previousOdds": 4.9,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-17"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  }
+ ],
+ "ufo:mtch:1y8-0l2": [
+  {
+   "id": "ufo:mkt:1y8-0l2-009",
+   "fixtureId": "ufo:mtch:1y8-0l2",
+   "marketTypeId": "ufo:mtyp:0x-01",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu",
+   "marketTypeName": "Víťaz zápasu",
+   "marketTypeDesc": null,
+   "order": 10009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y8-0l2-009-00",
+     "marketId": "ufo:mkt:1y8-0l2-009",
+     "name": "2",
+     "longName": "Rodriguez Rodriguez J.A.",
+     "odds": 2.8,
+     "previousOdds": 2.7,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-04"
+    },
+    {
+     "id": "ufo:opt:1y8-0l2-009-01",
+     "marketId": "ufo:mkt:1y8-0l2-009",
+     "name": "1",
+     "longName": "Aboian V.",
+     "odds": 1.37,
+     "previousOdds": 1.4,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-03"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y8-0l2-00a",
+   "fixtureId": "ufo:mtch:1y8-0l2",
+   "marketTypeId": "ufo:mtyp:0x-0e",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz 1.setu",
+   "marketTypeName": "Víťaz 1. setu",
+   "marketTypeDesc": null,
+   "order": 30019999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "1st_set",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y8-0l2-00a-01",
+     "marketId": "ufo:mkt:1y8-0l2-00a",
+     "name": "1",
+     "longName": "Aboian V.",
+     "odds": 1.45,
+     "previousOdds": 1.47,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-16"
+    },
+    {
+     "id": "ufo:opt:1y8-0l2-00a-00",
+     "marketId": "ufo:mkt:1y8-0l2-00a",
+     "name": "2",
+     "longName": "Rodriguez Rodriguez J.A.",
+     "odds": 2.43,
+     "previousOdds": 2.37,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-17"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y8-0l2-008",
+   "fixtureId": "ufo:mtch:1y8-0l2",
+   "marketTypeId": "ufo:mtyp:0x-03",
+   "chips": [
+    "ufo:tag:0000u",
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Handicap setov v zápase -1.5",
+   "marketTypeName": "Handicap setov v zápase",
+   "marketTypeDesc": null,
+   "order": 10050014993,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "handicap_sets",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y8-0l2-008-01",
+     "marketId": "ufo:mkt:1y8-0l2-008",
+     "name": "1 (-1.5)",
+     "longName": "Aboian V. (-1.5)",
+     "odds": 1.95,
+     "previousOdds": 1.99,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-07"
+    },
+    {
+     "id": "ufo:opt:1y8-0l2-008-00",
+     "marketId": "ufo:mkt:1y8-0l2-008",
+     "name": "2 (+1.5)",
+     "longName": "Rodriguez Rodriguez J.A. (+1.5)",
+     "odds": 1.73,
+     "previousOdds": 1.7,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:0x-08"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  }
+ ],
+ "ufo:mtch:1y8-0l5": [
+  {
+   "id": "ufo:mkt:1y8-0l5-004",
+   "fixtureId": "ufo:mtch:1y8-0l5",
+   "marketTypeId": "ufo:mtyp:0x-01",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz zápasu",
+   "marketTypeName": "Víťaz zápasu",
+   "marketTypeDesc": null,
+   "order": 10009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y8-0l5-004-01",
+     "marketId": "ufo:mkt:1y8-0l5-004",
+     "name": "1",
+     "longName": "Hernandez Ramirez S.L.",
+     "odds": 3.95,
+     "previousOdds": 4.0,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-03"
+    },
+    {
+     "id": "ufo:opt:1y8-0l5-004-00",
+     "marketId": "ufo:mkt:1y8-0l5-004",
+     "name": "2",
+     "longName": "Agamenone F.",
+     "odds": 1.2,
+     "previousOdds": 1.19,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-04"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y8-0l5-006",
+   "fixtureId": "ufo:mtch:1y8-0l5",
+   "marketTypeId": "ufo:mtyp:0x-0e",
+   "chips": [
+    "ufo:tag:0000t"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Víťaz 1.setu",
+   "marketTypeName": "Víťaz 1. setu",
+   "marketTypeDesc": null,
+   "order": 30019999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "1st_set",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y8-0l5-006-00",
+     "marketId": "ufo:mkt:1y8-0l5-006",
+     "name": "2",
+     "longName": "Agamenone F.",
+     "odds": 1.29,
+     "previousOdds": 1.28,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-17"
+    },
+    {
+     "id": "ufo:opt:1y8-0l5-006-01",
+     "marketId": "ufo:mkt:1y8-0l5-006",
+     "name": "1",
+     "longName": "Hernandez Ramirez S.L.",
+     "odds": 3.1,
+     "previousOdds": 3.15,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-16"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1y8-0l5-00i",
+   "fixtureId": "ufo:mtch:1y8-0l5",
+   "marketTypeId": "ufo:mtyp:0x-04",
+   "chips": [
+    "ufo:tag:0000z"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Počet gemov v zápase 20.5",
+   "marketTypeName": "Počet gemov v zápase",
+   "marketTypeDesc": "V prípade skreču sa stávky vyhodnocujú podľa posledného dohraného gemu, nedokončené príležitosti (vrátane už začatej časti hry) sa vracajú.",
+   "order": 60015081,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "total_games",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1y8-0l5-00i-01",
+     "marketId": "ufo:mkt:1y8-0l5-00i",
+     "name": "Viac ako 20.5",
+     "longName": "Viac ako 20.5",
+     "odds": 1.9,
+     "previousOdds": 1.9,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-09"
+    },
+    {
+     "id": "ufo:opt:1y8-0l5-00i-00",
+     "marketId": "ufo:mkt:1y8-0l5-00i",
+     "name": "Menej ako 20.5",
+     "longName": "Menej ako 20.5",
+     "odds": 1.75,
+     "previousOdds": 1.75,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:0x-0a"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  }
+ ]
+}

@@ -7,12 +7,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from compbet import fmt
-from compbet.config import Settings
+from compbet.config import Settings, SettingsProvider, collector_enabled, load_settings
+from compbet.db.models import Bookmaker
 from compbet.db.session import make_engine, make_session_factory
 from compbet.matching.matcher import confirm_match, reject_match
 from compbet.web import chart, names, pairings, queries, stats
@@ -36,7 +38,7 @@ def safe_next(target: str | None, default: str = "/matching") -> str:
 
 def create_app(
     session_factory: sessionmaker[Session],
-    settings: Settings,
+    settings: Settings | SettingsProvider,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -45,7 +47,8 @@ def create_app(
     templates.env.filters["pct"] = fmt.pct
     templates.env.filters["local_time"] = fmt.local_time
     app.state.session_factory = session_factory
-    app.state.settings = settings
+    provider = settings if isinstance(settings, SettingsProvider) else SettingsProvider(settings)
+    app.state.settings_provider = provider
     app.state.clock = clock
     app.state.templates = templates
 
@@ -79,8 +82,14 @@ def create_app(
     @app.get("/status")
     def status(request: Request):
         now = clock()
+        settings = provider.current()
         with session_factory() as s:
-            collectors = queries.collector_status(s, now, settings.stale_minutes)
+            disabled = frozenset(
+                code
+                for code in s.scalars(select(Bookmaker.code)).all()
+                if not collector_enabled(settings, code)
+            )
+            collectors = queries.collector_status(s, now, settings.stale_minutes, disabled)
         return templates.TemplateResponse(
             request,
             "status.html",
@@ -94,16 +103,22 @@ def create_app(
         league: str | None = None,
         muted: str | None = None,
         edge: str | None = None,
+        bookmaker: str | None = None,
         view: str | None = None,
         page: int = 1,
     ):
         now = clock()
+        settings = provider.current()
         show_muted = muted == "1"
         min_edge = edge if edge in EDGE_FILTERS else ""
         threshold = int(min_edge) / 100 if min_edge else None
         archive = view == "archive"
         page = max(page, 1)
-        filters = {"sport": sport or None, "league": league or None}
+        with session_factory() as s:
+            bookmakers = queries.bookmaker_options(s)
+        bookmaker = bookmaker if bookmaker in dict(bookmakers) else ""
+        filters = {"sport": sport or None, "league": league or None,
+                   "bookmaker": bookmaker or None}
         live = history = []
         pages = 1
         with session_factory() as s:
@@ -149,6 +164,8 @@ def create_app(
                 "show_muted": show_muted,
                 "edge_filters": EDGE_FILTERS,
                 "edge": min_edge,
+                "bookmakers": bookmakers,
+                "bookmaker": bookmaker,
                 "refresh": 60,
             },
         )
@@ -156,6 +173,7 @@ def create_app(
     @app.get("/a/{alert_id}")
     def alert_detail(request: Request, alert_id: int):
         now = clock()
+        settings = provider.current()
         with session_factory() as s:
             detail = queries.alert_detail(s, alert_id, now, settings)
         if detail is None:
@@ -173,6 +191,7 @@ def create_app(
     @app.get("/e/{be_id}/markets")
     def markets(request: Request, be_id: int):
         now = clock()
+        settings = provider.current()
         with session_factory() as s:
             page = queries.markets_page(s, be_id, now, settings)
         if page is None:
@@ -216,18 +235,23 @@ def create_app(
         )
 
     @app.get("/stats")
-    def stats_page(request: Request, days: int = 30, sport: str = "", muted: str = ""):
+    def stats_page(request: Request, days: int = 30, sport: str = "", muted: str = "",
+                   bookmaker: str = ""):
         if days not in {p[0] for p in PERIODS}:
             raise HTTPException(400, "Neplatné obdobie.")
         sport = sport if sport in dict(SPORTS) else ""
         show_muted = muted == "1"
         with session_factory() as s:
-            page = stats.evaluation(s, clock(), days, sport or None, show_muted)
+            bookmakers = queries.bookmaker_options(s)
+            bookmaker = bookmaker if bookmaker in dict(bookmakers) else ""
+            page = stats.evaluation(s, clock(), days, sport or None, show_muted,
+                                    bookmaker or None)
         return templates.TemplateResponse(
             request,
             "stats.html",
             {"active": "stats", "page": page, "days": days, "periods": PERIODS,
-             "sports": SPORTS, "sport": sport, "show_muted": show_muted},
+             "sports": SPORTS, "sport": sport, "show_muted": show_muted,
+             "bookmakers": bookmakers, "bookmaker": bookmaker},
         )
 
     @app.post("/be/{be_id}/confirm")
@@ -268,6 +292,6 @@ def create_app(
 
 
 def create_app_from_env() -> FastAPI:
-    settings = Settings()
-    engine = make_engine(settings.database_url)
-    return create_app(make_session_factory(engine), settings)
+    provider = SettingsProvider(load_settings())
+    engine = make_engine(provider.current().database_url)
+    return create_app(make_session_factory(engine), provider)

@@ -1,0 +1,474 @@
+{
+ "sport": {
+  "id": "ufo:sprt:0w",
+  "name": "Hokej",
+  "seoName": "hokej",
+  "icon": "ufo-sprt-0w.png",
+  "type": "ice-hockey",
+  "order": 4,
+  "fixturesCount": 204,
+  "filters": [
+   "tomorrow_3",
+   "today",
+   "tomorrow",
+   "tomorrow_2",
+   "1h",
+   "tomorrow_1",
+   "all",
+   "3h",
+   "live"
+  ],
+  "features": [
+   "MATCHES",
+   "OUTRIGHTS"
+  ]
+ },
+ "categories": [
+  {
+   "id": "ufo:ctgr:0w-0k",
+   "sportId": "ufo:sprt:0w",
+   "name": "Slovensko",
+   "sportSeoName": "hokej",
+   "seoName": "slovakia-2",
+   "sportOrder": 4,
+   "order": 2,
+   "icon": "645c9ec57e6087328a9b0c17-1.png",
+   "fixturesCount": 14,
+   "filters": [
+    "tomorrow_3",
+    "today",
+    "tomorrow_1",
+    "all"
+   ],
+   "features": [
+    "OUTRIGHTS",
+    "MATCHES"
+   ]
+  }
+ ],
+ "tournaments": [
+  {
+   "id": "ufo:tour:0w-00k",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "name": "1. Slovensko",
+   "sportSeoName": "hokej",
+   "categorySeoName": "slovakia-2",
+   "seoName": "1-slovensko",
+   "icon": "default.png",
+   "sportOrder": 4,
+   "categoryOrder": 2,
+   "order": 1,
+   "fixturesCount": 7,
+   "listUnderSport": true,
+   "filters": [
+    "tomorrow_3",
+    "tomorrow_1",
+    "all"
+   ],
+   "features": [
+    "OUTRIGHTS",
+    "MATCHES"
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "ufo:mtch:1y9-038",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "tournamentId": "ufo:tour:0w-00k",
+   "sportradarIds": [
+    "72709976"
+   ],
+   "kind": "PREMATCH",
+   "name": "Banská Bystrica - Spišská Nová Ves",
+   "sportSeoName": "hokej",
+   "categorySeoName": "slovakia-2",
+   "tournamentSeoName": "1-slovensko",
+   "seoName": "banska-bystrica-spisska-nova-ves",
+   "sportOrder": 4,
+   "categoryOrder": 2,
+   "tournamentOrder": 1,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:0w-00f2",
+     "name": "Spišská Nová Ves",
+     "type": "AWAY",
+     "icon": "63e0ba44778b5d3e3fe272cf-1.png"
+    },
+    {
+     "id": "ufo:team:0w-004a",
+     "name": "Banská Bystrica",
+     "type": "HOME",
+     "icon": "63e0b8d4778b5d3e3fe27285-1.png"
+    }
+   ],
+   "startDatetime": 1796401800000,
+   "sportcastId": 604594,
+   "totalMarketCount": 1,
+   "features": [
+    "BETBUILDER",
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:0005w",
+     "shortId": "59_00_pl_void",
+     "title": "59:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 59:00 a výsledok sa počas 60. minúty zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0w-00",
+    "ufo:mtyp:0w-01",
+    "ufo:mtyp:0w-02",
+    "ufo:mtyp:0w-04",
+    "ufo:mtyp:0w-05",
+    "ufo:mtyp:0w-0b",
+    "ufo:mtyp:0w-0d",
+    "ufo:mtyp:0w-0f",
+    "ufo:mtyp:0w-0j",
+    "ufo:mtyp:0w-0l",
+    "ufo:mtyp:0w-0t",
+    "ufo:mtyp:0w-57"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y9-036",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "tournamentId": "ufo:tour:0w-00k",
+   "sportradarIds": [
+    "72709980"
+   ],
+   "kind": "PREMATCH",
+   "name": "Michalovce - Zvolen",
+   "sportSeoName": "hokej",
+   "categorySeoName": "slovakia-2",
+   "tournamentSeoName": "1-slovensko",
+   "seoName": "michalovce-zvolen",
+   "sportOrder": 4,
+   "categoryOrder": 2,
+   "tournamentOrder": 1,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:0w-00ez",
+     "name": "Zvolen",
+     "type": "AWAY",
+     "icon": "63e0ba8e778b5d3e3fe272de-1.png"
+    },
+    {
+     "id": "ufo:team:0w-001r",
+     "name": "Michalovce",
+     "type": "HOME",
+     "icon": "63e0b916778b5d3e3fe27293-1.png"
+    }
+   ],
+   "startDatetime": 1796401800000,
+   "sportcastId": 604595,
+   "totalMarketCount": 1,
+   "features": [
+    "BETBUILDER",
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:0005w",
+     "shortId": "59_00_pl_void",
+     "title": "59:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 59:00 a výsledok sa počas 60. minúty zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0w-00",
+    "ufo:mtyp:0w-01",
+    "ufo:mtyp:0w-02",
+    "ufo:mtyp:0w-04",
+    "ufo:mtyp:0w-05",
+    "ufo:mtyp:0w-0b",
+    "ufo:mtyp:0w-0d",
+    "ufo:mtyp:0w-0f",
+    "ufo:mtyp:0w-0j",
+    "ufo:mtyp:0w-0l",
+    "ufo:mtyp:0w-0t",
+    "ufo:mtyp:0w-57"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y9-037",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "tournamentId": "ufo:tour:0w-00k",
+   "sportradarIds": [
+    "72709972"
+   ],
+   "kind": "PREMATCH",
+   "name": "Poprad - Nitra",
+   "sportSeoName": "hokej",
+   "categorySeoName": "slovakia-2",
+   "tournamentSeoName": "1-slovensko",
+   "seoName": "poprad-nitra",
+   "sportOrder": 4,
+   "categoryOrder": 2,
+   "tournamentOrder": 1,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:0w-00k7",
+     "name": "Nitra",
+     "type": "AWAY",
+     "icon": "63e0b9e8778b5d3e3fe272be-1.png"
+    },
+    {
+     "id": "ufo:team:0w-00f8",
+     "name": "Poprad",
+     "type": "HOME",
+     "icon": "63e0ba05778b5d3e3fe272c3-1.png"
+    }
+   ],
+   "startDatetime": 1796401800000,
+   "sportcastId": 604596,
+   "totalMarketCount": 1,
+   "features": [
+    "BETBUILDER",
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:0005w",
+     "shortId": "59_00_pl_void",
+     "title": "59:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 59:00 a výsledok sa počas 60. minúty zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0w-00",
+    "ufo:mtyp:0w-01",
+    "ufo:mtyp:0w-02",
+    "ufo:mtyp:0w-04",
+    "ufo:mtyp:0w-05",
+    "ufo:mtyp:0w-0b",
+    "ufo:mtyp:0w-0d",
+    "ufo:mtyp:0w-0f",
+    "ufo:mtyp:0w-0j",
+    "ufo:mtyp:0w-0l",
+    "ufo:mtyp:0w-0t",
+    "ufo:mtyp:0w-57"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y9-035",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "tournamentId": "ufo:tour:0w-00k",
+   "sportradarIds": [
+    "72709974"
+   ],
+   "kind": "PREMATCH",
+   "name": "Žilina - Prešov",
+   "sportSeoName": "hokej",
+   "categorySeoName": "slovakia-2",
+   "tournamentSeoName": "1-slovensko",
+   "seoName": "zilina-presov",
+   "sportOrder": 4,
+   "categoryOrder": 2,
+   "tournamentOrder": 1,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:0w-001t",
+     "name": "Prešov",
+     "type": "AWAY",
+     "icon": "63e0ba0a778b5d3e3fe272c4-1.png"
+    },
+    {
+     "id": "ufo:team:0w-00f6",
+     "name": "Žilina",
+     "type": "HOME",
+     "icon": "1774621531240-1.png"
+    }
+   ],
+   "startDatetime": 1796401800000,
+   "sportcastId": 604597,
+   "totalMarketCount": 1,
+   "features": [
+    "BETBUILDER",
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:0005w",
+     "shortId": "59_00_pl_void",
+     "title": "59:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 59:00 a výsledok sa počas 60. minúty zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0w-00",
+    "ufo:mtyp:0w-01",
+    "ufo:mtyp:0w-02",
+    "ufo:mtyp:0w-04",
+    "ufo:mtyp:0w-05",
+    "ufo:mtyp:0w-0b",
+    "ufo:mtyp:0w-0d",
+    "ufo:mtyp:0w-0f",
+    "ufo:mtyp:0w-0j",
+    "ufo:mtyp:0w-0l",
+    "ufo:mtyp:0w-0t",
+    "ufo:mtyp:0w-57"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y9-07w",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "tournamentId": "ufo:tour:0w-00k",
+   "sportradarIds": [
+    "72709978"
+   ],
+   "kind": "PREMATCH",
+   "name": "Liptovský Mikuláš - Trenčín",
+   "sportSeoName": "hokej",
+   "categorySeoName": "slovakia-2",
+   "tournamentSeoName": "1-slovensko",
+   "seoName": "liptovsky-mikulas-trencin",
+   "sportOrder": 4,
+   "categoryOrder": 2,
+   "tournamentOrder": 1,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:0w-00f9",
+     "name": "Trenčín",
+     "type": "AWAY",
+     "icon": "6659709217c6377f27b20e75-1.png"
+    },
+    {
+     "id": "ufo:team:0w-00f4",
+     "name": "Liptovský Mikuláš",
+     "type": "HOME",
+     "icon": "63e0b99d778b5d3e3fe272b3-1.png"
+    }
+   ],
+   "startDatetime": 1796403600000,
+   "sportcastId": 604598,
+   "totalMarketCount": 1,
+   "features": [
+    "BETBUILDER",
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "ADVANTAGE",
+    "BB_EPS"
+   ],
+   "badges": [
+    {
+     "id": "ufo:tag:0005w",
+     "shortId": "59_00_pl_void",
+     "title": "59:00",
+     "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 59:00 a výsledok sa počas 60. minúty zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+    }
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0w-00",
+    "ufo:mtyp:0w-01",
+    "ufo:mtyp:0w-02",
+    "ufo:mtyp:0w-04",
+    "ufo:mtyp:0w-05",
+    "ufo:mtyp:0w-0b",
+    "ufo:mtyp:0w-0d",
+    "ufo:mtyp:0w-0f",
+    "ufo:mtyp:0w-0j",
+    "ufo:mtyp:0w-0l",
+    "ufo:mtyp:0w-0t",
+    "ufo:mtyp:0w-57"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1yb-0e5",
+   "sportId": "ufo:sprt:0w",
+   "categoryId": "ufo:ctgr:0w-0k",
+   "tournamentId": "ufo:tour:0w-00k",
+   "sportradarIds": [
+    "72710234"
+   ],
+   "kind": "PREMATCH",
+   "name": "Zvolen - Slovan Bratislava",
+   "sportSeoName": "hokej",
+   "categorySeoName": "slovakia-2",
+   "tournamentSeoName": "1-slovensko",
+   "seoName": "zvolen-slovan-bratislava",
+   "sportOrder": 4,
+   "categoryOrder": 2,
+   "tournamentOrder": 1,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:team:0w-00f5",
+     "name": "Slovan Bratislava",
+     "type": "AWAY",
+     "icon": "1774621531166-1.png"
+    },
+    {
+     "id": "ufo:team:0w-00ez",
+     "name": "Zvolen",
+     "type": "HOME",
+     "icon": "63e0ba8e778b5d3e3fe272de-1.png"
+    }
+   ],
+   "startDatetime": 1796572800000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "BB_EPS"
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0w-00",
+    "ufo:mtyp:0w-01",
+    "ufo:mtyp:0w-02",
+    "ufo:mtyp:0w-04",
+    "ufo:mtyp:0w-05",
+    "ufo:mtyp:0w-0b",
+    "ufo:mtyp:0w-0d",
+    "ufo:mtyp:0w-0f",
+    "ufo:mtyp:0w-0j",
+    "ufo:mtyp:0w-0l",
+    "ufo:mtyp:0w-0t"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  }
+ ],
+ "pagingInfo": {
+  "pageNumber": 0,
+  "pageSize": 6,
+  "pageCount": 32,
+  "totalCount": 191,
+  "hasPrevious": false,
+  "hasNext": true
+ }
+}

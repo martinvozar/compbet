@@ -1,12 +1,14 @@
 """Evaluation of alerts: CLV, Niké/Pinnacle moves, "who corrected" verdict, profit."""
 
+import asyncio
 import logging
 import math
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Protocol
 
+import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -30,32 +32,6 @@ from compbet.fairodds import REQUIRED_OUTCOMES, fair_odds
 
 log = logging.getLogger(__name__)
 
-# Close part: computed once the event has started for CLOSE_DELAY.
-CLOSE_DELAY = timedelta(minutes=5)
-# Closing value is the value in force at start - CLOSE_AT.
-CLOSE_AT = timedelta(minutes=1)
-# If that value is NULL, use the last non-NULL value whose validity ended >= start - NULL_FALLBACK.
-NULL_FALLBACK = timedelta(minutes=60)
-# A closing value counts only if the bookmaker has an ok collector_run with finished_at in
-# [start - FRESH_BEFORE, start + FRESH_AFTER].
-FRESH_BEFORE = timedelta(minutes=15)
-FRESH_AFTER = timedelta(minutes=5)
-# First-move detection (Task 3).
-BOUNCE = timedelta(minutes=2)
-IGNORE_LAST = timedelta(minutes=5)
-# Result part: timers count from max(event.start_time, be.start_time).
-RESULT_AFTER = timedelta(hours=3)
-RESULT_RETRY = timedelta(minutes=30)
-RESULT_GIVE_UP = timedelta(days=3)
-RESULTS_PER_RUN = 20
-# Loop period in seconds.
-EVAL_INTERVAL = 300
-
-# Verdict thresholds.
-NONE_BELOW = 0.25
-SHARE = 0.6
-DIVERGED_ABOVE = 1.25
-
 _EPS = 1e-9
 
 
@@ -73,6 +49,10 @@ def moves(
     fair_odds: Decimal,
     sk_close: Decimal | None,
     pin_fair_close: Decimal | None,
+    *,
+    none_below: float = 0.25,
+    share: float = 0.6,
+    diverged_above: float = 1.25,
 ) -> Moves:
     """Compute CLV, the moves of both sides and the verdict for one bet.
 
@@ -96,12 +76,24 @@ def moves(
     if sk_close is not None and pin_fair_close is not None:
         gap_close = math.log(float(sk_close / pin_fair_close))
         gap0 = math.log(float(sk_odds / fair_odds))
-        result = verdict(gap0, sk_move, pin_move, gap_close)
+        result = verdict(
+            gap0, sk_move, pin_move, gap_close,
+            none_below=none_below, share=share, diverged_above=diverged_above,
+        )
 
     return Moves(clv=clv, sk_move=sk_move, pin_move=pin_move, gap_close=gap_close, verdict=result)
 
 
-def verdict(gap0: float, sk_move: float, pin_move: float, gap_close: float) -> str | None:
+def verdict(
+    gap0: float,
+    sk_move: float,
+    pin_move: float,
+    gap_close: float,
+    *,
+    none_below: float = 0.25,
+    share: float = 0.6,
+    diverged_above: float = 1.25,
+) -> str | None:
     """Classify which side corrected the gap between Niké and Pinnacle fair odds.
 
     Returns "diverged", "none", "nike", "pinnacle", "both", or None when there
@@ -109,16 +101,16 @@ def verdict(gap0: float, sk_move: float, pin_move: float, gap_close: float) -> s
     """
     if gap0 <= 0:
         return None
-    if gap_close > gap0 * DIVERGED_ABOVE + _EPS:
+    if gap_close > gap0 * diverged_above + _EPS:
         return "diverged"
     closed = gap0 - gap_close
-    if closed < gap0 * NONE_BELOW - _EPS:
+    if closed < gap0 * none_below - _EPS:
         return "none"
     n = -sk_move / closed
     p = pin_move / closed
-    if n >= SHARE - _EPS:
+    if n >= share - _EPS:
         return "nike"
-    if p >= SHARE - _EPS:
+    if p >= share - _EPS:
         return "pinnacle"
     return "both"
 
@@ -171,19 +163,26 @@ def pinnacle_event(session: Session, event_id: int | None) -> BookmakerEvent | N
 
 
 def closing_value(
-    session: Session, be_id: int, market: MarketKey, outcome: Outcome, start: datetime
+    session: Session,
+    be_id: int,
+    market: MarketKey,
+    outcome: Outcome,
+    start: datetime,
+    *,
+    close_at: timedelta = timedelta(minutes=1),
+    null_fallback: timedelta = timedelta(minutes=60),
 ) -> Decimal | None:
-    """Odds in force at start - CLOSE_AT (latest row at or before it; ties: highest id).
+    """Odds in force at start - close_at (latest row at or before it; ties: highest id).
 
     If that row is NULL (outcome withdrawn), the last non-NULL value is used, but only
-    when the row that ended its validity is at or after start - NULL_FALLBACK.
+    when the row that ended its validity is at or after start - null_fallback.
     """
     rows = session.scalars(
         select(OddsChange)
-        .where(*key_clause(be_id, market, outcome), OddsChange.observed_at <= start - CLOSE_AT)
+        .where(*key_clause(be_id, market, outcome), OddsChange.observed_at <= start - close_at)
         .order_by(OddsChange.observed_at.desc(), OddsChange.id.desc())
     )
-    limit = start - NULL_FALLBACK
+    limit = start - null_fallback
     for row in rows:
         if row.odds is not None:
             return row.odds  # every NULL row after it is >= limit, else we returned None
@@ -192,19 +191,25 @@ def closing_value(
     return None
 
 
-def fresh_at_start(session: Session, bookmaker_id: int, start: datetime) -> bool:
-    """The bookmaker had an ok collector run finished in [start - FRESH_BEFORE,
-    start + FRESH_AFTER]."""
+def fresh_at_start(
+    session: Session,
+    bookmaker_id: int,
+    start: datetime,
+    *,
+    before: timedelta = timedelta(minutes=15),
+    after: timedelta = timedelta(minutes=5),
+) -> bool:
+    """The bookmaker had an ok collector run finished in [start - before, start + after]."""
     run = session.scalar(
         select(CollectorRun.id)
         .where(
             CollectorRun.bookmaker_id == bookmaker_id,
             # started_at range only lets ix_collector_run_bm_started serve the query
-            CollectorRun.started_at >= start - FRESH_BEFORE - _RUN_MAX,
-            CollectorRun.started_at <= start + FRESH_AFTER,
+            CollectorRun.started_at >= start - before - _RUN_MAX,
+            CollectorRun.started_at <= start + after,
             CollectorRun.ok.is_(True),
-            CollectorRun.finished_at >= start - FRESH_BEFORE,
-            CollectorRun.finished_at <= start + FRESH_AFTER,
+            CollectorRun.finished_at >= start - before,
+            CollectorRun.finished_at <= start + after,
         )
         .limit(1)
     )
@@ -218,6 +223,9 @@ def pinnacle_fair_close(
     outcome: Outcome,
     start: datetime,
     method: str,
+    *,
+    close_at: timedelta = timedelta(minutes=1),
+    null_fallback: timedelta = timedelta(minutes=60),
 ) -> Decimal | None:
     """Fair closing odds of one outcome from the closing values of all market outcomes.
 
@@ -226,7 +234,12 @@ def pinnacle_fair_close(
     required = REQUIRED_OUTCOMES.get(market.type)
     if required is None or outcome not in required:
         return None
-    odds = [closing_value(session, pin_be.id, market, o, start) for o in required]
+    odds = [
+        closing_value(
+            session, pin_be.id, market, o, start, close_at=close_at, null_fallback=null_fallback
+        )
+        for o in required
+    ]
     if any(v is None or v <= 1 for v in odds):
         return None
     return fair_odds(odds, method)[required.index(outcome)]
@@ -239,11 +252,14 @@ def sk_first_move_at(
     sk_out: Outcome,
     after: datetime,
     start: datetime,
+    *,
+    bounce: timedelta = timedelta(minutes=2),
+    ignore_last: timedelta = timedelta(minutes=5),
 ) -> datetime | None:
-    """First Niké reaction after the alert, ignoring the last IGNORE_LAST before start.
+    """First Niké reaction after the alert, ignoring the last ignore_last before start.
 
     A row counts when its odds differ from the odds in force at `after`. A NULL row
-    counts only if the next row is not a return to those odds within BOUNCE.
+    counts only if the next row is not a return to those odds within `bounce`.
     """
     key = key_clause(sk_be_id, market, sk_out)
     base_row = session.scalar(
@@ -253,15 +269,15 @@ def sk_first_move_at(
         .limit(1)
     )
     base = base_row.odds if base_row is not None else None
-    cutoff = start - IGNORE_LAST
-    # rows up to cutoff + BOUNCE so a return right after the cutoff still cancels a NULL
+    cutoff = start - ignore_last
+    # rows up to cutoff + bounce so a return right after the cutoff still cancels a NULL
     rows = list(
         session.scalars(
             select(OddsChange)
             .where(
                 *key,
                 OddsChange.observed_at > after,
-                OddsChange.observed_at < cutoff + BOUNCE,
+                OddsChange.observed_at < cutoff + bounce,
             )
             .order_by(OddsChange.observed_at, OddsChange.id)
         )
@@ -274,7 +290,7 @@ def sk_first_move_at(
         if row.odds is None:
             nxt = rows[i + 1] if i + 1 < len(rows) else None
             bounced = (
-                nxt is not None and nxt.observed_at - row.observed_at <= BOUNCE and nxt.odds == base
+                nxt is not None and nxt.observed_at - row.observed_at <= bounce and nxt.odds == base
             )
             if bounced:
                 continue
@@ -287,7 +303,7 @@ def _usable(value: Decimal | None) -> Decimal | None:
 
 
 def close_alerts(session: Session, now: datetime, settings: Settings) -> int:
-    """Create the close part (AlertEval) for alerts whose event started >= CLOSE_DELAY ago.
+    """Create the close part (AlertEval) for alerts whose event started >= eval_close_delay_minutes ago.
 
     Alerts that already have an AlertEval are skipped. An alert whose computation fails is
     logged and skipped (retried next cycle). Commits once; returns the number created.
@@ -296,7 +312,7 @@ def close_alerts(session: Session, now: datetime, settings: Settings) -> int:
         select(Alert, Event)
         .join(Event, Event.id == Alert.event_id)
         .outerjoin(AlertEval, AlertEval.alert_id == Alert.id)
-        .where(AlertEval.alert_id.is_(None), Event.start_time <= now - CLOSE_DELAY)
+        .where(AlertEval.alert_id.is_(None), Event.start_time <= now - timedelta(minutes=settings.eval_close_delay_minutes))
         .order_by(Alert.id)
     ).all()
     rows: list[AlertEval] = []
@@ -324,22 +340,43 @@ def _close_one(
     market = MarketKey(MarketType(alert.market_type), alert.line)
     outcome = Outcome(alert.outcome)
     sk_out = sk_outcome(outcome, be.swapped)
+    close_at = timedelta(minutes=settings.eval_close_at_minutes)
+    null_fallback = timedelta(minutes=settings.eval_null_fallback_minutes)
+    fresh_before = timedelta(minutes=settings.eval_fresh_before_minutes)
+    fresh_after = timedelta(minutes=settings.eval_fresh_after_minutes)
 
     sk_close = None
-    if fresh_at_start(session, be.bookmaker_id, start):
-        sk_close = _usable(closing_value(session, be.id, market, sk_out, start))
-    first_move = sk_first_move_at(session, be.id, market, sk_out, alert.created_at, start)
+    if fresh_at_start(session, be.bookmaker_id, start, before=fresh_before, after=fresh_after):
+        sk_close = _usable(
+            closing_value(
+                session, be.id, market, sk_out, start,
+                close_at=close_at, null_fallback=null_fallback,
+            )
+        )
+    first_move = sk_first_move_at(
+        session, be.id, market, sk_out, alert.created_at, start,
+        bounce=timedelta(minutes=settings.eval_bounce_minutes),
+        ignore_last=timedelta(minutes=settings.eval_ignore_last_minutes),
+    )
 
     pin_be = pinnacle_event(session, alert.event_id)
     pin_close = None
-    if pin_be is not None and fresh_at_start(session, pin_be.bookmaker_id, start):
+    if pin_be is not None and fresh_at_start(
+        session, pin_be.bookmaker_id, start, before=fresh_before, after=fresh_after
+    ):
         fair = pinnacle_fair_close(
-            session, pin_be, market, outcome, start, settings.margin_method
+            session, pin_be, market, outcome, start, settings.margin_method,
+            close_at=close_at, null_fallback=null_fallback,
         )
         if fair is not None:
             pin_close = _usable(fair.quantize(_ODDS_PLACES))
 
-    m = moves(alert.sk_odds, alert.fair_odds, sk_close, pin_close)
+    m = moves(
+        alert.sk_odds, alert.fair_odds, sk_close, pin_close,
+        none_below=settings.verdict_none_below,
+        share=settings.verdict_share,
+        diverged_above=settings.verdict_diverged_above,
+    )
     return AlertEval(
         alert_id=alert.id,
         status="no_data" if pin_be is None else "closed",
@@ -356,19 +393,106 @@ def _close_one(
     )
 
 
-# --- result part (from Niké) -------------------------------------------------------
+# --- result part (per-bookmaker result sources) -------------------------------------
 
-FetchBets = Callable[[str, set[str]], Awaitable[list[dict]]]
+
+@dataclass(frozen=True)
+class PendingResult:
+    """One alert waiting for its result, as plain values (no ORM access while fetching)."""
+
+    alert_id: int
+    be_id: int
+    external_id: str
+    sport: Sport
+    market_type: MarketType
+    line: Decimal | None
+    sk_outcome: Outcome
+    league: str
+    start: datetime  # max(event.start_time, be.start_time)
+    tries: int = 0  # result lookups already made for this alert
+
+
+class ResultSource(Protocol):
+    """Result lookup of one bookmaker: alert_id -> win|loss|void|unknown, None = not known yet."""
+
+    bookmaker_code: str
+
+    async def results(self, pending: list[PendingResult]) -> dict[int, str | None]: ...
+
+
+class NikeResultBets(Protocol):
+    async def fetch_result_bets(
+        self, client: httpx.AsyncClient, sport_event_id: str, needed: set[str]
+    ) -> list[dict]: ...
+
+
+def _lookup(p: PendingResult) -> tuple[str, str] | None:
+    """(market id, tip) that settles this eval, or None when Niké has no such market."""
+    market_id = RESULT_MARKETS.get((p.sport, p.market_type))
+    if market_id is None:
+        return None
+    try:
+        return market_id, result_tip(p.sk_outcome)
+    except ValueError:
+        return None
+
+
+class NikeResultSource:
+    """Niké results from the event's result bets (one request per bookmaker event)."""
+
+    bookmaker_code = NIKE_SK
+
+    def __init__(
+        self, collector: NikeResultBets, client: httpx.AsyncClient, lock: asyncio.Lock
+    ) -> None:
+        self._collector = collector
+        self._client = client
+        self._lock = lock
+
+    async def results(self, pending: list[PendingResult]) -> dict[int, str | None]:
+        out: dict[int, str | None] = {}
+        todo: list[tuple[PendingResult, str, str]] = []
+        for p in pending:
+            found = _lookup(p)
+            if found is None:
+                log.warning(
+                    "no Niké result market for %s %s %s",
+                    p.sport.value, p.market_type.value, p.sk_outcome.value,
+                )
+                out[p.alert_id] = "unknown"
+            else:
+                todo.append((p, *found))
+        if not todo:
+            return out
+        external_id = todo[0][0].external_id
+        bets: list[dict] | None
+        try:
+            async with self._lock:  # shares the Niké rate limit with the collector loops
+                bets = await self._collector.fetch_result_bets(
+                    self._client, external_id, {m for _, m, _ in todo}
+                )
+        except CollectorError as exc:
+            log.warning("Niké result fetch failed for %s: %s", external_id, exc)
+            bets = None
+        for p, market_id, tip in todo:
+            found_result = None
+            if bets is not None:
+                try:
+                    found_result = find_result(bets, market_id, p.line, tip)
+                except (KeyError, IndexError, TypeError):
+                    log.warning("malformed Niké result bet %s for %s", market_id, external_id)
+            out[p.alert_id] = (
+                None if found_result is None else result_from_win_state(found_result[1])
+            )
+        return out
 
 
 @dataclass
 class _Pending:
     row: AlertEval
     alert: Alert
-    sport: Sport
-    base: datetime  # max(event.start_time, be.start_time)
-    be_id: int
-    external_id: str
+    code: str  # bookmaker code
+    result: PendingResult
 
 
 def _settle(row: AlertEval, result: str, sk_odds: Decimal, now: datetime) -> None:
@@ -377,9 +501,10 @@ def _settle(row: AlertEval, result: str, sk_odds: Decimal, now: datetime) -> Non
     row.settled_at = now
 
 
-def _pending_results(session: Session) -> list[_Pending]:
+def _pending_results(session: Session) -> tuple[list[_Pending], list[tuple[AlertEval, Alert]]]:
+    """Pending evals of all bookmakers, plus rows whose frozen sk_outcome is unusable."""
     rows = session.execute(
-        select(AlertEval, Alert, Event, BookmakerEvent)
+        select(AlertEval, Alert, Event, BookmakerEvent, Bookmaker.code)
         .join(Alert, Alert.id == AlertEval.alert_id)
         .join(Event, Event.id == Alert.event_id)
         .join(BookmakerEvent, BookmakerEvent.id == Alert.bookmaker_event_id)
@@ -387,44 +512,62 @@ def _pending_results(session: Session) -> list[_Pending]:
         .where(
             AlertEval.status.in_(("closed", "no_data")),
             AlertEval.result.is_(None),
-            Bookmaker.code == NIKE_SK,
         )
         .order_by(AlertEval.alert_id)
     ).all()
-    return [
-        _Pending(
-            row, alert, Sport(event.sport), max(event.start_time, be.start_time), be.id,
-            be.external_id,
+    pending: list[_Pending] = []
+    broken: list[tuple[AlertEval, Alert]] = []
+    for row, alert, event, be, code in rows:
+        try:
+            sk_out = Outcome(row.sk_outcome)
+            sport = Sport(event.sport)
+            market_type = MarketType(alert.market_type)
+        except ValueError:
+            broken.append((row, alert))
+            continue
+        result = PendingResult(
+            alert_id=alert.id,
+            be_id=be.id,
+            external_id=be.external_id,
+            sport=sport,
+            market_type=market_type,
+            line=alert.line,
+            sk_outcome=sk_out,
+            league=be.league_raw,
+            start=max(event.start_time, be.start_time),
+            tries=row.result_tries,
         )
-        for row, alert, event, be in rows
-    ]
+        pending.append(_Pending(row, alert, code, result))
+    return pending, broken
 
 
-def _lookup(p: _Pending) -> tuple[str, str] | None:
-    """(market id, tip) that settles this eval, or None when Niké has no such market."""
-    market_id = RESULT_MARKETS.get((p.sport, MarketType(p.alert.market_type)))
-    if market_id is None:
-        return None
-    try:
-        return market_id, result_tip(Outcome(p.row.sk_outcome))
-    except ValueError:
-        return None
+async def settle_results(
+    session: Session, sources: dict[str, ResultSource], now: datetime, settings: Settings
+) -> int:
+    """Settle pending alerts through the result source of their bookmaker.
 
-
-async def settle_results(session: Session, fetch: FetchBets, now: datetime) -> int:
-    """Settle pending Niké alerts from the Niké result endpoints.
-
-    Pending evals older than RESULT_GIVE_UP become 'unknown' without a fetch; the others are
-    fetched per bookmaker event (oldest first, at most RESULTS_PER_RUN events), not before
-    RESULT_AFTER and at most every RESULT_RETRY. Commits per event; returns the number of
-    evals that got a result.
+    Pending evals older than eval_result_give_up_days become 'unknown' without a fetch (also
+    for bookmakers without a source); the others are looked up per bookmaker event (oldest
+    first, at most eval_results_per_run events), not before eval_result_after_hours and at
+    most every eval_result_retry_minutes. Commits per event; returns the number of evals that
+    got a result.
     """
+    give_up = timedelta(days=settings.eval_result_give_up_days)
+    result_after = timedelta(hours=settings.eval_result_after_hours)
+    retry = timedelta(minutes=settings.eval_result_retry_minutes)
     settled = 0
-    pending = _pending_results(session)
+    pending, broken = _pending_results(session)
 
+    for row, alert in broken:
+        log.warning(
+            "alert %s has unusable sport/market/outcome (%r, %r, %r)",
+            alert.id, row.sk_outcome, alert.market_type, alert.event_id,
+        )
+        _settle(row, "unknown", alert.sk_odds, now)
+        settled += 1
     live: list[_Pending] = []
     for p in pending:
-        if now >= p.base + RESULT_GIVE_UP:
+        if now >= p.result.start + give_up:
             _settle(p.row, "unknown", p.alert.sk_odds, now)
             settled += 1
         else:
@@ -436,18 +579,22 @@ async def settle_results(session: Session, fetch: FetchBets, now: datetime) -> i
 
     groups: dict[int, list[_Pending]] = {}
     for p in live:
-        if now < p.base + RESULT_AFTER:
+        if p.code not in sources:
+            continue  # waits without a lookup; reaches the give-up path above
+        if now < p.result.start + result_after:
             continue
-        if p.row.result_checked_at is not None and p.row.result_checked_at > now - RESULT_RETRY:
+        if p.row.result_checked_at is not None and p.row.result_checked_at > now - retry:
             continue
-        groups.setdefault(p.be_id, []).append(p)
-    batch = sorted(groups.values(), key=lambda g: (g[0].base, g[0].be_id))[:RESULTS_PER_RUN]
+        groups.setdefault(p.result.be_id, []).append(p)
+    batch = sorted(groups.values(), key=lambda g: (g[0].result.start, g[0].result.be_id))[
+        : settings.eval_results_per_run
+    ]
 
     for group in batch:
         try:
-            settled += await _settle_event(session, group, fetch, now)
+            settled += await _settle_event(session, group, sources[group[0].code], now)
         except Exception:
-            log.exception("settling results failed for bookmaker event %s", group[0].be_id)
+            log.exception("settling results failed for bookmaker event %s", group[0].result.be_id)
             session.rollback()
             _record_try(session, group, now)
     return settled
@@ -462,48 +609,31 @@ def _record_try(session: Session, group: list[_Pending], now: datetime) -> None:
                 p.row.result_tries += 1
         session.commit()
     except Exception:
-        log.exception("recording result try failed for bookmaker event %s", group[0].be_id)
+        log.exception(
+            "recording result try failed for bookmaker event %s", group[0].result.be_id
+        )
         session.rollback()
 
 
+_RESULTS = ("win", "loss", "void", "unknown")
+
+
 async def _settle_event(
-    session: Session, group: list[_Pending], fetch: FetchBets, now: datetime
+    session: Session, group: list[_Pending], source: ResultSource, now: datetime
 ) -> int:
+    session.commit()  # end the read transaction: no DB connection held during the fetch
+    found = await source.results([p.result for p in group])
     settled = 0
-    todo: list[tuple[_Pending, str, str]] = []
     for p in group:
-        found = _lookup(p)
-        if found is None:
-            log.warning(
-                "no Niké result market for %s %s %s",
-                p.sport.value, p.alert.market_type, p.row.sk_outcome,
-            )
-            _settle(p.row, "unknown", p.alert.sk_odds, now)
-            settled += 1
+        result = found.get(p.result.alert_id)
+        if result is not None and result not in _RESULTS:
+            log.warning("result source %s returned %r", source.bookmaker_code, result)
+            result = "unknown"
+        p.row.result_checked_at = now
+        if result is None:
+            p.row.result_tries += 1
         else:
-            todo.append((p, *found))
-    if todo:
-        bets: list[dict] | None
-        try:
-            session.commit()  # end the read transaction: no DB connection held during the fetch
-            bets = await fetch(group[0].external_id, {m for _, m, _ in todo})
-        except CollectorError as exc:
-            log.warning("Niké result fetch failed for %s: %s", group[0].external_id, exc)
-            bets = None
-        for p, market_id, tip in todo:
-            found_result = None
-            if bets is not None:
-                try:
-                    found_result = find_result(bets, market_id, p.alert.line, tip)
-                except (KeyError, IndexError, TypeError):
-                    log.warning(
-                        "malformed Niké result bet %s for %s", market_id, group[0].external_id
-                    )
-            p.row.result_checked_at = now
-            if found_result is None:
-                p.row.result_tries += 1
-            else:
-                _settle(p.row, result_from_win_state(found_result[1]), p.alert.sk_odds, now)
-                settled += 1
+            _settle(p.row, result, p.alert.sk_odds, now)
+            settled += 1
     session.commit()
     return settled

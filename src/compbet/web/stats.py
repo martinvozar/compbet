@@ -6,7 +6,7 @@ from statistics import median
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from compbet.db.models import Alert, AlertEval, Event
+from compbet.db.models import Alert, AlertEval, Bookmaker, BookmakerEvent, Event
 from compbet.domain import MarketKey, MarketType
 from compbet.web.queries import market_label, sport_label
 
@@ -37,6 +37,7 @@ class EvalGroup:
 @dataclass
 class EvalPage:
     summary: EvalGroup
+    by_bookmaker: list[EvalGroup]
     by_sport: list[EvalGroup]
     by_league: list[EvalGroup]
     by_market: list[EvalGroup]
@@ -45,6 +46,7 @@ class EvalPage:
 
 @dataclass
 class _Bet:
+    bookmaker: str
     sport: str
     league: str
     market: str
@@ -103,11 +105,13 @@ def _groups(bets: list[_Bet], key, order=None) -> list[EvalGroup]:
 
 
 def evaluation(session: Session, now: datetime, days: int, sport: str | None,
-               show_muted: bool) -> EvalPage:
+               show_muted: bool, bookmaker: str | None = None) -> EvalPage:
     """Virtual-bet aggregates: first alert per key within the filter, unpaired excluded."""
     stmt = (
-        select(Alert, Event, AlertEval)
+        select(Alert, Event, AlertEval, Bookmaker.name)
         .join(Event, Event.id == Alert.event_id)
+        .outerjoin(BookmakerEvent, BookmakerEvent.id == Alert.bookmaker_event_id)
+        .outerjoin(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
         .outerjoin(AlertEval, AlertEval.alert_id == Alert.id)
         .order_by(Alert.id)
     )
@@ -115,11 +119,13 @@ def evaluation(session: Session, now: datetime, days: int, sport: str | None,
         stmt = stmt.where(Alert.created_at >= now - timedelta(days=days))
     if sport:
         stmt = stmt.where(Event.sport == sport)
+    if bookmaker:
+        stmt = stmt.where(Bookmaker.code == bookmaker)
     if not show_muted:
         stmt = stmt.where(Alert.muted.is_(False))
     seen: set[tuple] = set()
     bets: list[_Bet] = []
-    for alert, event, ev in session.execute(stmt):
+    for alert, event, ev, bm_name in session.execute(stmt):
         key = (alert.bookmaker_event_id, alert.market_type, alert.line, alert.outcome)
         if key in seen:
             continue
@@ -130,6 +136,7 @@ def evaluation(session: Session, now: datetime, days: int, sport: str | None,
         if ev is not None and ev.sk_first_move_at is not None:
             reaction = (ev.sk_first_move_at - alert.created_at).total_seconds() / 60
         bets.append(_Bet(
+            bookmaker=bm_name or "?",
             sport=sport_label(event.sport),
             league=event.league,
             market=_market_text(alert.market_type, alert.line),
@@ -142,6 +149,7 @@ def evaluation(session: Session, now: datetime, days: int, sport: str | None,
         ))
     return EvalPage(
         summary=_group("Spolu", bets),
+        by_bookmaker=_groups(bets, lambda b: b.bookmaker),
         by_sport=_groups(bets, lambda b: b.sport),
         by_league=_groups(bets, lambda b: b.league),
         by_market=_groups(bets, lambda b: b.market),

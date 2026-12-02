@@ -6,7 +6,7 @@
 {% for c in collectors %}
 <section class="card">
   <h2>{{ c.name }}
-    {% if c.ok %}<span class="ok">v poriadku</span>{% else %}<span class="bad">nefunguje</span>{% endif %}
+    {% if not c.enabled %}<span class="muted">vypnutý</span>{% elif c.ok %}<span class="ok">v poriadku</span>{% else %}<span class="bad">nefunguje</span>{% endif %}
   </h2>
   <p>Posledný beh: {{ c.last_run_at|local_time("%d.%m. %H:%M:%S") }},
      udalostí: {{ c.last_events }}.

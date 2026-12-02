@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from compbet.config import Settings
+from compbet.config import load_settings
 from compbet.db.models import Bookmaker, BookmakerEvent, Event, Team
 from compbet.db.session import make_engine, make_session_factory
 from compbet.fmt import local_time
@@ -28,7 +28,7 @@ def set_session_factory(factory: sessionmaker[Session] | None) -> None:
 def _get_factory() -> sessionmaker[Session]:
     global _factory
     if _factory is None:
-        _factory = make_session_factory(make_engine(Settings().database_url))
+        _factory = make_session_factory(make_engine(load_settings().database_url))
     return _factory
 
 

@@ -248,13 +248,20 @@ async def test_evaluate_once_runs_close_and_settle(monkeypatch):
     import contextlib
 
     from compbet import runner
+    from compbet.collectors.fortuna import FortunaResultSource
+    from compbet.evaluation import NikeResultSource, PendingResult
 
     calls = []
+    seen = []
     monkeypatch.setattr(runner, "close_alerts", lambda s, n, st: calls.append("close") or 0)
 
-    async def fake_settle(session, fetch, now):
+    async def fake_settle(session, sources, now, settings):
         calls.append("settle")
-        await fetch("x", {"1"})
+        seen.append(sources)
+        if "nike_sk" in sources:
+            p = PendingResult(1, 2, "x", Sport.HOCKEY, MarketType.MONEYLINE, None,
+                              Outcome.HOME, "L", NOW)
+            await sources["nike_sk"].results([p])
         return 0
 
     monkeypatch.setattr(runner, "settle_results", fake_settle)
@@ -270,13 +277,173 @@ async def test_evaluate_once_runs_close_and_settle(monkeypatch):
         return contextlib.nullcontext(object())
 
     collector = Fake()
-    await runner.evaluate_once(sf, collector, "client", asyncio.Lock(), None, NOW)
+    collectors = {"nike_sk": collector, "fortuna_sk": object(), PINNACLE: object()}
+    locks = {code: asyncio.Lock() for code in collectors}
+    await runner.evaluate_once(sf, collectors, "client", locks, SETTINGS, NOW)
     assert calls == ["close", "settle"]
-    assert collector.fetched == [("client", "x", {"1"})]
+    assert set(seen[0]) == {"nike_sk", "fortuna_sk"}
+    assert isinstance(seen[0]["nike_sk"], NikeResultSource)
+    assert isinstance(seen[0]["fortuna_sk"], FortunaResultSource)
+    assert collector.fetched == [("client", "x", {"324"})]
+
+    no_fortuna = SETTINGS.model_copy(update={"fortuna_enabled": False})
+    await runner.evaluate_once(sf, collectors, "client", locks, no_fortuna, NOW)
+    assert set(seen[1]) == {"nike_sk"}
 
     def boom(s, n, st):
         raise RuntimeError("x")
 
     monkeypatch.setattr(runner, "close_alerts", boom)
     with pytest.raises(RuntimeError):
-        await runner.evaluate_once(sf, collector, "client", asyncio.Lock(), None, NOW)
+        await runner.evaluate_once(sf, collectors, "client", locks, SETTINGS, NOW)
+
+
+class _Stop(Exception):
+    pass
+
+
+def _sleeper(after, on_sleep=None):
+    """sleep replacement: records delays, raises _Stop on call number `after`."""
+    calls = []
+
+    async def sleep(delay):
+        calls.append(delay)
+        if on_sleep:
+            on_sleep(len(calls))
+        if len(calls) >= after:
+            raise _Stop
+
+    sleep.calls = calls
+    return sleep
+
+
+class Recorder:
+    def __init__(self, code="fortuna_sk"):
+        self.code, self.name = code, code
+        self.windows = []
+
+    async def fetch(self, client, now, window_hours):
+        self.windows.append(window_hours)
+        return []
+
+
+async def test_collector_loop_reads_window_each_cycle(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.config import SettingsProvider
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://",
+                                         near_window_hours=6))
+    rec = Recorder()
+    # sleep 1 = initial jitter, 2 = after cycle 1 (change window), 3 = after cycle 2 -> stop
+    sleep = _sleeper(3, lambda n: provider.apply({"near_window_hours": 3}) if n == 2 else None)
+    with pytest.raises(_Stop):
+        await runner._collector_loop(rec, "near", asyncio.Lock(), session_factory, None,
+                                     provider, sleep)
+    assert rec.windows == [6, 3]
+
+
+async def test_disabled_collector_skipped(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.config import SettingsProvider
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://",
+                                         fortuna_enabled=False, near_interval_seconds=77))
+    rec = Recorder()
+    sleep = _sleeper(3, lambda n: provider.apply({"fortuna_enabled": True}) if n == 2 else None)
+    with pytest.raises(_Stop):
+        await runner._collector_loop(rec, "near", asyncio.Lock(), session_factory, None,
+                                     provider, sleep)
+    # sleep 1 jitter, cycle 1 disabled (sleeps 77), enabled, cycle 2 fetch
+    assert sleep.calls[1] == 77
+    assert rec.windows == [Settings(_env_file=None, database_url="sqlite://").near_window_hours]
+
+
+async def test_pinnacle_has_no_enable_flag(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.config import SettingsProvider
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://"))
+    rec = Recorder("pinnacle")
+    with pytest.raises(_Stop):
+        await runner._collector_loop(rec, "far", asyncio.Lock(), session_factory, None,
+                                     provider, _sleeper(2))
+    assert len(rec.windows) == 1
+
+
+async def test_fortuna_failure_does_not_stop_nike(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.collectors.base import CollectorError
+    from compbet.config import SettingsProvider
+
+    class Failing(Recorder):
+        async def fetch(self, client, now, window_hours):
+            self.windows.append(window_hours)
+            raise CollectorError("fortuna down")
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://"))
+    fortuna, nike = Failing("fortuna_sk"), Recorder("nike_sk")
+    results = await asyncio.gather(
+        runner._collector_loop(fortuna, "near", asyncio.Lock(), session_factory, None,
+                               provider, _sleeper(4)),
+        runner._collector_loop(nike, "near", asyncio.Lock(), session_factory, None,
+                               provider, _sleeper(4)),
+        return_exceptions=True,
+    )
+    assert all(isinstance(r, _Stop) for r in results)
+    assert len(fortuna.windows) == 3  # retried after backoff, never raised out of the loop
+    assert len(nike.windows) == 3
+
+
+async def test_health_loop_skips_disabled_collector(session_factory):
+    from compbet import runner
+    from compbet.config import SettingsProvider
+    from compbet.db.models import Bookmaker, CollectorRun
+
+    old = datetime.now(UTC) - timedelta(hours=2)
+    with session_factory() as s:
+        for code in ("nike_sk", "fortuna_sk"):
+            bm = Bookmaker(code=code, name=code)
+            s.add(bm)
+            s.flush()
+            s.add(CollectorRun(bookmaker_id=bm.id, started_at=old, finished_at=old,
+                               ok=False, events_count=0, error="x"))
+        s.commit()
+
+    class Notifier:
+        enabled = True
+
+        def __init__(self):
+            self.sent = []
+
+        async def send(self, text):
+            self.sent.append(text)
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://",
+                                         fortuna_enabled=False))
+    notifier = Notifier()
+    collectors = [Recorder("nike_sk"), Recorder("fortuna_sk")]
+    with pytest.raises(_Stop):
+        await runner._health_loop(session_factory, notifier, provider, collectors, _sleeper(2))
+    assert len(notifier.sent) == 1 and "nike_sk" in notifier.sent[0]
+
+
+async def test_result_sources_skip_disabled_collectors():
+    import asyncio
+
+    from compbet import runner
+    from compbet.db.models import FORTUNA_SK, NIKE_SK
+
+    collectors = {NIKE_SK: Recorder(NIKE_SK), FORTUNA_SK: Recorder(FORTUNA_SK)}
+    locks = {c: asyncio.Lock() for c in collectors}
+    off = Settings(_env_file=None, database_url="sqlite://", fortuna_enabled=False)
+    assert set(runner.result_sources(collectors, None, locks, off)) == {NIKE_SK}
+    on = Settings(_env_file=None, database_url="sqlite://")
+    assert set(runner.result_sources(collectors, None, locks, on)) == {NIKE_SK, FORTUNA_SK}

@@ -1,0 +1,1586 @@
+{
+ "ufo:mtch:1ya-06f": [
+  {
+   "id": "ufo:mkt:1ya-06f-002",
+   "fixtureId": "ufo:mtch:1ya-06f",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDesc": null,
+   "order": 600009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06f-002-01",
+     "marketId": "ufo:mkt:1ya-06f-002",
+     "name": "0",
+     "longName": "Remíza",
+     "odds": 4.0,
+     "previousOdds": 4.3,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3r"
+    },
+    {
+     "id": "ufo:opt:1ya-06f-002-00",
+     "marketId": "ufo:mkt:1ya-06f-002",
+     "name": "1",
+     "longName": "Komárno",
+     "odds": 1.68,
+     "previousOdds": 1.63,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3q"
+    },
+    {
+     "id": "ufo:opt:1ya-06f-002-02",
+     "marketId": "ufo:mkt:1ya-06f-002",
+     "name": "2",
+     "longName": "Banská Bystrica",
+     "odds": 4.3,
+     "previousOdds": 4.6,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3s"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06f-001",
+   "fixtureId": "ufo:mtch:1ya-06f",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDesc": null,
+   "order": 800009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match_-_double_chance",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06f-001-01",
+     "marketId": "ufo:mkt:1ya-06f-001",
+     "name": "02",
+     "longName": "02",
+     "odds": 1.97,
+     "previousOdds": 2.05,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-08"
+    },
+    {
+     "id": "ufo:opt:1ya-06f-001-00",
+     "marketId": "ufo:mkt:1ya-06f-001",
+     "name": "12",
+     "longName": "12",
+     "odds": 1.23,
+     "previousOdds": 1.23,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-07"
+    },
+    {
+     "id": "ufo:opt:1ya-06f-001-02",
+     "marketId": "ufo:mkt:1ya-06f-001",
+     "name": "10",
+     "longName": "10",
+     "odds": 1.21,
+     "previousOdds": 1.21,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-09"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06f-000",
+   "fixtureId": "ufo:mtch:1ya-06f",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDesc": null,
+   "order": 900009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "draw_no_bet",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06f-000-00",
+     "marketId": "ufo:mkt:1ya-06f-000",
+     "name": "2",
+     "longName": "Banská Bystrica",
+     "odds": 3.25,
+     "previousOdds": 3.35,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0e"
+    },
+    {
+     "id": "ufo:opt:1ya-06f-000-01",
+     "marketId": "ufo:mkt:1ya-06f-000",
+     "name": "1",
+     "longName": "Komárno",
+     "odds": 1.33,
+     "previousOdds": 1.31,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0d"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  }
+ ],
+ "ufo:mtch:1ya-06e": [
+  {
+   "id": "ufo:mkt:1ya-06e-001",
+   "fixtureId": "ufo:mtch:1ya-06e",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDesc": null,
+   "order": 600009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06e-001-02",
+     "marketId": "ufo:mkt:1ya-06e-001",
+     "name": "1",
+     "longName": "Michalovce",
+     "odds": 4.85,
+     "previousOdds": 5.4,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3q"
+    },
+    {
+     "id": "ufo:opt:1ya-06e-001-01",
+     "marketId": "ufo:mkt:1ya-06e-001",
+     "name": "0",
+     "longName": "Remíza",
+     "odds": 4.45,
+     "previousOdds": 4.9,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3r"
+    },
+    {
+     "id": "ufo:opt:1ya-06e-001-00",
+     "marketId": "ufo:mkt:1ya-06e-001",
+     "name": "2",
+     "longName": "Slovan Bratislava",
+     "odds": 1.5,
+     "previousOdds": 1.46,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3s"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06e-000",
+   "fixtureId": "ufo:mtch:1ya-06e",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDesc": null,
+   "order": 800009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match_-_double_chance",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06e-000-00",
+     "marketId": "ufo:mkt:1ya-06e-000",
+     "name": "10",
+     "longName": "10",
+     "odds": 2.22,
+     "previousOdds": 2.32,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-09"
+    },
+    {
+     "id": "ufo:opt:1ya-06e-000-02",
+     "marketId": "ufo:mkt:1ya-06e-000",
+     "name": "02",
+     "longName": "02",
+     "odds": 1.16,
+     "previousOdds": 1.16,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-08"
+    },
+    {
+     "id": "ufo:opt:1ya-06e-000-01",
+     "marketId": "ufo:mkt:1ya-06e-000",
+     "name": "12",
+     "longName": "12",
+     "odds": 1.19,
+     "previousOdds": 1.19,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-07"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06e-002",
+   "fixtureId": "ufo:mtch:1ya-06e",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDesc": null,
+   "order": 900009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "draw_no_bet",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06e-002-00",
+     "marketId": "ufo:mkt:1ya-06e-002",
+     "name": "2",
+     "longName": "Slovan Bratislava",
+     "odds": 1.24,
+     "previousOdds": 1.23,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0e"
+    },
+    {
+     "id": "ufo:opt:1ya-06e-002-01",
+     "marketId": "ufo:mkt:1ya-06e-002",
+     "name": "1",
+     "longName": "Michalovce",
+     "odds": 3.9,
+     "previousOdds": 4.1,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0d"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  }
+ ],
+ "ufo:mtch:1ya-06g": [
+  {
+   "id": "ufo:mkt:1ya-06g-000",
+   "fixtureId": "ufo:mtch:1ya-06g",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDesc": null,
+   "order": 600009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06g-000-02",
+     "marketId": "ufo:mkt:1ya-06g-000",
+     "name": "2",
+     "longName": "Trenčín",
+     "odds": 3.5,
+     "previousOdds": 3.7,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3s"
+    },
+    {
+     "id": "ufo:opt:1ya-06g-000-01",
+     "marketId": "ufo:mkt:1ya-06g-000",
+     "name": "1",
+     "longName": "Ružomberok",
+     "odds": 1.93,
+     "previousOdds": 1.86,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3q"
+    },
+    {
+     "id": "ufo:opt:1ya-06g-000-00",
+     "marketId": "ufo:mkt:1ya-06g-000",
+     "name": "0",
+     "longName": "Remíza",
+     "odds": 3.7,
+     "previousOdds": 4.0,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3r"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06g-001",
+   "fixtureId": "ufo:mtch:1ya-06g",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDesc": null,
+   "order": 800009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match_-_double_chance",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06g-001-01",
+     "marketId": "ufo:mkt:1ya-06g-001",
+     "name": "02",
+     "longName": "02",
+     "odds": 1.73,
+     "previousOdds": 1.79,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-08"
+    },
+    {
+     "id": "ufo:opt:1ya-06g-001-02",
+     "marketId": "ufo:mkt:1ya-06g-001",
+     "name": "10",
+     "longName": "10",
+     "odds": 1.28,
+     "previousOdds": 1.28,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-09"
+    },
+    {
+     "id": "ufo:opt:1ya-06g-001-00",
+     "marketId": "ufo:mkt:1ya-06g-001",
+     "name": "12",
+     "longName": "12",
+     "odds": 1.26,
+     "previousOdds": 1.26,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-07"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06g-018",
+   "fixtureId": "ufo:mtch:1ya-06g",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDesc": null,
+   "order": 900009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "draw_no_bet",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06g-018-01",
+     "marketId": "ufo:mkt:1ya-06g-018",
+     "name": "1",
+     "longName": "Ružomberok",
+     "odds": 1.48,
+     "previousOdds": 1.46,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0d"
+    },
+    {
+     "id": "ufo:opt:1ya-06g-018-00",
+     "marketId": "ufo:mkt:1ya-06g-018",
+     "name": "2",
+     "longName": "Trenčín",
+     "odds": 2.6,
+     "previousOdds": 2.65,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0e"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  }
+ ],
+ "ufo:mtch:1ya-06h": [
+  {
+   "id": "ufo:mkt:1ya-06h-000",
+   "fixtureId": "ufo:mtch:1ya-06h",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDesc": null,
+   "order": 600009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06h-000-00",
+     "marketId": "ufo:mkt:1ya-06h-000",
+     "name": "2",
+     "longName": "Trnava",
+     "odds": 3.2,
+     "previousOdds": 3.45,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3s"
+    },
+    {
+     "id": "ufo:opt:1ya-06h-000-01",
+     "marketId": "ufo:mkt:1ya-06h-000",
+     "name": "1",
+     "longName": "Žilina",
+     "odds": 2.05,
+     "previousOdds": 1.96,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3q"
+    },
+    {
+     "id": "ufo:opt:1ya-06h-000-02",
+     "marketId": "ufo:mkt:1ya-06h-000",
+     "name": "0",
+     "longName": "Remíza",
+     "odds": 3.65,
+     "previousOdds": 3.85,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3r"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06h-001",
+   "fixtureId": "ufo:mtch:1ya-06h",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDesc": null,
+   "order": 800009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match_-_double_chance",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06h-001-00",
+     "marketId": "ufo:mkt:1ya-06h-001",
+     "name": "10",
+     "longName": "10",
+     "odds": 1.32,
+     "previousOdds": 1.31,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-09"
+    },
+    {
+     "id": "ufo:opt:1ya-06h-001-01",
+     "marketId": "ufo:mkt:1ya-06h-001",
+     "name": "12",
+     "longName": "12",
+     "odds": 1.27,
+     "previousOdds": 1.27,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-07"
+    },
+    {
+     "id": "ufo:opt:1ya-06h-001-02",
+     "marketId": "ufo:mkt:1ya-06h-001",
+     "name": "02",
+     "longName": "02",
+     "odds": 1.66,
+     "previousOdds": 1.71,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-08"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1ya-06h-002",
+   "fixtureId": "ufo:mtch:1ya-06h",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDesc": null,
+   "order": 900009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "draw_no_bet",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1ya-06h-002-01",
+     "marketId": "ufo:mkt:1ya-06h-002",
+     "name": "1",
+     "longName": "Žilina",
+     "odds": 1.56,
+     "previousOdds": 1.53,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0d"
+    },
+    {
+     "id": "ufo:opt:1ya-06h-002-00",
+     "marketId": "ufo:mkt:1ya-06h-002",
+     "name": "2",
+     "longName": "Trnava",
+     "odds": 2.39,
+     "previousOdds": 2.47,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0e"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  }
+ ],
+ "ufo:mtch:1yb-06t": [
+  {
+   "id": "ufo:mkt:1yb-06t-000",
+   "fixtureId": "ufo:mtch:1yb-06t",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDesc": null,
+   "order": 600009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1yb-06t-000-01",
+     "marketId": "ufo:mkt:1yb-06t-000",
+     "name": "1",
+     "longName": "Dun.Streda",
+     "odds": 1.26,
+     "previousOdds": 1.26,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3q"
+    },
+    {
+     "id": "ufo:opt:1yb-06t-000-02",
+     "marketId": "ufo:mkt:1yb-06t-000",
+     "name": "0",
+     "longName": "Remíza",
+     "odds": 6.0,
+     "previousOdds": 6.4,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3r"
+    },
+    {
+     "id": "ufo:opt:1yb-06t-000-00",
+     "marketId": "ufo:mkt:1yb-06t-000",
+     "name": "2",
+     "longName": "Skalica",
+     "odds": 8.4,
+     "previousOdds": 9.4,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3s"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1yb-06t-001",
+   "fixtureId": "ufo:mtch:1yb-06t",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDesc": null,
+   "order": 800009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match_-_double_chance",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1yb-06t-001-02",
+     "marketId": "ufo:mkt:1yb-06t-001",
+     "name": "02",
+     "longName": "02",
+     "odds": 2.95,
+     "previousOdds": 3.15,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-08"
+    },
+    {
+     "id": "ufo:opt:1yb-06t-001-01",
+     "marketId": "ufo:mkt:1yb-06t-001",
+     "name": "12",
+     "longName": "12",
+     "odds": 1.12,
+     "previousOdds": 1.12,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-07"
+    },
+    {
+     "id": "ufo:opt:1yb-06t-001-00",
+     "marketId": "ufo:mkt:1yb-06t-001",
+     "name": "10",
+     "longName": "10",
+     "odds": 1.08,
+     "previousOdds": 1.07,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-09"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1yb-06t-002",
+   "fixtureId": "ufo:mtch:1yb-06t",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDesc": null,
+   "order": 900009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "draw_no_bet",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1yb-06t-002-00",
+     "marketId": "ufo:mkt:1yb-06t-002",
+     "name": "1",
+     "longName": "Dun.Streda",
+     "odds": 1.11,
+     "previousOdds": 1.1,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0d"
+    },
+    {
+     "id": "ufo:opt:1yb-06t-002-01",
+     "marketId": "ufo:mkt:1yb-06t-002",
+     "name": "2",
+     "longName": "Skalica",
+     "odds": 6.4,
+     "previousOdds": 6.6,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0e"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  }
+ ],
+ "ufo:mtch:1yb-06l": [
+  {
+   "id": "ufo:mkt:1yb-06l-000",
+   "fixtureId": "ufo:mtch:1yb-06l",
+   "marketTypeId": "ufo:mtyp:00-00",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu",
+   "marketTypeName": "Výsledok zápasu",
+   "marketTypeDesc": null,
+   "order": 600009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match",
+   "stakeSplit": true,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1yb-06l-000-00",
+     "marketId": "ufo:mkt:1yb-06l-000",
+     "name": "1",
+     "longName": "FC Košice",
+     "odds": 2.03,
+     "previousOdds": 1.95,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3q"
+    },
+    {
+     "id": "ufo:opt:1yb-06l-000-02",
+     "marketId": "ufo:mkt:1yb-06l-000",
+     "name": "0",
+     "longName": "Remíza",
+     "odds": 3.95,
+     "previousOdds": 4.2,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3r"
+    },
+    {
+     "id": "ufo:opt:1yb-06l-000-01",
+     "marketId": "ufo:mkt:1yb-06l-000",
+     "name": "2",
+     "longName": "Podbrezová",
+     "odds": 3.05,
+     "previousOdds": 3.35,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [
+      {
+       "id": "ufo:tag:00053",
+       "shortId": "90_00_winner_draw",
+       "title": "90:00",
+       "description": "Safe bet – ak tvoj tip na „Výsledok zápasu“ vychádza v čase 90:00 a výsledok sa počas nadstaveného času zmení v neprospech tvojej stávky, stávka sa vráti (vyhodnotí sa kurzom 1.00)."
+      }
+     ],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-3s"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1yb-06l-001",
+   "fixtureId": "ufo:mtch:1yb-06l",
+   "marketTypeId": "ufo:mtyp:00-01",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu - dvojtip",
+   "marketTypeName": "Výsledok zápasu - dvojtip",
+   "marketTypeDesc": null,
+   "order": 800009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "match_-_double_chance",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1yb-06l-001-02",
+     "marketId": "ufo:mkt:1yb-06l-001",
+     "name": "12",
+     "longName": "12",
+     "odds": 1.24,
+     "previousOdds": 1.24,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-07"
+    },
+    {
+     "id": "ufo:opt:1yb-06l-001-01",
+     "marketId": "ufo:mkt:1yb-06l-001",
+     "name": "10",
+     "longName": "10",
+     "odds": 1.34,
+     "previousOdds": 1.32,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-09"
+    },
+    {
+     "id": "ufo:opt:1yb-06l-001-00",
+     "marketId": "ufo:mkt:1yb-06l-001",
+     "name": "02",
+     "longName": "02",
+     "odds": 1.66,
+     "previousOdds": 1.72,
+     "order": {
+      "rowOrder": 3,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER",
+      "BB_EPS"
+     ],
+     "optionTypeId": "ufo:otyp:00-08"
+    }
+   ],
+   "features": [
+    "OFFER",
+    "BB_EPS"
+   ]
+  },
+  {
+   "id": "ufo:mkt:1yb-06l-01z",
+   "fixtureId": "ufo:mtch:1yb-06l",
+   "marketTypeId": "ufo:mtyp:00-03",
+   "chips": [
+    "ufo:tag:00003"
+   ],
+   "tournamentStageIds": [],
+   "kind": "PREMATCH",
+   "variant": "STANDARD",
+   "specifiers": null,
+   "name": "Výsledok zápasu bez remízy",
+   "marketTypeName": "Výsledok zápasu bez remízy",
+   "marketTypeDesc": null,
+   "order": 900009999,
+   "supportGroup": 0,
+   "supportGroupEx": 0,
+   "syntheticGroupKey": "draw_no_bet",
+   "stakeSplit": false,
+   "orderByFirstOdds": false,
+   "overview": true,
+   "outcomes": [
+    {
+     "id": "ufo:opt:1yb-06l-01z-00",
+     "marketId": "ufo:mkt:1yb-06l-01z",
+     "name": "1",
+     "longName": "FC Košice",
+     "odds": 1.58,
+     "previousOdds": 1.56,
+     "order": {
+      "rowOrder": 1,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0d"
+    },
+    {
+     "id": "ufo:opt:1yb-06l-01z-01",
+     "marketId": "ufo:mkt:1yb-06l-01z",
+     "name": "2",
+     "longName": "Podbrezová",
+     "odds": 2.34,
+     "previousOdds": 2.38,
+     "order": {
+      "rowOrder": 2,
+      "columnOrder": 0
+     },
+     "displayType": "OPEN",
+     "specifiers": null,
+     "badges": [],
+     "features": [
+      "OFFER"
+     ],
+     "optionTypeId": "ufo:otyp:00-0e"
+    }
+   ],
+   "features": [
+    "OFFER"
+   ]
+  }
+ ]
+}

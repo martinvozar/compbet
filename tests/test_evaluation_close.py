@@ -179,16 +179,16 @@ def test_sk_first_move_null_without_return_counts(session):
 # --- close_alerts ----------------------------------------------------------------
 
 
-def _x12_scenario(session):
+def _x12_scenario(session, sk_close=2.15, pin_home_close=2.15):
     """Pinnacle and Niké at the alert, Niké drops home 2.40 -> 2.15, Pinnacle moves a little."""
     sk = setup(session, q(X12, 2.20, 3.40, 3.30), q(X12, 2.40, 3.40, 3.30))
     fair0 = fair_home(2.20, 3.40, 3.30).quantize(D("0.001"))
     alert = make_alert(session, sk, X12, Outcome.HOME, "2.40", str(fair0))
-    put(session, NIKE_SK, [ev("n1", q(X12, 2.15, 3.40, 3.30))], NOW + 30 * MIN)
-    put(session, PINNACLE, [ev("p1", q(X12, 2.15, 3.50, 3.40))], START - 20 * MIN)
+    put(session, NIKE_SK, [ev("n1", q(X12, sk_close, 3.40, 3.30))], NOW + 30 * MIN)
+    put(session, PINNACLE, [ev("p1", q(X12, pin_home_close, 3.50, 3.40))], START - 20 * MIN)
     # fresh runs for both bookmakers (no changes)
-    put(session, NIKE_SK, [ev("n1", q(X12, 2.15, 3.40, 3.30))], START - 10 * MIN)
-    put(session, PINNACLE, [ev("p1", q(X12, 2.15, 3.50, 3.40))], START - 10 * MIN)
+    put(session, NIKE_SK, [ev("n1", q(X12, sk_close, 3.40, 3.30))], START - 10 * MIN)
+    put(session, PINNACLE, [ev("p1", q(X12, pin_home_close, 3.50, 3.40))], START - 10 * MIN)
     return sk, alert, fair0
 
 
@@ -212,6 +212,27 @@ def test_close_alerts_waits_for_close_delay(session):
     assert close_alerts(session, START + 5 * MIN, SETTINGS) == 1
     assert close_alerts(session, START + 6 * MIN, SETTINGS) == 0
     assert len(session.scalars(select(AlertEval)).all()) == 1
+
+
+def test_close_delay_from_settings(session):
+    _x12_scenario(session)
+    custom = Settings(_env_file=None, database_url="sqlite://", eval_close_delay_minutes=10)
+    assert close_alerts(session, START + 6 * MIN, custom) == 0
+    assert close_alerts(session, START + 10 * MIN, custom) == 1
+
+
+def test_verdict_thresholds_from_settings(session):
+    # Niké share of the closed gap is ~0.80, Pinnacle ~0.20
+    sk, alert, fair0 = _x12_scenario(session, sk_close=2.35, pin_home_close=2.26)
+    strict = Settings(_env_file=None, database_url="sqlite://", verdict_share=0.9)
+    assert close_alerts(session, START + 5 * MIN, strict) == 1
+    assert session.get(AlertEval, alert.id).verdict == "both"
+
+
+def test_same_scenario_gives_nike_with_default_settings(session):
+    sk, alert, fair0 = _x12_scenario(session, sk_close=2.35, pin_home_close=2.26)
+    assert close_alerts(session, START + 5 * MIN, SETTINGS) == 1
+    assert session.get(AlertEval, alert.id).verdict == "nike"
 
 
 def test_close_alerts_swapped_uses_nike_side(session):
@@ -283,10 +304,10 @@ def test_close_alerts_skips_failing_alert(session, monkeypatch, caplog):
     away_alert = make_alert(session, sk, X12, Outcome.AWAY, "3.60", "3.400")
     original = evaluation.sk_first_move_at
 
-    def flaky(session, sk_be_id, market, sk_out, after, start):
+    def flaky(session, sk_be_id, market, sk_out, after, start, **kw):
         if sk_out == Outcome.HOME:
             raise RuntimeError("boom")
-        return original(session, sk_be_id, market, sk_out, after, start)
+        return original(session, sk_be_id, market, sk_out, after, start, **kw)
 
     monkeypatch.setattr(evaluation, "sk_first_move_at", flaky)
     with caplog.at_level(logging.ERROR, logger="compbet.evaluation"):

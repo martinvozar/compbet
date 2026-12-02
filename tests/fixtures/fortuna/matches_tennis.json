@@ -1,0 +1,385 @@
+{
+ "sport": {
+  "id": "ufo:sprt:0x",
+  "name": "Tenis",
+  "seoName": "tenis",
+  "icon": "ufo-sprt-0x.png",
+  "type": "tennis",
+  "order": 5,
+  "fixturesCount": 376,
+  "filters": [
+   "tomorrow_3",
+   "all",
+   "3h",
+   "today",
+   "1h",
+   "tomorrow_1",
+   "tomorrow_2",
+   "tomorrow",
+   "live"
+  ],
+  "features": [
+   "MATCHES",
+   "OUTRIGHTS"
+  ]
+ },
+ "categories": [
+  {
+   "id": "ufo:ctgr:0x-07",
+   "sportId": "ufo:sprt:0x",
+   "name": "ATP Challenger",
+   "sportSeoName": "tenis",
+   "seoName": "atp-challenger",
+   "sportOrder": 5,
+   "order": 3,
+   "icon": "645c9e8c7e6087328a9b0bd2-1.png",
+   "fixturesCount": 64,
+   "filters": [
+    "all",
+    "3h",
+    "today",
+    "1h",
+    "tomorrow",
+    "live"
+   ],
+   "features": [
+    "MATCHES"
+   ]
+  }
+ ],
+ "tournaments": [
+  {
+   "id": "ufo:tour:0x-13y",
+   "sportId": "ufo:sprt:0x",
+   "categoryId": "ufo:ctgr:0x-07",
+   "name": "M - ATP Chall. Bogota, dvojhra",
+   "sportSeoName": "tenis",
+   "categorySeoName": "atp-challenger",
+   "seoName": "m-atp-chall-bogota-dvojhra",
+   "description": "Kolumbia, antuka",
+   "icon": "default.png",
+   "sportOrder": 5,
+   "categoryOrder": 3,
+   "order": 60,
+   "fixturesCount": 8,
+   "listUnderSport": false,
+   "filters": [
+    "all",
+    "today",
+    "tomorrow"
+   ],
+   "features": [
+    "MATCHES"
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "ufo:mtch:1y7-1wi",
+   "sportId": "ufo:sprt:0x",
+   "categoryId": "ufo:ctgr:0x-07",
+   "tournamentId": "ufo:tour:0x-13y",
+   "sportradarIds": [
+    "77168250"
+   ],
+   "kind": "PREMATCH",
+   "name": "Dellien Velasco M.A. - Kozlov S.",
+   "sportSeoName": "tenis",
+   "categorySeoName": "atp-challenger",
+   "tournamentSeoName": "m-atp-chall-bogota-dvojhra",
+   "seoName": "dellien-velasco-m-a-kozlov-s",
+   "sportOrder": 5,
+   "categoryOrder": 3,
+   "tournamentOrder": 60,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:plyr:0x-00lfq",
+     "name": "Kozlov S.",
+     "type": "AWAY",
+     "icon": "default_tennis_away.png"
+    },
+    {
+     "id": "ufo:plyr:0x-00p2r",
+     "name": "Dellien Velasco M.A.",
+     "type": "HOME",
+     "icon": "1750444890085-1.png"
+    }
+   ],
+   "startDatetime": 1796227200000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "STREAM",
+    "LIVE_TRANSITION",
+    "BB_EPS"
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0x-01",
+    "ufo:mtyp:0x-03",
+    "ufo:mtyp:0x-04",
+    "ufo:mtyp:0x-0e",
+    "ufo:mtyp:0x-0g",
+    "ufo:mtyp:0x-3t"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y7-2a5",
+   "sportId": "ufo:sprt:0x",
+   "categoryId": "ufo:ctgr:0x-07",
+   "tournamentId": "ufo:tour:0x-13y",
+   "sportradarIds": [
+    "77168246"
+   ],
+   "kind": "PREMATCH",
+   "name": "Magadan A. - Meligeni Alves F.",
+   "sportSeoName": "tenis",
+   "categorySeoName": "atp-challenger",
+   "tournamentSeoName": "m-atp-chall-bogota-dvojhra",
+   "seoName": "magadan-a-meligeni-alves-f",
+   "sportOrder": 5,
+   "categoryOrder": 3,
+   "tournamentOrder": 60,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:plyr:0x-00cdc",
+     "name": "Meligeni Alves F.",
+     "type": "AWAY",
+     "icon": "1751024105935-1.png"
+    },
+    {
+     "id": "ufo:plyr:0x-00g7i",
+     "name": "Magadan A.",
+     "type": "HOME",
+     "icon": "default_tennis_home.png"
+    }
+   ],
+   "startDatetime": 1796227200000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "STREAM",
+    "LIVE_TRANSITION",
+    "BB_EPS"
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0x-01",
+    "ufo:mtyp:0x-03",
+    "ufo:mtyp:0x-04",
+    "ufo:mtyp:0x-0e",
+    "ufo:mtyp:0x-0g",
+    "ufo:mtyp:0x-3t"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y7-20q",
+   "sportId": "ufo:sprt:0x",
+   "categoryId": "ufo:ctgr:0x-07",
+   "tournamentId": "ufo:tour:0x-13y",
+   "sportradarIds": [
+    "77168248"
+   ],
+   "kind": "PREMATCH",
+   "name": "Heredia S. - Haita S.H.",
+   "sportSeoName": "tenis",
+   "categorySeoName": "atp-challenger",
+   "tournamentSeoName": "m-atp-chall-bogota-dvojhra",
+   "seoName": "heredia-s-haita-s-h",
+   "sportOrder": 5,
+   "categoryOrder": 3,
+   "tournamentOrder": 60,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:plyr:0x-01a1u",
+     "name": "Haita S.H.",
+     "type": "AWAY",
+     "icon": "63d913734a5f295eb66840f3-1.png"
+    },
+    {
+     "id": "ufo:plyr:0x-00sbe",
+     "name": "Heredia S.",
+     "type": "HOME",
+     "icon": "1751024106042-1.png"
+    }
+   ],
+   "startDatetime": 1796231400000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "STREAM",
+    "LIVE_TRANSITION",
+    "BB_EPS"
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0x-01",
+    "ufo:mtyp:0x-03",
+    "ufo:mtyp:0x-04",
+    "ufo:mtyp:0x-0e",
+    "ufo:mtyp:0x-0g",
+    "ufo:mtyp:0x-3t"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y7-20p",
+   "sportId": "ufo:sprt:0x",
+   "categoryId": "ufo:ctgr:0x-07",
+   "tournamentId": "ufo:tour:0x-13y",
+   "sportradarIds": [
+    "77168244"
+   ],
+   "kind": "PREMATCH",
+   "name": "Jarry N. - Monzon I.",
+   "sportSeoName": "tenis",
+   "categorySeoName": "atp-challenger",
+   "tournamentSeoName": "m-atp-chall-bogota-dvojhra",
+   "seoName": "jarry-n-monzon-i",
+   "sportOrder": 5,
+   "categoryOrder": 3,
+   "tournamentOrder": 60,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:plyr:0x-007a4",
+     "name": "Monzon I.",
+     "type": "AWAY",
+     "icon": "1750444889926-1.png"
+    },
+    {
+     "id": "ufo:plyr:0x-00vx7",
+     "name": "Jarry N.",
+     "type": "HOME",
+     "icon": "1751024105999-1.png"
+    }
+   ],
+   "startDatetime": 1796241600000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "STREAM",
+    "LIVE_TRANSITION",
+    "BB_EPS"
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0x-01",
+    "ufo:mtyp:0x-03",
+    "ufo:mtyp:0x-04",
+    "ufo:mtyp:0x-0e",
+    "ufo:mtyp:0x-0g",
+    "ufo:mtyp:0x-3t"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y8-0l2",
+   "sportId": "ufo:sprt:0x",
+   "categoryId": "ufo:ctgr:0x-07",
+   "tournamentId": "ufo:tour:0x-13y",
+   "sportradarIds": [
+    "77168226"
+   ],
+   "kind": "PREMATCH",
+   "name": "Aboian V. - Rodriguez Rodriguez J.A.",
+   "sportSeoName": "tenis",
+   "categorySeoName": "atp-challenger",
+   "tournamentSeoName": "m-atp-chall-bogota-dvojhra",
+   "seoName": "aboian-v-rodriguez-rodriguez-j-a",
+   "sportOrder": 5,
+   "categoryOrder": 3,
+   "tournamentOrder": 60,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:plyr:0x-00idt",
+     "name": "Rodriguez Rodriguez J.A.",
+     "type": "AWAY",
+     "icon": "default_tennis_away.png"
+    },
+    {
+     "id": "ufo:plyr:0x-00hfz",
+     "name": "Aboian V.",
+     "type": "HOME",
+     "icon": "1750444889926-1.png"
+    }
+   ],
+   "startDatetime": 1796313600000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "LIVE_TRANSITION"
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0x-01",
+    "ufo:mtyp:0x-03",
+    "ufo:mtyp:0x-0e"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  },
+  {
+   "id": "ufo:mtch:1y8-0l5",
+   "sportId": "ufo:sprt:0x",
+   "categoryId": "ufo:ctgr:0x-07",
+   "tournamentId": "ufo:tour:0x-13y",
+   "sportradarIds": [
+    "77168228"
+   ],
+   "kind": "PREMATCH",
+   "name": "Hernandez Ramirez S.L. - Agamenone F.",
+   "sportSeoName": "tenis",
+   "categorySeoName": "atp-challenger",
+   "tournamentSeoName": "m-atp-chall-bogota-dvojhra",
+   "seoName": "hernandez-ramirez-s-l-agamenone-f",
+   "sportOrder": 5,
+   "categoryOrder": 3,
+   "tournamentOrder": 60,
+   "order": 1000000,
+   "participants": [
+    {
+     "id": "ufo:plyr:0x-00jl9",
+     "name": "Agamenone F.",
+     "type": "AWAY",
+     "icon": "63d913694a5f295eb66840df-1.png"
+    },
+    {
+     "id": "ufo:plyr:0x-00d4c",
+     "name": "Hernandez Ramirez S.L.",
+     "type": "HOME",
+     "icon": "default_tennis_home.png"
+    }
+   ],
+   "startDatetime": 1796313600000,
+   "totalMarketCount": 1,
+   "features": [
+    "STATISTICS",
+    "LIVE_TRANSITION",
+    "BB_EPS"
+   ],
+   "marketTypeIds": [
+    "ufo:mtyp:0x-01",
+    "ufo:mtyp:0x-03",
+    "ufo:mtyp:0x-04",
+    "ufo:mtyp:0x-0e",
+    "ufo:mtyp:0x-0g"
+   ],
+   "hasMarkets": true,
+   "status": "ACTIVE"
+  }
+ ],
+ "pagingInfo": {
+  "pageNumber": 0,
+  "pageSize": 6,
+  "pageCount": 63,
+  "totalCount": 374,
+  "hasPrevious": false,
+  "hasNext": true
+ }
+}

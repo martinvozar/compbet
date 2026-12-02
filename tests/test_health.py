@@ -35,10 +35,17 @@ def test_never_succeeded_stale_only_if_old_runs_exist(session):
 
 
 def test_health_messages_only_on_change():
-    t = HealthTracker({"pinnacle": "Pinnacle", "nike_sk": "Niké"}, stale_minutes=15)
-    assert t.transitions([]) == []
-    assert t.transitions(["nike_sk"]) == ["⚠️ Niké: žiadne dáta 15 min"]
-    assert t.transitions(["nike_sk"]) == []
-    assert t.transitions(["nike_sk", "pinnacle"]) == ["⚠️ Pinnacle: žiadne dáta 15 min"]
-    assert t.transitions(["pinnacle"]) == ["✅ Niké: dáta opäť prichádzajú"]
-    assert t.transitions([]) == ["✅ Pinnacle: dáta opäť prichádzajú"]
+    t = HealthTracker({"pinnacle": "Pinnacle", "nike_sk": "Niké"})
+    assert t.transitions([], 15) == []
+    assert t.transitions(["nike_sk"], 15) == ["⚠️ Niké: žiadne dáta 15 min"]
+    assert t.transitions(["nike_sk"], 15) == []
+    assert t.transitions(["nike_sk", "pinnacle"], 15) == ["⚠️ Pinnacle: žiadne dáta 15 min"]
+    assert t.transitions(["pinnacle"], 15) == ["✅ Niké: dáta opäť prichádzajú"]
+    assert t.transitions([], 15) == ["✅ Pinnacle: dáta opäť prichádzajú"]
+
+
+def test_health_tracker_minutes_per_call():
+    t = HealthTracker({"nike_sk": "Niké"})
+    assert t.transitions(["nike_sk"], 15) == ["⚠️ Niké: žiadne dáta 15 min"]
+    assert t.transitions([], 30) == ["✅ Niké: dáta opäť prichádzajú"]
+    assert t.transitions(["nike_sk"], 30) == ["⚠️ Niké: žiadne dáta 30 min"]
