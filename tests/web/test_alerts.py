@@ -518,3 +518,54 @@ def test_detail_verdict_label_uses_bookmaker(session_factory):
     _add_full_eval(session_factory, alert_id)
     client = TestClient(create_app(session_factory, SETTINGS, clock=lambda: START + MIN))
     assert "Fortuna dobehla" in client.get(f"/a/{alert_id}").text
+
+
+def _add_fortuna(session_factory, home=HOME, away=AWAY, odds=(X12, 1.12, 8.50, 17.25)):
+    with session_factory() as s:
+        ensure_bookmaker(s, FORTUNA_SK, "Fortuna")
+        put(s, FORTUNA_SK, [ev("f1", q(odds), home, away)], NOW - 10 * SEC)
+        match_unmatched(s, FORTUNA_SK, NOW)
+        return be(s, "f1")
+
+
+def test_detail_chart_includes_other_bookmakers(client, session_factory):
+    from compbet.web import queries
+    alert_id, _ = treffers(session_factory)
+    fb = _add_fortuna(session_factory)
+    assert fb.match_status in ("auto", "manual") and not fb.swapped
+    with session_factory() as s:
+        d = queries.alert_detail(s, alert_id, NOW, SETTINGS)
+    assert list(d.history.series) == ["Niké", "Pinnacle férový", "Fortuna"]
+    assert d.history.series["Fortuna"][-1][1] == D("17.25")  # same tip (away)
+    body = client.get(f"/a/{alert_id}").text
+    assert ">Fortuna</text>" in body
+
+
+def test_detail_chart_other_bookmaker_swapped(session_factory):
+    from compbet.web import queries
+    names = dict(sport=Sport.TENNIS)
+    with session_factory() as s:
+        seed(s, [ev("p1", q((ML, 2.00, 1.85)), "Alpha Player", "Beta Player", **names)],
+             [ev("n1", q((ML, 2.40, 1.50)), "Alpha Player", "Beta Player", **names)])
+        (alert,) = make_alerts(s)
+        assert alert.outcome == "home"
+        ensure_bookmaker(s, FORTUNA_SK, "Fortuna")
+        put(s, FORTUNA_SK, [ev("f1", q((ML, 1.55, 2.30)), "Beta Player", "Alpha Player",
+                                **names)], NOW - 10 * SEC)
+        match_unmatched(s, FORTUNA_SK, NOW)
+        assert be(s, "f1").swapped
+        d = queries.alert_detail(s, alert.id, NOW, SETTINGS)
+    # Fortuna lists Alpha as away: its away price 2.30 is the Alpha (home) tip
+    assert d.history.series["Fortuna"][-1][1] == D("2.30")
+
+
+def test_detail_chart_skips_unpaired_other_bookmaker(session_factory):
+    from compbet.web import queries
+    alert_id, _ = treffers(session_factory)
+    with session_factory() as s:
+        ensure_bookmaker(s, FORTUNA_SK, "Fortuna")
+        put(s, FORTUNA_SK, [ev("f1", q((X12, 1.12, 8.50, 17.25)), "Other FC", "Nobody FC")],
+            NOW - 10 * SEC)
+        match_unmatched(s, FORTUNA_SK, NOW)
+        d = queries.alert_detail(s, alert_id, NOW, SETTINGS)
+    assert "Fortuna" not in d.history.series
