@@ -168,3 +168,16 @@ def test_to_event():
     assert (ev.external_id, ev.sport, ev.league) == (fx.id, fx.sport, fx.league)
     assert (ev.home, ev.away, ev.start_time, ev.url) == (fx.home, fx.away, fx.start, fx.url)
     assert ev.quotes == quotes
+
+
+def test_parse_fixtures_skips_malformed_fixture_and_keeps_rest():
+    payload = copy.deepcopy(load("matches_football.json"))
+    good = len(payload["fixtures"])
+    now = earliest_minus_1h(payload)
+    broken = [dict(f) for f in payload["fixtures"][:3]]
+    del broken[0]["startDatetime"]
+    del broken[1]["participants"]
+    del broken[2]["categorySeoName"]
+    payload["fixtures"] = broken + payload["fixtures"]
+    fixtures = parse_fixtures(payload, now, 48)
+    assert len(fixtures) == good

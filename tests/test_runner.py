@@ -358,3 +358,29 @@ async def test_pinnacle_has_no_enable_flag(session_factory):
         await runner._collector_loop(rec, "far", asyncio.Lock(), session_factory, None,
                                      provider, _sleeper(2))
     assert len(rec.windows) == 1
+
+
+async def test_fortuna_failure_does_not_stop_nike(session_factory):
+    import asyncio
+
+    from compbet import runner
+    from compbet.collectors.base import CollectorError
+    from compbet.config import SettingsProvider
+
+    class Failing(Recorder):
+        async def fetch(self, client, now, window_hours):
+            self.windows.append(window_hours)
+            raise CollectorError("fortuna down")
+
+    provider = SettingsProvider(Settings(_env_file=None, database_url="sqlite://"))
+    fortuna, nike = Failing("fortuna_sk"), Recorder("nike_sk")
+    results = await asyncio.gather(
+        runner._collector_loop(fortuna, "near", asyncio.Lock(), session_factory, None,
+                               provider, _sleeper(4)),
+        runner._collector_loop(nike, "near", asyncio.Lock(), session_factory, None,
+                               provider, _sleeper(4)),
+        return_exceptions=True,
+    )
+    assert all(isinstance(r, _Stop) for r in results)
+    assert len(fortuna.windows) == 3  # retried after backoff, never raised out of the loop
+    assert len(nike.windows) == 3

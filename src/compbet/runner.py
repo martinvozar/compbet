@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from compbet.collectors.base import Collector, CollectorError
+from compbet.collectors.fortuna import FortunaCollector
 from compbet.collectors.nike import NikeCollector
 from compbet.collectors.pinnacle import PinnacleCollector
 from compbet.config import Settings, SettingsProvider
@@ -319,7 +320,12 @@ async def main() -> None:
     engine = make_engine(settings.database_url)
     session_factory = make_session_factory(engine)
     nike = NikeCollector()
-    collectors: list[Collector] = [PinnacleCollector(api_key=settings.pinnacle_api_key), nike]
+    fortuna = FortunaCollector(provider)
+    collectors: list[Collector] = [
+        PinnacleCollector(api_key=settings.pinnacle_api_key),
+        nike,
+        fortuna,
+    ]
     with session_factory() as session:
         for c in collectors:
             ensure_bookmaker(session, c.code, c.name)
