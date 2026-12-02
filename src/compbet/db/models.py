@@ -166,6 +166,30 @@ class Alert(Base):
     pin_overround: Mapped[float | None] = mapped_column(Float, default=None)
 
 
+class AlertEval(Base):
+    __tablename__ = "alert_eval"
+    __table_args__ = (Index("ix_alert_eval_result", "result", "status"),)
+
+    alert_id: Mapped[int] = mapped_column(ForeignKey("alert.id"), primary_key=True)
+    # closed | unpaired | no_data
+    status: Mapped[str] = mapped_column(String(20))
+    sk_outcome: Mapped[str | None] = mapped_column(String(30), default=None)
+    pin_fair_close: Mapped[Decimal | None] = mapped_column(Numeric(8, 3), default=None)
+    sk_close: Mapped[Decimal | None] = mapped_column(Numeric(8, 3), default=None)
+    clv: Mapped[float | None] = mapped_column(Float, default=None)
+    sk_move: Mapped[float | None] = mapped_column(Float, default=None)
+    pin_move: Mapped[float | None] = mapped_column(Float, default=None)
+    gap_close: Mapped[float | None] = mapped_column(Float, default=None)
+    verdict: Mapped[str | None] = mapped_column(String(20), default=None)
+    sk_first_move_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
+    closed_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    result: Mapped[str | None] = mapped_column(String(10), default=None)
+    profit: Mapped[float | None] = mapped_column(Float, default=None)
+    result_tries: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    result_checked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
+    settled_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=None)
+
+
 def ensure_bookmaker(session: Session, code: str, name: str) -> Bookmaker:
     bm = session.scalar(select(Bookmaker).where(Bookmaker.code == code))
     if bm is None:
