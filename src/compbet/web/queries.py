@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from compbet import fmt
 from compbet.config import Settings
 from compbet.db.models import (
-    PINNACLE,
     Alert,
     Bookmaker,
     BookmakerEvent,
@@ -19,6 +18,7 @@ from compbet.db.models import (
 )
 from compbet.detector import PinnacleMove, evaluate_outcome, fresh_after, sk_outcome
 from compbet.domain import MarketKey, MarketType, Outcome, Sport
+from compbet.evaluation import PAIRED, pinnacle_event
 from compbet.fairodds import REQUIRED_OUTCOMES, edge, fair_odds, overround
 from compbet.storage import LatestValue, QuoteKey, latest_quotes
 
@@ -93,7 +93,6 @@ def collector_status(session: Session, now: datetime, stale_minutes: int) -> lis
 
 # --- alerts, alert detail, markets ---------------------------------------------
 
-PAIRED = ("auto", "manual")
 HISTORY = timedelta(hours=2)
 SPORT_LABELS = {Sport.FOOTBALL: "futbal", Sport.HOCKEY: "hokej", Sport.TENNIS: "tenis"}
 _MARKET_ORDER = {MarketType.ONE_X_TWO: 0, MarketType.MONEYLINE: 1, MarketType.TOTAL: 2}
@@ -122,23 +121,6 @@ def outcome_label(market: MarketKey, outcome: Outcome, home: str, away: str) -> 
         return home if outcome == Outcome.HOME else away
     word = "nad" if outcome == Outcome.OVER else "pod"
     return f"{word} {fmt.line(market.line)}"
-
-
-def _pinnacle_event(session: Session, event_id: int | None) -> BookmakerEvent | None:
-    """Same choice as the detector: newest last_seen_at, then id."""
-    if event_id is None:
-        return None
-    return session.scalar(
-        select(BookmakerEvent)
-        .join(Bookmaker, Bookmaker.id == BookmakerEvent.bookmaker_id)
-        .where(
-            Bookmaker.code == PINNACLE,
-            BookmakerEvent.event_id == event_id,
-            BookmakerEvent.match_status.in_(PAIRED),
-        )
-        .order_by(BookmakerEvent.last_seen_at.desc(), BookmakerEvent.id.desc())
-        .limit(1)
-    )
 
 
 @dataclass
@@ -492,7 +474,7 @@ def _live_state(
         return LiveState("rejected")
     market = MarketKey(MarketType(alert.market_type), alert.line)
     outcome = Outcome(alert.outcome)
-    pin_be = _pinnacle_event(session, alert.event_id)
+    pin_be = pinnacle_event(session, alert.event_id)
     sk_q = latest_quotes(session, sk_be.id)
     live = market_view(session, sk_be, pin_be, market, settings, now, sk_quotes=sk_q)
     row = live.row(outcome)
@@ -621,7 +603,7 @@ def markets_page(
         return None
     bookmaker = session.get(Bookmaker, sk_be.bookmaker_id).name
     paired = sk_be.match_status in PAIRED and sk_be.event_id is not None
-    pin_be = _pinnacle_event(session, sk_be.event_id) if paired else None
+    pin_be = pinnacle_event(session, sk_be.event_id) if paired else None
     header = _header(session, sk_be, sk_be.event_id if paired else None)
     views: list[MarketView] = []
     if pin_be is not None:
