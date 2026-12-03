@@ -84,7 +84,7 @@ def test_exact_names_auto_match(session):
 
 def test_close_names_pending(session):
     setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
-          [ev("n1", "Trnava", "Slovan Bratislava")])
+          [ev("n1", "Sp. Trnava", "Slovan Bratislava")])
     stats = match_unmatched(session, NIKE_SK, NOW)
     assert (stats.auto, stats.pending) == (0, 1)
     n = be(session, "n1")
@@ -168,13 +168,14 @@ def test_real_fixture_style_names_hockey_not_confused(session):
     setup(session, [ev("p1", "HC Vitkovice", "Bili Tygri Liberec", sport=h),
                     ev("p2", "HC Barys", "Avtomobilist Yekaterinburg", sport=h)],
           [ev("n1", "Vitkovice", "Liberec", sport=h)])
-    # subset names: never auto
-    assert match_unmatched(session, NIKE_SK, NOW).auto == 0
+    # shortened names, same time, no rival candidate: auto to the right event
+    assert match_unmatched(session, NIKE_SK, NOW).auto == 1
+    assert be(session, "n1").event_id == be(session, "p1").event_id
 
 
 def test_confirm_learns_alias_next_event_auto(session):
     setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
-          [ev("n1", "Trnava", "Slovan Bratislava")])
+          [ev("n1", "Sp. Trnava", "Slovan Bratislava")])
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
     assert n.match_status == "pending"
@@ -183,7 +184,7 @@ def test_confirm_learns_alias_next_event_auto(session):
     next_week = START + timedelta(days=7)
     put(session, PINNACLE, [ev("p2", "Spartak Trnava", "Slovan Bratislava", start=next_week)], 10)
     ensure_canonical_events(session, NOW)
-    put(session, NIKE_SK, [ev("n2", "Trnava", "Slovan Bratislava", start=next_week)], 11)
+    put(session, NIKE_SK, [ev("n2", "Sp. Trnava", "Slovan Bratislava", start=next_week)], 11)
     stats = match_unmatched(session, NIKE_SK, NOW)
     assert stats.auto == 1
     assert be(session, "n2").match_confidence == 1.0
@@ -251,14 +252,14 @@ def test_same_category_still_auto(session):
 
 def test_confirm_then_reject_removes_aliases(session):
     setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
-          [ev("n1", "Trnava", "Slovan Bratislava")])
+          [ev("n1", "Sp. Trnava", "Slovan Bratislava")])
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
     confirm_match(session, n.id, n.event_id)
-    assert {a.alias for a in session.scalars(select(TeamAlias))} == {"Trnava"}
+    assert {a.alias for a in session.scalars(select(TeamAlias))} == {"Sp. Trnava"}
     reject_match(session, n.id)
     assert session.scalars(select(TeamAlias)).all() == []
-    put(session, NIKE_SK, [ev("n2", "Trnava", "Slovan Bratislava")], 20)
+    put(session, NIKE_SK, [ev("n2", "Sp. Trnava", "Slovan Bratislava")], 20)
     stats = match_unmatched(session, NIKE_SK, NOW)
     assert stats.auto == 0 and stats.pending == 1
 
@@ -284,7 +285,7 @@ def test_nike_youth_number_does_not_match_senior_team(session):
 
 def test_reject_back_to_pending_unpairs_and_rematches(session):
     setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
-          [ev("n1", "Trnava", "Slovan Bratislava")])
+          [ev("n1", "Sp. Trnava", "Slovan Bratislava")])
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
     confirm_match(session, n.id, n.event_id)
@@ -492,18 +493,18 @@ def test_youth_national_team_not_auto(session):
 
 def test_reject_unpaired_row_keeps_aliases(session):
     setup(session, [ev("p1", "Spartak Trnava", "Slovan Bratislava")],
-          [ev("n1", "Trnava", "Slovan Bratislava")])
+          [ev("n1", "Sp. Trnava", "Slovan Bratislava")])
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
     confirm_match(session, n.id, n.event_id)
-    put(session, NIKE_SK, [ev("n2", "Trnava", "Xyz")], 20)
+    put(session, NIKE_SK, [ev("n2", "Sp. Trnava", "Xyz")], 20)
     n2 = be(session, "n2")
     n2.match_status = "unmatched"
     n2.event_id = None
     session.commit()
     reject_match(session, n2.id)
     assert be(session, "n2").match_status == "rejected"
-    assert {a.alias for a in session.scalars(select(TeamAlias))} == {"Trnava"}
+    assert {a.alias for a in session.scalars(select(TeamAlias))} == {"Sp. Trnava"}
 
 
 def test_nike_women_not_auto_with_men(session):
@@ -557,7 +558,7 @@ def test_sheffield_wednesday_initial_not_women(session):
           [ev("n1", "Oxford Utd.", "Sheffield W.")])
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
-    assert n.match_status == "pending" and n.match_confidence > 0.75
+    assert n.match_status == "auto" and n.match_confidence > 0.75
 
 
 def test_tennis_initial_b_not_reserve(session):
@@ -581,3 +582,62 @@ def test_candidates_bulk_equals_single(session):
     for r in rows:
         single = candidates(session, r.id, limit=3)
         assert [(e.id, s, sw) for e, s, sw in bulk[r.id]] == [(e.id, s, sw) for e, s, sw in single]
+
+
+@pytest.mark.parametrize(
+    "pin, sk",
+    [
+        (("Leeds United", "Ipswich Town"), ("Leeds", "Ipswich")),
+        (("Aldershot Town", "Forest Green Rovers"), ("Aldershot", "Forest Green")),
+        (("Hampton and Richmond Borough", "Farnham Town"), ("Hampton Richmond", "Farnham Town")),
+        (("Spartak Trnava", "Slovan Bratislava"), ("Trnava", "Slovan Bratislava")),
+    ],
+)
+def test_shortened_names_auto(session, pin, sk):
+    setup(session, [ev("p1", *pin)], [ev("n1", *sk)])
+    assert match_unmatched(session, NIKE_SK, NOW).auto == 1
+    assert be(session, "n1").event_id == be(session, "p1").event_id
+
+
+@pytest.mark.parametrize(
+    "pins, sk",
+    [
+        # a youth match at the same time could be what the SK bookmaker lists unmarked
+        ([("Leeds United", "Ipswich Town"), ("Leeds United U21", "Ipswich Town U21")],
+         ("Leeds", "Ipswich")),
+        ([("Sheffield United", "Hull City"), ("Sheffield Wednesday", "Hull City")],
+         ("Sheffield", "Hull")),
+    ],
+)
+def test_shortened_names_pending_with_rival_candidate(session, pins, sk):
+    setup(session, [ev(f"p{i}", *p) for i, p in enumerate(pins)], [ev("n1", *sk)])
+    stats = match_unmatched(session, NIKE_SK, NOW)
+    assert (stats.auto, stats.pending) == (0, 1)
+
+
+def test_shortened_wrong_initial_not_auto(session):
+    setup(session, [ev("p1", "Sheffield Wednesday", "Hull City")],
+          [ev("n1", "Sheffield U.", "Hull")])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status != "auto"
+
+
+def test_shortened_one_side_only_not_auto(session):
+    # the other team does not hold: different club
+    setup(session, [ev("p1", "Leeds United", "Ipswich Town")], [ev("n1", "Leeds", "Norwich")])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status != "auto"
+
+
+def test_shortened_short_words_not_auto(session):
+    setup(session, [ev("p1", "AEK Larnaca", "Omonia Nicosia")], [ev("n1", "AEK", "Omonia")])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status != "auto"
+
+
+def test_shortened_tennis_not_auto(session):
+    t = Sport.TENNIS
+    setup(session, [ev("p1", "Novak Djokovic", "Rafael Nadal", sport=t)],
+          [ev("n1", "Djokovic", "Nadal", sport=t)])
+    match_unmatched(session, NIKE_SK, NOW)
+    assert be(session, "n1").match_status == "pending"

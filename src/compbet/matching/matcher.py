@@ -31,6 +31,9 @@ PENDING_MIN = 70.0
 SUBSET_FACTOR = 0.8
 # Women / reserve / youth variants of a team may be pending at most, never auto.
 CATEGORY_CAP = 75.0
+# A shortened name ("Leeds" vs "Leeds United") is auto only when the shorter name has a word
+# at least this long, every side holds and no other candidate reaches PENDING_MIN.
+SUBSET_MIN_WORD = 4
 
 
 @dataclass
@@ -44,6 +47,26 @@ class MatchStats:
 
 def _tolerance(sport: str) -> timedelta:
     return timedelta(hours=6) if sport == Sport.TENNIS else timedelta(minutes=15)
+
+
+def _core(name: str) -> list[str]:
+    n = normalize_name(name)
+    return [w for w in n.split() if not is_category_word(w)] or n.split()
+
+
+def _is_shortened(a: str, b: str) -> bool:
+    """One name is the other without some words: "Leeds" / "Leeds United"."""
+    ca, cb = _core(a), _core(b)
+    (short, short_raw), (long_, _) = sorted(((ca, a), (cb, b)), key=lambda t: len(t[0]))
+    if not (
+        short
+        and set(short) <= set(long_)
+        and any(len(w) >= SUBSET_MIN_WORD for w in short)
+    ):
+        return False
+    # a dropped initial must fit a missing word: "Sheffield W." is Wednesday, not United
+    extra = {w[0] for w in long_ if w not in short}
+    return all(i in extra for i in split_initials(short_raw)[1])
 
 
 def _text_score(a: str, b: str) -> float:
@@ -227,6 +250,34 @@ def _score(be: BookmakerEvent, c: _Cand, aliases: dict[str, int]) -> tuple[float
     return _category_cap(direct, cats, ev_cats), False
 
 
+def _sides_hold(be: BookmakerEvent, c: _Cand, aliases: dict[str, int]) -> bool:
+    """Each team is the same name, a learned alias, or a shortened form of the other."""
+
+    def holds(raw: str, team_id: int, name: str) -> bool:
+        return (
+            _is_team(raw, team_id, name, aliases)
+            or _name_score(raw, name, be.sport) >= AUTO_MIN
+            or _is_shortened(raw, name)
+        )
+
+    return holds(be.home_raw, c.event.home_team_id, c.home) and holds(
+        be.away_raw, c.event.away_team_id, c.away
+    )
+
+
+def _shortened_auto(
+    be: BookmakerEvent, best: _Cand, score: float, second: float | None,
+    aliases: dict[str, int],
+) -> bool:
+    """Shortened names are auto when both teams hold and nothing else comes close."""
+    return (
+        be.sport != Sport.TENNIS
+        and score >= SUBSET_FACTOR * 100
+        and (second is None or second < PENDING_MIN)
+        and _sides_hold(be, best, aliases)
+    )
+
+
 def _ranked(
     be: BookmakerEvent, pool: list[_Cand], aliases: dict[str, int]
 ) -> list[tuple[_Cand, float, bool]]:
@@ -323,7 +374,9 @@ def match_unmatched(session: Session, bookmaker_code: str, now: datetime) -> Mat
                 continue
             best, score, swapped = ranked[0]
             second = ranked[1][1] if len(ranked) > 1 else None
-            if score >= AUTO_MIN and (second is None or score - second >= AUTO_MARGIN):
+            if (
+                score >= AUTO_MIN and (second is None or score - second >= AUTO_MARGIN)
+            ) or _shortened_auto(be, best, score, second, aliases):
                 be.match_status = "auto"
                 stats.auto += 1
             else:
