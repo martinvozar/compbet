@@ -4,7 +4,15 @@ from functools import lru_cache
 
 from compbet.matching.countries import COUNTRIES, ENGLISH_VARIANTS
 
-STOP_TOKENS = frozenset("fc fk sk hc hk mfk afc cf sc ac as".split())
+STOP_TOKENS = frozenset(
+    "fc fk sk hc hk mfk afc cf sc ac as"
+    # club-form abbreviations seen at Fortuna / Pinnacle (Kungalvs IK, NK Karlovac, HŠK Zrinjski,
+    # CD Tenerife, Cruzeiro EC, CA Paranaense, Botafogo FR, Brondby BK)
+    " ik if bk nk hsk cd ec ca fr".split()
+)
+# Fortuna appends the Brazilian state to club names ("Mirassol SP", "Fluminense RJ").
+# Two-letter codes collide with real words ("Al Hilal"), so only a trailing one is dropped.
+BR_STATES = frozenset("sp rj pr ba rs mg ce pe go pb rn mt ms df pa am ma pi se es al".split())
 SYNONYMS = {"utd": "united"}
 _INITIALS = re.compile(r"^(?:[a-z]\.)+$")
 # Niké marks women's teams with "ž." ("Valerenga ž."); folded it would look like an initial.
@@ -56,6 +64,8 @@ def _youth_number(tokens: list[str]) -> list[str]:
 def normalize_name(name: str) -> str:
     tokens, _ = split_initials(name)
     tokens = _youth_number(tokens)
+    if len(tokens) > 1 and tokens[-1] in BR_STATES:
+        tokens = tokens[:-1]
     kept = [t for t in tokens if t not in STOP_TOKENS]
     kept = kept or tokens
     core = [t for t in kept if not is_category_word(t)]
