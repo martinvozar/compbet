@@ -159,3 +159,38 @@ def test_event_categories_merge_league_and_teams():
 )
 def test_country_spellings_meet(nike, pinnacle):
     assert normalize_name(nike) == normalize_name(pinnacle)
+
+
+from compbet.matching.normalize import fold  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "fortuna, pinnacle",
+    [
+        ("Mirassol SP", "Mirassol"),
+        ("Fluminense RJ", "Fluminense"),
+        ("Botafogo FR RJ", "Botafogo"),
+        ("Coritiba PR", "Coritiba"),
+        ("Bahia BA", "Bahia"),
+        ("Internacional RS", "Internacional"),
+        ("Cruzeiro EC MG", "Cruzeiro"),
+        ("Ceara CE", "Ceara"),
+        ("Kungalvs IK", "Kungalvs"),
+        ("Kolding IF", "Kolding"),
+        ("NK Karlovac", "Karlovac"),
+        ("HŠK Zrinjski", "Zrinjski"),
+        ("CD Tenerife", "Tenerife"),
+    ],
+)
+def test_fortuna_suffixes_dropped(fortuna, pinnacle):
+    assert normalize_name(fortuna) == normalize_name(pinnacle)
+
+
+@pytest.mark.parametrize("name", ["Al Hilal", "Al Ahli", "Ma Long", "Se Ri Pak", "Pa Bridge"])
+def test_state_codes_kept_when_not_last(name):
+    assert normalize_name(name) == fold(name).lower()
+
+
+def test_state_code_alone_kept():
+    assert normalize_name("Sp") == "sp"
+

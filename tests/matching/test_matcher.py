@@ -36,13 +36,13 @@ def be(session, ext):
 
 def setup(session, pin, nike):
     put(session, PINNACLE, pin)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, nike, 1)
 
 
 def test_canonical_event_created_from_pinnacle(session):
     put(session, PINNACLE, [ev("p1", "Slovan Bratislava", "Spartak Trnava")])
-    assert ensure_canonical_events(session) == 1
+    assert ensure_canonical_events(session, NOW) == 1
     b = be(session, "p1")
     assert b.match_status == "auto" and b.match_confidence == 1.0
     e = session.get(Event, b.event_id)
@@ -50,12 +50,12 @@ def test_canonical_event_created_from_pinnacle(session):
     assert {t.name for t in session.scalars(select(Team))} == {
         "Slovan Bratislava", "Spartak Trnava",
     }
-    assert ensure_canonical_events(session) == 0
+    assert ensure_canonical_events(session, NOW) == 0
 
 
 def test_sync_skips_old_events(session):
     put(session, PINNACLE, [ev("p1", "A Team", "B Team")])
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, PINNACLE, [ev("p1", "A Team", "B Team", start=START + timedelta(hours=1))], 5)
     ensure_canonical_events(session, now=START + timedelta(days=3))
     assert session.scalars(select(Event)).one().start_time == START
@@ -63,10 +63,10 @@ def test_sync_skips_old_events(session):
 
 def test_pinnacle_start_change_updates_event_no_duplicate(session):
     put(session, PINNACLE, [ev("p1", "A Team", "B Team")])
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     new_start = START + timedelta(hours=2)
     put(session, PINNACLE, [ev("p1", "A Team", "B Team", start=new_start)], 5)
-    assert ensure_canonical_events(session) == 0
+    assert ensure_canonical_events(session, NOW) == 0
     events = session.scalars(select(Event)).all()
     assert len(events) == 1 and events[0].start_time == new_start
 
@@ -182,7 +182,7 @@ def test_confirm_learns_alias_next_event_auto(session):
     assert be(session, "n1").match_status == "manual"
     next_week = START + timedelta(days=7)
     put(session, PINNACLE, [ev("p2", "Spartak Trnava", "Slovan Bratislava", start=next_week)], 10)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [ev("n2", "Trnava", "Slovan Bratislava", start=next_week)], 11)
     stats = match_unmatched(session, NIKE_SK, NOW)
     assert stats.auto == 1
@@ -301,7 +301,7 @@ H = Sport.HOCKEY
 # NB: "HC" is a stop token in normalize, so "HC X" scores 100 vs "X" but is not an exact name.
 def _learn_cerepovec(session):
     put(session, PINNACLE, [ev("p0", "Severstal Cherepovets", "Ak Bars Kazan", sport=H)])
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [ev("n0", "Čerepovec", "Ak Bars Kazan", sport=H)], 1)
     n0 = be(session, "n0")
     n0.match_status = "pending"
@@ -315,7 +315,7 @@ def test_one_known_side_auto(session):
     week = START + timedelta(days=7)
     put(session, PINNACLE, [ev("p1", "Severstal Cherepovets", "Metallurg Magnitogorsk",
                                start=week, sport=H)], 2)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [ev("n1", "Čerepovec", "HC Metallurg Magnitogorsk", start=week, sport=H)], 3)
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
@@ -327,7 +327,7 @@ def test_one_known_side_other_fuzzy_pending(session):
     week = START + timedelta(days=7)
     put(session, PINNACLE, [ev("p1", "Severstal Cherepovets", "Metallurg Magnitogorsk",
                                start=week, sport=H)], 2)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [ev("n1", "Čerepovec", "Metallurg Magnit.", start=week, sport=H)], 3)
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
@@ -339,7 +339,7 @@ def test_known_side_category_still_capped(session):
     week = START + timedelta(days=7)
     put(session, PINNACLE, [ev("p1", "Severstal Cherepovets", "Metallurg Magnitogorsk",
                                start=week, sport=H)], 2)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [ev("n1", "Čerepovec", "Metallurg Magnitogorsk W",
                               start=week, sport=H)], 3)
     match_unmatched(session, NIKE_SK, NOW)
@@ -353,7 +353,7 @@ def test_alias_on_wrong_side_not_used(session):
     week = START + timedelta(days=7)
     put(session, PINNACLE, [ev("p1", "Ak Bars Kazan", "Severstal Cherepovets",
                                start=week, sport=H)], 2)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [ev("n1", "Čerepovec", "Ak Bars Kazan", start=week, sport=H)], 3)
     match_unmatched(session, NIKE_SK, NOW)
     assert be(session, "n1").match_status != "auto"
@@ -365,7 +365,7 @@ def test_pending_rescored_to_auto_after_confirm(session):
         ev("p2", "Severstal Cherepovets", "Metallurg Magnitogorsk",
            start=START + timedelta(hours=3), sport=H),
     ])
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [
         ev("n1", "Čerepovec", "Ak Bars Kazan", sport=H),
         ev("n2", "Čerepovec", "HC Metallurg Magnitogorsk",
@@ -392,7 +392,7 @@ def test_pending_dropped_to_unmatched(session):
     _pending_row(session)
     put(session, PINNACLE, [ev("p1", "Metallurg Magnitogorsk", "Ak Bars Kazan",
                                start=START + timedelta(hours=2), sport=H)], 5)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     stats = match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
     assert n.match_status == "unmatched" and n.event_id is None
@@ -403,7 +403,7 @@ def test_pending_dropped_to_unmatched(session):
 def test_pending_candidate_updated(session):
     _pending_row(session)
     put(session, PINNACLE, [ev("p2", "Metallurg Magnitogorsk W", "Ak Bars Kazan", sport=H)], 5)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     match_unmatched(session, NIKE_SK, NOW)
     n = be(session, "n1")
     assert n.match_status == "auto" and n.event_id == be(session, "p2").event_id
@@ -532,7 +532,7 @@ def test_alias_does_not_override_category(session):
     confirm_match(session, n.id, be(session, "p1").event_id)
     week = START + timedelta(days=7)
     put(session, PINNACLE, [ev("p2", "Valerenga", "Lillehammer IK", start=week, league="Norway - Eliteserien")], 5)
-    ensure_canonical_events(session)
+    ensure_canonical_events(session, NOW)
     put(session, NIKE_SK, [ev("n2", "Valerenga ž.", "Lillehammer ž.", start=week, league="Nórsko ženy")], 6)
     match_unmatched(session, NIKE_SK, NOW)
     assert be(session, "n2").match_status != "auto"
