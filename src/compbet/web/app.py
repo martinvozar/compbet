@@ -223,15 +223,16 @@ def create_app(
         )
 
     @app.get("/names")
-    def names_page(request: Request, sport: str = "football", q: str = ""):
+    def names_page(request: Request, sport: str = "football", q: str = "", c: str = ""):
         sport = sport if sport in dict(SPORTS) else "football"
-        q = q.strip()
+        q, c = q.strip(), c.strip()
         with session_factory() as s:
-            rows = names.team_names(s, sport, q or None)
+            view = names.names_view(s, sport, q or None, c or None)
         return templates.TemplateResponse(
             request,
             "names.html",
-            {"active": "names", "rows": rows, "sports": SPORTS, "sport": sport, "q": q},
+            {"active": "names", "view": view, "sports": SPORTS, "sport": sport, "q": q,
+             "group": c},
         )
 
     @app.get("/stats")

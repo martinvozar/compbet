@@ -1,7 +1,8 @@
 from compbet.db.models import NIKE_SK, PINNACLE, ensure_bookmaker
 from compbet.domain import Sport
 from compbet.matching.matcher import confirm_match, ensure_canonical_events
-from compbet.web.names import country_of, team_names
+from compbet.db.models import FORTUNA_SK
+from compbet.web.names import country_of, names_view, team_names, tennis_tour
 from tests.web.conftest import NOW
 from tests.web.test_alerts import ML, X12, be, ev, put, q
 
@@ -104,6 +105,66 @@ def test_names_page(client, session_factory):
         seed_names(s)
     r = client.get("/names?sport=hockey")
     assert r.status_code == 200
-    assert "Severstal Cherepovets" in r.text and "Čerepovec" in r.text
+    # index only: groups with counts, no team table until a group or search is chosen
+    assert "Medzinárodné / ostatné" in r.text and "Severstal Cherepovets" not in r.text
     assert "<script" not in r.text and 'http-equiv="refresh"' not in r.text
-    assert "Spartak Trnava" in client.get("/names?sport=bogus").text
+    r = client.get("/names?sport=hockey&c=Medzin%C3%A1rodn%C3%A9%20/%20ostatn%C3%A9")
+    assert "Severstal Cherepovets" in r.text and "Čerepovec" in r.text
+    assert "<th>Niké</th>" in r.text
+    r = client.get("/names?sport=hockey&q=cerep")
+    assert "Čerepovec" in r.text and "Nájdené: 1" in r.text and "Ak Bars Kazan" not in r.text
+    assert "Spartak Trnava" in client.get("/names?sport=bogus&q=trnava").text
+
+
+def _add_fortuna(s, home, away, ext="f1"):
+    ensure_bookmaker(s, FORTUNA_SK, "Fortuna")
+    put(s, FORTUNA_SK, [ev(ext, FOOT, home, away)], NOW)
+    f = be(s, ext)
+    f.match_status, f.event_id = "manual", be(s, "p1").event_id
+    s.commit()
+
+
+def test_names_view_one_row_per_team_column_per_bookmaker(session_factory):
+    with session_factory() as s:
+        seed_names(s)
+        _add_fortuna(s, "Slovan BA", "Spartak Trnava")
+        v = names_view(s, "football", group=OTHER)
+    assert v.bookmakers == ["Niké", "Fortuna"]  # creation order, not alphabetical
+    assert v.groups == [(OTHER, 2)]
+    by_pin = {t.pin_name: t for t in v.rows}
+    assert len(v.rows) == 2
+    slovan = by_pin["Slovan Bratislava"].sk
+    assert [n.name for n in slovan["Niké"]] == ["Slovan Bratislava"]
+    assert [(n.name, n.how) for n in slovan["Fortuna"]] == [("Slovan BA", "podobnosť")]
+
+
+def test_names_view_several_names_in_one_cell(session_factory):
+    with session_factory() as s:
+        seed_names(s)
+        put(s, NIKE_SK, [ev("n3", FOOT, "Slovan", "Spartak Trnava")], NOW)
+        n3 = be(s, "n3")
+        n3.match_status, n3.event_id = "manual", be(s, "p1").event_id
+        s.commit()
+        v = names_view(s, "football", group=OTHER)
+    slovan = next(t for t in v.rows if t.pin_name == "Slovan Bratislava")
+    assert sorted(n.name for n in slovan.sk["Niké"]) == ["Slovan", "Slovan Bratislava"]
+
+
+def test_names_view_search_any_bookmaker_name_returns_whole_row(session_factory):
+    with session_factory() as s:
+        seed_names(s)
+        _add_fortuna(s, "Slovan BA", "Spartak Trnava")
+        v = names_view(s, "football", q="slovan ba")
+        assert [t.pin_name for t in v.rows] == ["Slovan Bratislava"]
+        assert set(v.rows[0].sk) == {"Niké", "Fortuna"}
+        assert names_view(s, "football").rows == []  # no search, no group: index only
+        assert names_view(s, "football", group="Nowhere").rows == []
+
+
+def test_tennis_tour():
+    assert tennis_tour("ATP Challenger Trnava - R1") == "Challenger"
+    assert tennis_tour("ATP Paris - QF") == "ATP"
+    assert tennis_tour("WTA Linz - R1") == "WTA"
+    assert tennis_tour("ITF Men Monastir 2 - R16") == "ITF muži"
+    assert tennis_tour("ITF Women Lima - R1") == "ITF ženy"
+    assert tennis_tour("Davis Cup") == "Ostatné"
